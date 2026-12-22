@@ -330,13 +330,6 @@ function HUDMissionBriefing:init(hud, workspace)
 	self._backdrop:animate_bg_text(big_text)
 end
 
-function HUDMissionBriefing:hide()
-	self._backdrop:hide()
-	if alive(self._background_layer_two) then
-		self._background_layer_two:clear()
-	end
-end
-
 function HUDMissionBriefing:set_player_slot(nr, params)
 	print("set_player_slot( nr, params )", nr, params)
 	local slot = self._ready_slot_panel:child("slot_" .. tostring(nr))
@@ -436,19 +429,6 @@ function HUDMissionBriefing:set_dropin_progress(peer_id, progress_percentage)
 	slot:child("status"):set_font_size(tweak_data.menu.pd2_small_font_size)
 end
 
-function HUDMissionBriefing:set_kit_selection(peer_id, category, id, slot)
-	print("set_kit_selection( peer_id, category, id, slot )", peer_id, category, id, slot)
-end
-
-function HUDMissionBriefing:set_slot_voice(peer, peer_id, active)
-	print("set_slot_voice( peer, peer_id, active )", peer, peer_id, active)
-	local slot = self._ready_slot_panel:child("slot_" .. tostring(peer_id))
-	if not slot or not alive(slot) then
-		return
-	end
-	slot:child("voice"):set_visible(active)
-end
-
 function HUDMissionBriefing:remove_player_slot_by_peer_id(peer, reason)
 	print("remove_player_slot_by_peer_id( peer, reason )", peer, reason)
 	local slot = self._ready_slot_panel:child("slot_" .. tostring(peer:id()))
@@ -467,12 +447,3 @@ function HUDMissionBriefing:remove_player_slot_by_peer_id(peer, reason)
 	slot:child("status"):set_font_size(tweak_data.menu.pd2_small_font_size)
 end
 
-function HUDMissionBriefing:update_layout()
-	self._backdrop:_set_black_borders()
-end
-
-function HUDMissionBriefing:reload()
-	self._backdrop:close()
-	self._backdrop = nil
-	HUDMissionBriefing.init(self, self._hud, self._workspace)
-end
