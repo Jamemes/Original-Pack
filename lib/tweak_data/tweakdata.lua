@@ -2448,3 +2448,42 @@ self.settings.enemy_team_idle.filter = "criminal" --"combatant"
 self.settings.enemy_civ_cbt.filter = "civilian" --"non_combatant"
 self.settings.civ_enemy_cbt.filter = "all_enemy" --"all"
 self.settings.civ_enemy_cbt.notice_delay_mul = 0.6 --1
+
+-- Update 2 mask loot pool.
+-- Masks without their own drop class never enter LootDropManager's PC item list.
+-- Give every usable mask the same card classes used by the original Armored Transport masks.
+local update_2_mask_tweak = tweak_data.blackmarket and tweak_data.blackmarket.masks or {}
+local update_2_global_values = tweak_data.lootdrop and tweak_data.lootdrop.global_values or {}
+
+for mask_id, mask_data in pairs(update_2_mask_tweak) do
+	if type(mask_data) == "table" and mask_data.unit and not mask_data.inaccessible then
+		if not mask_data.pcs and not mask_data.pc or mask_data.pcs and #mask_data.pcs == 0 and not mask_data.pc then
+			mask_data.pcs = {10, 20, 30, 40}
+		end
+
+		-- Some newer masks identify their DLC through global_value instead of dlc.
+		-- Convert only values marked as DLC, leaving event/infamy masks untouched.
+		local global_value = mask_data.global_value
+		local global_value_data = global_value and update_2_global_values[global_value]
+
+		if not mask_data.dlc and global_value_data and global_value_data.dlc and managers.dlc then
+			mask_data.dlc = managers.dlc:global_value_to_dlc(global_value)
+		end
+	end
+end
+
+-- DLC ownership must not grant a mask directly. The item stays in its DLC-owned
+-- card-drop pool and is awarded only when LootDropManager rolls that card.
+for _, dlc_data in pairs(tweak_data.dlc or {}) do
+	local content = dlc_data.content
+
+	if content and content.loot_drops then
+		for i = #content.loot_drops, 1, -1 do
+			local loot_drop = content.loot_drops[i]
+
+			if loot_drop and loot_drop.type_items == "masks" then
+				table.remove(content.loot_drops, i)
+			end
+		end
+	end
+end
