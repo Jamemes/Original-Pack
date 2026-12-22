@@ -325,7 +325,7 @@
 | `lib/managers/menu/crimenetcontractgui.lua` | 18 | 9 | 9 | 0 |
 | `lib/managers/menu/ingamecontractgui.lua` | 6 | 5 | 1 | 0 |
 | `lib/managers/menu/menucomponentmanager.lua` | 7 | 3 | 3 | 1 |
-| `lib/managers/menu/menus cenemanager.lua` | 0 | 0 | 0 | 0 |
+| `lib/managers/menu/menuscenemanager.lua` | 0 | 0 | 0 | 0 |
 | `lib/managers/menu/missionbriefinggui.lua` | 110 | 43 | 67 | 0 |
 | `lib/managers/menu/playerprofileguiobject.lua` | 4 | 3 | 1 | 0 |
 | `lib/managers/menu/skilltreegui.lua` | 7 | 0 | 7 | 0 |
@@ -363,7 +363,7 @@
 
 ## Файлы без именованных методов
 
-- `lib/managers/menu/menus cenemanager.lua` — содержит `Hooks:PostHook` к `MenuSceneManager:_setup_bg`, а не объявление метода класса. Целевой метод есть в игре 250.1.
+- `lib/managers/menu/menuscenemanager.lua` — содержит `Hooks:PostHook` к `MenuSceneManager:_setup_bg`, а не объявление метода класса. Целевой метод есть в игре 250.1.
 - `lib/units/beings/player/states/playermaskoff.lua` — содержит `Hooks:PostHook` к `PlayerMaskOff:init`, а не объявление метода класса.
 - `lib/tweak_data/tweakdata.lua` — в основном изменяет данные `tweak_data` и содержит локальные/анонимные функции; именованных объявлений методов классов нет.
 - `lib/managers/savefilemanager.lua` — содержит только присваивания констант слотов сохранений.
