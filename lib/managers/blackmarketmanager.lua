@@ -330,7 +330,6 @@ end
 
 -- Throwable weapons and selectable melee weapons were not part of the
 -- Update 2 inventory. Keep fists as the sole melee fallback.
-local _u2_get_sorted_grenades = BlackMarketManager.get_sorted_grenades
 function BlackMarketManager:get_sorted_grenades(hide_locked)
 	return {}
 end
