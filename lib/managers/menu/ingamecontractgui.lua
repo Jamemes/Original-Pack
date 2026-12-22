@@ -348,32 +348,3 @@ function IngameContractGui:init(ws)
 	})
 end
 
-function IngameContractGui:_rec_round_object(object)
-	if object.children then
-		for i, d in ipairs(object:children()) do
-			self:_rec_round_object(d)
-		end
-	end
-	local x, y = object:position()
-	object:set_position(math.round(x), math.round(y))
-end
-
-function IngameContractGui:set_layer(layer)
-	self._panel:set_layer(layer)
-end
-
-function IngameContractGui:get_text(text, macros)
-	return utf8.to_upper(managers.localization:text(text, macros))
-end
-
-function IngameContractGui:_make_fine_text(text)
-	local x, y, w, h = text:text_rect()
-	text:set_size(w, h)
-end
-
-function IngameContractGui:close()
-	if self._panel and alive(self._panel) then
-		self._panel:parent():remove(self._panel)
-		self._panel = nil
-	end
-end
