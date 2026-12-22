@@ -33,7 +33,6 @@ local UPDATE_2_DEPLOYABLES = {
 	doctor_bag = true,
 	ecm_jammer = true,
 	sentry_gun = true,
-	sentry_gun_silent = true,
 	trip_mine = true
 }
 
