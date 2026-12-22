@@ -11,10 +11,6 @@
       "script_path": "lib/managers/hud/hudmissionbriefing.lua"
     },
     {
-      "hook_id": "lib/managers/menu/blackmarketgui",
-      "script_path": "lib/managers/menu/blackmarketgui.lua"
-    },
-    {
       "hook_id": "lib/managers/menu/missionbriefinggui",
       "script_path": "lib/managers/menu/missionbriefinggui.lua"
     },
