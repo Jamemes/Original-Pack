@@ -3957,53 +3957,6 @@ function BlackMarketGui:_cleanup_blackmarket()
 	end
 end
 
-function BlackMarketGui:_start_page_data()
-	local data = {}
-	table.insert(data, {
-		name = "bm_menu_primaries",
-		category = "primaries",
-		on_create_func_name = "populate_primaries",
-		identifier = self.identifiers.weapon
-	})
-	table.insert(data, {
-		name = "bm_menu_secondaries",
-		category = "secondaries",
-		on_create_func_name = "populate_secondaries",
-		identifier = self.identifiers.weapon
-	})
-	table.insert(data, {
-		name = "bm_menu_armors",
-		category = "armors",
-		on_create_func_name = "populate_armors",
-		override_slots = {4, 2},
-		identifier = self.identifiers.armor
-	})
-	table.insert(data, {
-		name = "bm_menu_deployables",
-		category = "deployables",
-		on_create_func_name = "populate_deployables",
-		identifier = Idstring("deployable")
-	})
-	table.insert(data, {
-		name = "bm_menu_masks",
-		category = "masks",
-		on_create_func_name = "populate_masks",
-		identifier = self.identifiers.mask
-	})
-	if not managers.network:session() then
-		table.insert(data, {
-			name = "bm_menu_characters",
-			category = "characters",
-			on_create_func_name = "populate_characters",
-			override_slots = {2, 2},
-			identifier = self.identifiers.character
-		})
-	end
-	data.topic_id = "menu_inventory"
-	self:_cleanup_blackmarket()
-	return data
-end
-
 function BlackMarketGui:choose_weapon_mods_callback(data)
 	local dropable_mods = managers.blackmarket:get_dropable_mods_by_weapon_id(data.name)
 	local factory_id = managers.weapon_factory:get_factory_id_by_weapon_id(data.name)
