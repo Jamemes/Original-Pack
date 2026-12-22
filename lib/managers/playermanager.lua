@@ -52,15 +52,14 @@ end
 local _u2_equipment_slots = PlayerManager.equipment_slots
 function PlayerManager:equipment_slots()
 	local slots = _u2_equipment_slots(self) or {}
-	local filtered = {}
 
-	for _, equipment in ipairs(slots) do
-		if UPDATE_2_DEPLOYABLES[equipment] then
-			table.insert(filtered, equipment)
+	for slot, equipment in pairs(slots) do
+		if equipment and not UPDATE_2_DEPLOYABLES[equipment] then
+			slots[slot] = nil
 		end
 	end
 
-	return filtered
+	return slots
 end
 
 local _u2_equipment_in_slot = PlayerManager.equipment_in_slot
@@ -85,4 +84,42 @@ end
 
 function PlayerManager:can_throw_grenade()
 	return false
+end
+
+-- Reject later deployables at the grant point as well as in the Black Market list.
+-- Mission special equipment uses add_special() and is intentionally unaffected.
+local _u2_add_equipment = PlayerManager.add_equipment
+function PlayerManager:add_equipment(params)
+	local equipment = params and (params.equipment or params.name)
+
+	if equipment and tweak_data.equipments and tweak_data.equipments[equipment] and not UPDATE_2_DEPLOYABLES[equipment] then
+		return
+	end
+
+	return _u2_add_equipment(self, params)
+end
+
+-- Remove post-Update-2 deployables persisted by a newer save from both the kit
+-- and the deployable-unlock table after the game's own save validation.
+local _u2_verify_loaded_data = PlayerManager._verify_loaded_data
+if _u2_verify_loaded_data then
+	function PlayerManager:_verify_loaded_data(...)
+		local result = _u2_verify_loaded_data(self, ...)
+		local available_equipment = self._global and self._global.equipment or {}
+		local equipment_slots = self._global and self._global.kit and self._global.kit.equipment_slots or {}
+
+		for equipment in pairs(available_equipment) do
+			if not UPDATE_2_DEPLOYABLES[equipment] then
+				available_equipment[equipment] = nil
+			end
+		end
+
+		for slot, equipment in pairs(equipment_slots) do
+			if equipment and not UPDATE_2_DEPLOYABLES[equipment] then
+				equipment_slots[slot] = nil
+			end
+		end
+
+		return result
+	end
 end
