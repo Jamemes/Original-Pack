@@ -3,40 +3,9 @@ ChatManager.GAME = 1
 ChatManager.CREW = 2
 ChatManager.GLOBAL = 3
 
-function ChatManager:init()
-	self:_setup()
-end
-
 function ChatManager:_setup()
 	self._chatlog = {}
 	self._receivers = {}
-end
-
-function ChatManager:register_receiver(channel_id, receiver)
-	self._receivers[channel_id] = self._receivers[channel_id] or {}
-	table.insert(self._receivers[channel_id], receiver)
-end
-
-function ChatManager:unregister_receiver(channel_id, receiver)
-	if not self._receivers[channel_id] then
-		return
-	end
-	for i, rec in ipairs(self._receivers[channel_id]) do
-		if rec == receiver then
-			table.remove(self._receivers[channel_id], i)
-			break
-		end
-	end
-end
-
-function ChatManager:send_message(channel_id, sender, message)
-	if managers.network:session() then
-		sender = managers.network:session():local_peer()
-		managers.network:session():send_to_peers_ip_verified("send_chat_message", channel_id, message)
-		self:receive_message_by_peer(channel_id, sender, message)
-	else
-		self:receive_message_by_name(channel_id, sender, message)
-	end
 end
 
 function ChatManager:receive_message_by_peer(channel_id, peer, message)
@@ -178,11 +147,6 @@ function ChatGui:init(ws)
 	self:_layout_output_panel()
 end
 
-function ChatGui:set_leftbottom(left, bottom)
-	self._panel:set_left(left)
-	self._panel:set_bottom(self._panel:parent():h() - bottom)
-end
-
 function ChatGui:set_max_lines(max_lines)
 	self._max_lines = max_lines
 	self:_layout_output_panel()
@@ -197,17 +161,6 @@ function ChatGui:set_params(params)
 	end
 end
 
-function ChatGui:enabled()
-	return self._enabled
-end
-
-function ChatGui:set_enabled(enabled)
-	if not enabled then
-		self:_loose_focus()
-	end
-	self._enabled = enabled
-end
-
 function ChatGui:hide()
 	self._panel:hide()
 	self:set_enabled(false)
@@ -216,27 +169,8 @@ function ChatGui:hide()
 	text:set_selection(0, 0)
 end
 
-function ChatGui:show()
-	self._panel:show()
-	self:set_enabled(true)
-end
-
 function ChatGui:set_layer(layer)
 	self._panel:set_layer(layer)
-end
-
-function ChatGui:set_channel_id(channel_id)
-	managers.chat:unregister_receiver(self._channel_id, self)
-	self._channel_id = channel_id
-	managers.chat:register_receiver(self._channel_id, self)
-end
-
-function ChatGui:esc_key_callback()
-	if not self._enabled then
-		return
-	end
-	self._esc_focus_delay = true
-	self:_loose_focus()
 end
 
 function ChatGui:enter_key_callback()
@@ -367,20 +301,6 @@ function ChatGui:_layout_output_panel()
 	self:set_scroll_indicators()
 end
 
-function ChatGui:_layout_input_panel()
-	self._input_panel:set_w(self._panel_width - self._input_panel:x())
-	local say = self._input_panel:child("say")
-	local input_text = self._input_panel:child("input_text")
-	input_text:set_left(say:right() + 4)
-	input_text:set_w(self._input_panel:w() - input_text:left())
-	self._input_panel:child("input_bg"):set_w(input_text:w())
-	self._input_panel:child("input_bg"):set_x(input_text:x())
-	local focus_indicator = self._input_panel:child("focus_indicator")
-	focus_indicator:set_shape(input_text:shape())
-	self._input_panel:set_y(self._input_panel:parent():h() - self._input_panel:h())
-	self._input_panel:set_x(self._panel:child("output_panel"):x())
-end
-
 function ChatGui:set_scroll_indicators()
 	local output_panel = self._panel:child("output_panel")
 	local scroll_panel = output_panel:child("scroll_panel")
@@ -471,14 +391,6 @@ function ChatGui:mouse_moved(x, y)
 	return false, inside and "arrow"
 end
 
-function ChatGui:moved_scroll_bar(x, y)
-	if self._grabbed_scroll_bar then
-		self._current_y = self:scroll_with_bar(y, self._current_y)
-		return true
-	end
-	return false
-end
-
 function ChatGui:scroll_with_bar(target_y, current_y)
 	local line_height = 22
 	local diff = current_y - target_y
@@ -497,13 +409,6 @@ function ChatGui:scroll_with_bar(target_y, current_y)
 		end
 	end
 	return current_y
-end
-
-function ChatGui:mouse_released(o, button, x, y)
-	if not self._enabled then
-		return
-	end
-	self:release_scroll_bar()
 end
 
 function ChatGui:mouse_pressed(button, x, y)
@@ -535,40 +440,6 @@ function ChatGui:mouse_pressed(button, x, y)
 		return true
 	end
 	self:_loose_focus()
-end
-
-function ChatGui:check_grab_scroll_panel(x, y)
-	return false
-end
-
-function ChatGui:check_grab_scroll_bar(x, y)
-	local scroll_bar = self._panel:child("scroll_bar")
-	if scroll_bar:visible() and scroll_bar:inside(x, y) then
-		self._grabbed_scroll_bar = true
-		self._current_y = y
-		return true
-	end
-	if self._panel:child("scroll_up_indicator_arrow"):visible() and self._panel:child("scroll_up_indicator_arrow"):inside(x, y) then
-		self:scroll_up(x, y)
-		self._pressing_arrow_up = true
-		return true
-	end
-	if self._panel:child("scroll_down_indicator_arrow"):visible() and self._panel:child("scroll_down_indicator_arrow"):inside(x, y) then
-		self:scroll_down(x, y)
-		self._pressing_arrow_down = true
-		return true
-	end
-	return false
-end
-
-function ChatGui:release_scroll_bar()
-	self._pressing_arrow_up = nil
-	self._pressing_arrow_down = nil
-	if self._grabbed_scroll_bar then
-		self._grabbed_scroll_bar = nil
-		return true
-	end
-	return false
 end
 
 function ChatGui:scroll_up()
@@ -625,10 +496,6 @@ function ChatGui:open_page()
 	self:_on_focus()
 end
 
-function ChatGui:close_page()
-	self:_loose_focus()
-end
-
 function ChatGui:_on_focus()
 	if not self._enabled then
 		return
@@ -678,31 +545,6 @@ end
 function ChatGui:_shift()
 	local k = Input:keyboard()
 	return not k:down("left shift") and not k:down("right shift") and k:has_button("shift") and k:down("shift")
-end
-
-function ChatGui.blink(o)
-	while true do
-		o:set_color(Color(0, 1, 1, 1))
-		wait(0.3)
-		o:set_color(Color.white)
-		wait(0.3)
-	end
-end
-
-function ChatGui:set_blinking(b)
-	local caret = self._input_panel:child("caret")
-	if b == self._blinking then
-		return
-	end
-	if b then
-		caret:animate(self.blink)
-	else
-		caret:stop()
-	end
-	self._blinking = b
-	if not self._blinking then
-		caret:set_color(Color.white)
-	end
 end
 
 function ChatGui:update_caret()
@@ -936,38 +778,6 @@ function ChatGui:_animate_show_component(panel, start_alpha)
 		panel:set_alpha(start_alpha + t / TOTAL_T * (1 - start_alpha))
 	end
 	panel:set_alpha(1)
-end
-
-function ChatGui:_animate_show_input(input_panel)
-	local TOTAL_T = 0.2
-	local start_alpha = input_panel:alpha()
-	local end_alpha = 1
-	over(TOTAL_T, function(p)
-		input_panel:set_alpha(math.lerp(start_alpha, end_alpha, p))
-	end)
-end
-
-function ChatGui:_animate_hide_input(input_panel)
-	local TOTAL_T = 0.2
-	local start_alpha = input_panel:alpha()
-	local end_alpha = 0.7
-	over(TOTAL_T, function(p)
-		input_panel:set_alpha(math.lerp(start_alpha, end_alpha, p))
-	end)
-end
-
-function ChatGui:_animate_input_bg(input_bg)
-	local t = 0
-	while true do
-		local dt = coroutine.yield()
-		t = t + dt
-		local a = 0.75 + (1 + math.sin(t * 200)) / 8
-		input_bg:set_alpha(a)
-	end
-end
-
-function ChatGui:set_output_alpha(alpha)
-	self._panel:child("output_panel"):set_alpha(alpha)
 end
 
 function ChatGui:close(...)
