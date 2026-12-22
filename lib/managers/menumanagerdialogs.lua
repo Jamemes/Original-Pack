@@ -1,5 +1,5 @@
 function MenuManager:show_confirm_respec_skilltree(params)
-	local tree_name = managers.localization:text(tweak_data.skilltree.trees[params.tree].name_id)
+	local tree_name = managers.localization:text(tweak_data.skilltree.skilltree[params.tree].name_id)
 	local dialog_data = {
 		title = managers.localization:text("dialog_skills_respec_title"),
 		text = managers.localization:text("dialog_respec_skilltree", {
