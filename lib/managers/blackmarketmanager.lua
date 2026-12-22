@@ -338,7 +338,15 @@ end
 local _u2_get_sorted_melee_weapons = BlackMarketManager.get_sorted_melee_weapons
 function BlackMarketManager:get_sorted_melee_weapons(hide_locked, id_list_only)
 	if id_list_only then
-		return {"weapon"}
+		local weapon_ids = _u2_get_sorted_melee_weapons(self, hide_locked, true) or {}
+
+		for i = #weapon_ids, 1, -1 do
+			if weapon_ids[i] ~= "weapon" then
+				table.remove(weapon_ids, i)
+			end
+		end
+
+		return weapon_ids
 	end
 
 	local sorted_categories, item_categories, override_slots = _u2_get_sorted_melee_weapons(self, hide_locked, false)
