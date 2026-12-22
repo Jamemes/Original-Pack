@@ -223,3 +223,129 @@ end
 
 function BlackMarketManager:_separate_mask_colors()
 end
+
+
+-- PAYDAY 2 Update 2 inventory restrictions.
+-- Keep the original launch arsenal; content introduced by later DLC/updates
+-- is not selectable through the classic inventory.
+local UPDATE_2_WEAPONS = {
+	amcar = true,
+	ak74 = true,
+	new_m4 = true,
+	aug = true,
+	akm = true,
+	g36 = true,
+	new_m14 = true,
+	ak5 = true,
+	m16 = true,
+	r870 = true,
+	saiga = true,
+	huntsman = true,
+	glock_17 = true,
+	colt_1911 = true,
+	b92fs = true,
+	new_raging_bull = true,
+	glock_18c = true,
+	deagle = true,
+	mac10 = true,
+	new_mp5 = true,
+	mp9 = true,
+	olympic = true,
+	akmsu = true,
+	p90 = true,
+	serbu = true,
+	saw = true
+}
+
+local UPDATE_2_DEPLOYABLES = {
+	ammo_bag = true,
+	doctor_bag = true,
+	ecm_jammer = true,
+	sentry_gun = true,
+	sentry_gun_silent = true,
+	trip_mine = true
+}
+
+local _u2_get_weapon_category = BlackMarketManager.get_weapon_category
+function BlackMarketManager:get_weapon_category(category)
+	local items = _u2_get_weapon_category(self, category) or {}
+
+	for i = #items, 1, -1 do
+		if not UPDATE_2_WEAPONS[items[i].weapon_id] then
+			table.remove(items, i)
+		end
+	end
+
+	return items
+end
+
+local _u2_get_crafted_category = BlackMarketManager.get_crafted_category
+function BlackMarketManager:get_crafted_category(category)
+	local items = _u2_get_crafted_category(self, category)
+
+	if category ~= "primaries" and category ~= "secondaries" or not items then
+		return items
+	end
+
+	local needs_fallback = false
+	local fallback_id = category == "primaries" and "amcar" or "glock_17"
+
+	for slot, crafted in pairs(items) do
+		local weapon_id = crafted.weapon_id
+
+		if not weapon_id and crafted.factory_id then
+			weapon_id = managers.weapon_factory:get_weapon_id_by_factory_id(crafted.factory_id)
+		end
+
+		if weapon_id and not UPDATE_2_WEAPONS[weapon_id] then
+			needs_fallback = needs_fallback or crafted.equipped
+			items[slot] = nil
+		end
+	end
+
+	if needs_fallback then
+		for slot, crafted in pairs(items) do
+			if crafted.weapon_id == fallback_id then
+				self:equip_weapon(category, slot)
+				break
+			end
+		end
+	end
+
+	return items
+end
+
+local _u2_get_sorted_deployables = BlackMarketManager.get_sorted_deployables
+function BlackMarketManager:get_sorted_deployables(hide_locked)
+	local items = _u2_get_sorted_deployables(self, hide_locked) or {}
+
+	for i = #items, 1, -1 do
+		if not UPDATE_2_DEPLOYABLES[items[i][1]] then
+			table.remove(items, i)
+		end
+	end
+
+	return items
+end
+
+-- Throwable weapons and selectable melee weapons were not part of the
+-- Update 2 inventory. Keep fists as the sole melee fallback.
+local _u2_get_sorted_grenades = BlackMarketManager.get_sorted_grenades
+function BlackMarketManager:get_sorted_grenades(hide_locked)
+	return {}
+end
+
+local _u2_get_sorted_melee_weapons = BlackMarketManager.get_sorted_melee_weapons
+function BlackMarketManager:get_sorted_melee_weapons(hide_locked, id_list_only)
+	local items = _u2_get_sorted_melee_weapons(self, hide_locked, id_list_only) or {}
+
+	for i = #items, 1, -1 do
+		local item_id = id_list_only and items[i] or items[i][1]
+
+		if item_id ~= "weapon" then
+			table.remove(items, i)
+		end
+	end
+
+	return items
+end
