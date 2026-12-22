@@ -387,3 +387,14 @@ if _u2_verify_dlc_items then
 		return result
 	end
 end
+
+-- Masks may enter the inventory only when LootDropManager is awarding a card drop.
+-- This blocks direct DLC/achievement/event grants while preserving card-drop masks.
+local _u2_add_to_inventory = BlackMarketManager.add_to_inventory
+function BlackMarketManager:add_to_inventory(global_value, category, id, not_new)
+	if category == "masks" and not self._update_2_card_mask_drop then
+		return
+	end
+
+	return _u2_add_to_inventory(self, global_value, category, id, not_new)
+end
