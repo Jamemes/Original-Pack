@@ -1525,15 +1525,33 @@ function MissionBriefingGui:flash_ready()
 	self._ready_button:animate(animate_flash_ready)
 end
 
-function MissionBriefingGui:open_asset_buy(i, id)
+function MissionBriefingGui:open_asset_buy(i, id, is_gage_asset)
 	local params = {}
 	params.asset_id = id
-	params.yes_func = callback(self, self, "_buy_asset_callback", id)
-	managers.menu:show_confirm_mission_asset_buy(params)
+
+	if is_gage_asset then
+		if managers.crime_spree:can_unlock_asset() then
+			params.yes_func = callback(self, self, "_buy_gage_asset_callback", id)
+			managers.menu:show_confirm_mission_gage_asset_buy(params)
+		else
+			managers.menu:show_gage_assets_unlock_prevented({})
+		end
+	else
+		params.yes_func = callback(self, self, "_buy_asset_callback", id)
+		managers.menu:show_confirm_mission_asset_buy(params)
+	end
+end
+
+function MissionBriefingGui:_buy_gage_asset_callback(asset_id)
+	managers.crime_spree:unlock_gage_asset(asset_id)
+end
+
+function MissionBriefingGui:unlock_gage_asset(asset_id)
+	self._gage_assets_item:unlock_asset_by_id(asset_id)
 end
 
 function MissionBriefingGui:_buy_asset_callback(asset_id)
-	managers.assets:unlock_asset(asset_id)
+	managers.assets:unlock_asset(asset_id, true)
 end
 
 function MissionBriefingGui:unlock_asset(asset_id)
