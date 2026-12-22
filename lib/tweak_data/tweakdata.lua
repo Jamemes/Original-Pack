@@ -2457,7 +2457,7 @@ local update_2_global_values = tweak_data.lootdrop and tweak_data.lootdrop.globa
 
 for mask_id, mask_data in pairs(update_2_mask_tweak) do
 	if type(mask_data) == "table" and mask_data.unit and not mask_data.inaccessible then
-		if not mask_data.pcs and not mask_data.pc or mask_data.pcs and #mask_data.pcs == 0 and not mask_data.pc then
+		if not mask_data.pc and (not mask_data.pcs or #mask_data.pcs == 0) then
 			mask_data.pcs = {10, 20, 30, 40}
 		end
 
@@ -2467,7 +2467,7 @@ for mask_id, mask_data in pairs(update_2_mask_tweak) do
 		local global_value_data = global_value and update_2_global_values[global_value]
 
 		if not mask_data.dlc and global_value_data and global_value_data.dlc and managers.dlc then
-			mask_data.dlc = managers.dlc:global_value_to_dlc(global_value)
+			mask_data.dlc = global_value
 		end
 	end
 end
