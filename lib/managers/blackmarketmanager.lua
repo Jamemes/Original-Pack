@@ -371,3 +371,21 @@ function BlackMarketManager:get_sorted_melee_weapons(hide_locked, id_list_only)
 
 	return sorted_categories, item_categories, override_slots
 end
+
+
+-- Never allow later melee weapons to remain active in a migrated save.
+function BlackMarketManager:equipped_melee_weapon()
+	return "weapon"
+end
+
+-- When the inventory finishes loading, purge unsupported crafted firearms
+-- and let get_crafted_category equip the original default weapon if needed.
+local _u2_verify_dlc_items = BlackMarketManager.verify_dlc_items
+if _u2_verify_dlc_items then
+	function BlackMarketManager:verify_dlc_items(...)
+		local result = _u2_verify_dlc_items(self, ...)
+		self:get_crafted_category("primaries")
+		self:get_crafted_category("secondaries")
+		return result
+	end
+end
