@@ -97,3 +97,40 @@ function LootDropManager:droppable_items(item_pc, infamous_success, skip_types)
 
 	return droppable_items, maxed_inventory_items
 end
+
+-- Only card-drop code may add masks to the inventory.
+-- Keep this permission scoped to the two card award implementations used by the game.
+local function update_2_wrap_card_mask_award(method_name)
+	local original = LootDropManager[method_name]
+
+	if not original then
+		return
+	end
+
+	LootDropManager[method_name] = function(self, debug, add_to_inventory, ...)
+		if not add_to_inventory or not managers.blackmarket then
+			return original(self, debug, add_to_inventory, ...)
+		end
+
+		local blackmarket = managers.blackmarket
+		local previous_permission = blackmarket._update_2_card_mask_drop
+		blackmarket._update_2_card_mask_drop = true
+
+		local args = {...}
+		local results
+		local success, error_message = pcall(function()
+			results = {original(self, debug, add_to_inventory, unpack(args))}
+		end)
+
+		blackmarket._update_2_card_mask_drop = previous_permission
+
+		if not success then
+			error(error_message)
+		end
+
+		return unpack(results or {})
+	end
+end
+
+update_2_wrap_card_mask_award("_new_make_drop")
+update_2_wrap_card_mask_award("_make_drop")
