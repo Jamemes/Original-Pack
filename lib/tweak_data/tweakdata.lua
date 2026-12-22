@@ -2462,18 +2462,5 @@ for mask_id, mask_data in pairs(update_2_mask_tweak) do
 	end
 end
 
--- DLC ownership must not grant a mask directly. The item stays in its DLC-owned
--- card-drop pool and is awarded only when LootDropManager rolls that card.
-for _, dlc_data in pairs(tweak_data.dlc or {}) do
-	local content = dlc_data.content
-
-	if content and content.loot_drops then
-		for i = #content.loot_drops, 1, -1 do
-			local loot_drop = content.loot_drops[i]
-
-			if loot_drop and loot_drop.type_items == "masks" then
-				table.remove(content.loot_drops, i)
-			end
-		end
-	end
-end
+-- DLC package lists stay intact for card-drop eligibility.
+-- Direct mask grants are blocked in BlackMarketManager:add_to_inventory.
