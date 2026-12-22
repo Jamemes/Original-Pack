@@ -2004,7 +2004,11 @@ function BlackMarketGui:update_info_text()
 			end
 			updated_texts[3].text = managers.localization:text(ammo_id, {clip = clip_ammo, max = max_ammo})
 			updated_texts[3].resource_color = tweak_data.screen_colors.text
-			updated_texts[3].text = updated_texts[3].text .. " " .. managers.localization:text(tweak_data.weapon[slot_data.name].desc_id)
+			local weapon_tweak_data = tweak_data.weapon[slot_data.name] or {}
+			local weapon_desc_id = weapon_tweak_data.desc_id or weapon_tweak_data.description_id
+			if weapon_desc_id then
+				updated_texts[3].text = updated_texts[3].text .. " " .. managers.localization:text(weapon_desc_id)
+			end
 			if not self._slot_data.unlocked then
 				updated_texts[2].text = utf8.to_upper(managers.localization:text(slot_data.level == 0 and (slot_data.skill_name or "bm_menu_skilltree_locked") or "bm_menu_level_req", {
 					level = slot_data.level,
