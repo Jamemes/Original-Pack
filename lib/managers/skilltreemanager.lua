@@ -435,13 +435,4 @@ if type(SkillTreeManager.max_points_for_current_level) == "nil" then
 		return self:max_points_for_current_level() < self:total_points_spent(switch_data)
 	end
 
-	function SkillTreeManager:total_points_spent(switch_data)
-		local points = 0
-
-		for tree, data in pairs(tweak_data.skilltree.trees) do
-			points = points + self:points_spent(tree, switch_data)
-		end
-
-		return points
 	end
-end
