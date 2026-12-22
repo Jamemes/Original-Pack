@@ -2453,21 +2453,11 @@ self.settings.civ_enemy_cbt.notice_delay_mul = 0.6 --1
 -- Masks without their own drop class never enter LootDropManager's PC item list.
 -- Give every usable mask the same card classes used by the original Armored Transport masks.
 local update_2_mask_tweak = tweak_data.blackmarket and tweak_data.blackmarket.masks or {}
-local update_2_global_values = tweak_data.lootdrop and tweak_data.lootdrop.global_values or {}
 
 for mask_id, mask_data in pairs(update_2_mask_tweak) do
 	if type(mask_data) == "table" and mask_data.unit and not mask_data.inaccessible then
 		if not mask_data.pc and (not mask_data.pcs or #mask_data.pcs == 0) then
 			mask_data.pcs = {10, 20, 30, 40}
-		end
-
-		-- Some newer masks identify their DLC through global_value instead of dlc.
-		-- Convert only values marked as DLC, leaving event/infamy masks untouched.
-		local global_value = mask_data.global_value
-		local global_value_data = global_value and update_2_global_values[global_value]
-
-		if not mask_data.dlc and global_value_data and global_value_data.dlc and managers.dlc then
-			mask_data.dlc = global_value
 		end
 	end
 end
