@@ -195,19 +195,3 @@ function PlayerProfileGuiObject:init(ws)
 	end
 end
 
-function PlayerProfileGuiObject:get_text(text, macros)
-	return utf8.to_upper(managers.localization:text(text, macros))
-end
-
-function PlayerProfileGuiObject:_make_fine_text(text)
-	local x, y, w, h = text:text_rect()
-	text:set_size(w, h)
-	text:set_position(math.round(text:x()), math.round(text:y()))
-end
-
-function PlayerProfileGuiObject:close()
-	if self._panel and alive(self._panel) then
-		self._panel:parent():remove(self._panel)
-		self._panel = nil
-	end
-end
