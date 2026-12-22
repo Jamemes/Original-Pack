@@ -50,6 +50,40 @@ function PlayerManager:availible_equipment(slot)
 	return items
 end
 
+local _u2_equipment_slots = PlayerManager.equipment_slots
+function PlayerManager:equipment_slots()
+	local slots = _u2_equipment_slots(self) or {}
+	local filtered = {}
+
+	for _, equipment in ipairs(slots) do
+		if UPDATE_2_DEPLOYABLES[equipment] then
+			table.insert(filtered, equipment)
+		end
+	end
+
+	return filtered
+end
+
+local _u2_equipment_in_slot = PlayerManager.equipment_in_slot
+function PlayerManager:equipment_in_slot(slot)
+	local equipment = _u2_equipment_in_slot(self, slot)
+
+	if equipment and not UPDATE_2_DEPLOYABLES[equipment] then
+		return nil
+	end
+
+	return equipment
+end
+
+local _u2_set_equipment_in_slot = PlayerManager.set_equipment_in_slot
+function PlayerManager:set_equipment_in_slot(item, slot)
+	if item and not UPDATE_2_DEPLOYABLES[item] then
+		item = nil
+	end
+
+	return _u2_set_equipment_in_slot(self, item, slot)
+end
+
 function PlayerManager:can_throw_grenade()
 	return false
 end
