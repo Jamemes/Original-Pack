@@ -82,7 +82,7 @@ function LootDropManager:droppable_items(item_pc, infamous_success, skip_types)
 				end
 			end
 
-			if #used_by > 0 and not used_by_update_2_weapon then
+			if not used_by_update_2_weapon then
 				table.remove(mods, i)
 			end
 		end
