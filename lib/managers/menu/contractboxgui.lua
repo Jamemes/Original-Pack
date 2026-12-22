@@ -459,16 +459,6 @@ function ContractBoxGui:update_character(peer_id)
 	self:create_character_text(peer_id, x, y, text)
 end
 
-function ContractBoxGui:update_character_menu_state(peer_id, state)
-	if not self._peers_state then
-		return
-	end
-	if not self._peers_state[peer_id] then
-		return
-	end
-	self._peers_state[peer_id]:set_text(state and managers.localization:to_upper_text("menu_lobby_menu_state_" .. state) or "")
-end
-
 function ContractBoxGui:_create_text_box(ws, title, text, content_data, config)
 end
 
@@ -503,18 +493,6 @@ end
 function ContractBoxGui:mouse_wheel_up()
 end
 
-function ContractBoxGui:check_minimize()
-	return false
-end
-
-function ContractBoxGui:check_grab_scroll_bar()
-	return false
-end
-
-function ContractBoxGui:release_scroll_bar()
-	return false
-end
-
 function ContractBoxGui:set_enabled(enabled)
 	self._enabled = enabled
 	if enabled then
@@ -537,7 +515,3 @@ end
 function ContractBoxGui:set_visible(visible)
 end
 
-function ContractBoxGui:close()
-	self._ws:panel():remove(self._panel)
-	self._fullscreen_ws:panel():remove(self._fullscreen_panel)
-end
