@@ -591,26 +591,6 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 	self:_rec_round_object(self._panel)
 end
 
-function CrimeNetContractGui:_rec_round_object(object)
-	if object.children then
-		for i, d in ipairs(object:children()) do
-			self:_rec_round_object(d)
-		end
-	end
-	local x, y = object:position()
-	object:set_position(math.round(x), math.round(y))
-end
-
-function CrimeNetContractGui:set_time(t, dt)
-	self._wait_t = t + 1
-	self._step = self._step + 1
-end
-
-function CrimeNetContractGui:start_sound(t, dt)
-	self:toggle_post_event()
-	self._step = self._step + 1
-end
-
 function CrimeNetContractGui:count_job_stars(t, dt)
 	if self._data.stars.job_stars == 0 then
 		self._step = self._step + 1
@@ -692,30 +672,6 @@ function CrimeNetContractGui:count_difficulty_stars(t, dt)
 	end
 end
 
-function CrimeNetContractGui:start_count_payday(t, dt)
-	managers.menu_component:post_event("count_1")
-	self._counting_sound = true
-	self._step = self._step + 1
-end
-
-function CrimeNetContractGui:count_payday(t, dt)
-	self._data.counted_payday_money = math.round(math.step(self._data.counted_payday_money, self._data.payday_money, dt * math.max(self._data.payday_money / (math.rand(1) + 3.5), 40000)))
-	self._data.gui_objects.payday_text:set_text(managers.localization:to_upper_text("menu_payday", {
-		MONEY = managers.experience:cash_string(self._data.counted_payday_money)
-	}))
-	self:make_fine_text(self._data.gui_objects.payday_text)
-	if self._data.counted_payday_money == self._data.payday_money then
-		self._step = self._step + 1
-	end
-end
-
-function CrimeNetContractGui:end_count_payday(t, dt)
-	managers.menu_component:post_event("count_1_finished")
-	self._counting_sound = false
-	self._wait_t = t + 1.5
-	self._step = self._step + 1
-end
-
 function CrimeNetContractGui:free_memory(t, dt)
 	self._data = nil
 	self._step = self._step + 1
@@ -743,47 +699,6 @@ function CrimeNetContractGui:sound_event_callback(event_type, duration)
 	end
 end
 
-function CrimeNetContractGui:toggle_post_event()
-	if not self._briefing_event then
-		return
-	end
-	if managers.briefing:event_playing() then
-		managers.briefing:stop_event()
-	else
-		managers.briefing:post_event(self._briefing_event, self._post_event_params)
-		self._briefing_len_panel:child("text"):set_text(managers.localization:to_upper_text("menu_cn_message_playing"))
-		self._briefing_len_panel:child("button_text"):set_text(managers.localization:to_upper_text("menu_stop_sound", {
-			BTN_X = managers.localization:btn_macro("menu_toggle_voice_message")
-		}))
-		self:make_fine_text(self._briefing_len_panel:child("text"))
-		self:make_fine_text(self._briefing_len_panel:child("button_text"))
-		self._briefing_len_panel:child("button_text"):set_position(self._briefing_len_panel:child("text"):left(), self._briefing_len_panel:child("text"):bottom())
-	end
-end
-
-function CrimeNetContractGui:update(t, dt)
-	if self._wait_t then
-		if t > self._wait_t then
-			self._wait_t = nil
-		end
-	else
-		local current_step = self._steps[self._step]
-		if current_step then
-			self[current_step](self, t, dt)
-		end
-	end
-	if self._briefing_duration and self._briefing_remaining then
-		self._briefing_remaining = math.max(self._briefing_remaining - dt, 0)
-		if self._briefing_remaining > 0 then
-			self._briefing_len_panel:child("duration"):set_w(self._briefing_len_panel:w() * (1 - self._briefing_remaining / self._briefing_duration))
-		else
-			self._briefing_len_panel:child("duration"):set_w(self._briefing_len_panel:w())
-			self._briefing_duration = nil
-			self._briefing_remaining = nil
-		end
-	end
-end
-
 function CrimeNetContractGui:mouse_moved(o, x, y)
 	if alive(self._briefing_len_panel) then
 		if self._briefing_len_panel:child("button_text"):inside(x, y) then
@@ -807,12 +722,6 @@ function CrimeNetContractGui:mouse_pressed(o, button, x, y)
 	if alive(self._briefing_len_panel) and self._step > 2 and self._briefing_len_panel:child("button_text"):inside(x, y) then
 		self:toggle_post_event()
 	end
-end
-
-function CrimeNetContractGui:make_fine_text(text)
-	local x, y, w, h = text:text_rect()
-	text:set_size(w, h)
-	text:set_position(math.round(text:x()), math.round(text:y()))
 end
 
 function CrimeNetContractGui:special_btn_pressed(button)
