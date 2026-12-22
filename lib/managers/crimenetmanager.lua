@@ -565,52 +565,6 @@ function CrimeNetGui:init(ws, fullscreeen_ws, node)
 	return
 end
 
-function CrimeNetGui:make_fine_text(text)
-	local x, y, w, h = text:text_rect()
-	text:set_size(w, h)
-	text:set_position(math.round(text:x()), math.round(text:y()))
-	return w, h
-end
-
-function CrimeNetGui:make_color_text(text_object, color)
-	local text = text_object:text()
-	local text_dissected = utf8.characters(text)
-	local idsp = Idstring("#")
-	local start_ci = {}
-	local end_ci = {}
-	local first_ci = true
-	for i, c in ipairs(text_dissected) do
-		if Idstring(c) == idsp then
-			local next_c = text_dissected[i + 1]
-			if next_c and Idstring(next_c) == idsp then
-				if first_ci then
-					table.insert(start_ci, i)
-				else
-					table.insert(end_ci, i)
-				end
-				first_ci = not first_ci
-			end
-		end
-	end
-	if #start_ci ~= #end_ci then
-	else
-		for i = 1, #start_ci do
-			start_ci[i] = start_ci[i] - ((i - 1) * 4 + 1)
-			end_ci[i] = end_ci[i] - (i * 4 - 1)
-		end
-	end
-	text = string.gsub(text, "##", "")
-	text_object:set_text(text)
-	text_object:clear_range_color(1, utf8.len(text))
-	if #start_ci ~= #end_ci then
-		Application:error("CrimeNetGui:make_color_text: Not even amount of ##'s in text", #start_ci, #end_ci)
-	else
-		for i = 1, #start_ci do
-			text_object:set_range_color(start_ci[i], end_ci[i], color or tweak_data.screen_colors.resource)
-		end
-	end
-end
-
 function CrimeNetGui:_create_polylines()
 	local regions = tweak_data.gui.crime_net.regions
 	if alive(self._region_panel) then
@@ -730,33 +684,6 @@ function CrimeNetGui:_create_polylines()
 	end
 end
 
-function CrimeNetGui:set_players_online(players)
-	local players_string = managers.money:add_decimal_marks_to_string(string.format("%.3d", players))
-	local num_players_text = self._panel:child("num_players_text")
-	num_players_text:set_text(managers.localization:to_upper_text("cn_menu_num_players_online", {amount = players_string}))
-	self:make_fine_text(num_players_text)
-	self._panel:child("num_players_blur"):set_shape(num_players_text:shape())
-end
-
-function CrimeNetGui:_create_locations()
-	self._locations = deep_clone(self._tweak_data.locations) or {}
-	self:_create_polylines()
-end
-
-function CrimeNetGui:_add_location(contact, data)
-	do return end
-	self._locations[contact] = self._locations[contact] or {}
-	table.insert(self._locations[contact], data)
-end
-
-function CrimeNetGui:_get_contact_locations()
-	return self._locations[1]
-end
-
-function CrimeNetGui:_get_random_location()
-	return self._pan_panel_job_border_x + math.random(self._map_size_w - 2 * self._pan_panel_job_border_x), self._pan_panel_job_border_y + math.random(self._map_size_h - 2 * self._pan_panel_job_border_y)
-end
-
 function CrimeNetGui:_get_job_location(data)
 	local locations = self:_get_contact_locations()
 	if locations and 0 < #locations then
@@ -794,13 +721,6 @@ function CrimeNetGui:add_preset_job(preset_id)
 	local gui_data = self:_create_job_gui(preset, "preset")
 	gui_data.preset_id = preset_id
 	self._jobs[preset_id] = gui_data
-end
-
-function CrimeNetGui:add_server_job(data)
-	local gui_data = self:_create_job_gui(data, "server")
-	gui_data.server = true
-	gui_data.host_name = data.host_name
-	self._jobs[data.id] = gui_data
 end
 
 function CrimeNetGui:_create_job_gui(data, type, fixed_x, fixed_y, fixed_location)
@@ -1235,16 +1155,6 @@ function CrimeNetGui:update_server_job(data, i)
 	end
 end
 
-function CrimeNetGui:_update_job_variable(id, variable, value)
-	local data = self._jobs[id]
-	if not data then
-		return
-	end
-	local updated = data[variable] ~= value
-	data[variable] = value
-	return updated
-end
-
 function CrimeNetGui:update_job(id, t, dt)
 	local data = self._jobs[id]
 	if not data then
@@ -1337,22 +1247,6 @@ function CrimeNetGui:update(t, dt)
 	end
 end
 
-function CrimeNetGui:feed_server_timer(id, t)
-	local data = self._jobs[id]
-	if not data then
-		return
-	end
-	if not data.timer_rect then
-		return
-	end
-	if t < 4 then
-		data.timer_rect:set_visible(true)
-		data.timer_rect:set_color(Color(math.sin(t * 750), 1, 1))
-	else
-		data.timer_rect:set_visible(false)
-	end
-end
-
 function CrimeNetGui:toggle_legend()
 	managers.menu_component:post_event("menu_enter")
 	self._panel:child("legend_panel"):set_visible(not self._panel:child("legend_panel"):visible())
@@ -1361,18 +1255,6 @@ function CrimeNetGui:toggle_legend()
 	}))
 	self:make_fine_text(self._panel:child("legends_button"))
 	self._panel:child("legends_button_blur"):set_shape(self._panel:child("legends_button"):shape())
-end
-
-function CrimeNetGui:mouse_button_click(button)
-	return button == Idstring("0")
-end
-
-function CrimeNetGui:button_wheel_scroll_up(button)
-	return button == Idstring("mouse wheel up")
-end
-
-function CrimeNetGui:button_wheel_scroll_down(button)
-	return button == Idstring("mouse wheel down")
 end
 
 function CrimeNetGui:confirm_pressed()
@@ -1540,10 +1422,6 @@ function CrimeNetGui:mouse_released(o, button, x, y)
 	end
 end
 
-function CrimeNetGui:_get_pan_panel_border()
-	return self._pan_panel_border * self._zoom
-end
-
 function CrimeNetGui:_set_map_position(mx, my)
 	local x = self._map_x + mx
 	local y = self._map_y + my
@@ -1590,31 +1468,6 @@ function CrimeNetGui:_set_map_position(mx, my)
 	line_indicator_h2:set_w(cross_indicator_v2:x() - cross_indicator_v1:x())
 	line_indicator_v1:set_h(cross_indicator_h2:y() - cross_indicator_h1:y())
 	line_indicator_v2:set_h(cross_indicator_h2:y() - cross_indicator_h1:y())
-end
-
-function CrimeNetGui:goto_lobby(lobby)
-	print(lobby:id())
-	local job = self._jobs[lobby:id()]
-	if job then
-		local x = job.marker_panel:child("select_panel"):center_x() + job.marker_panel:w() / 2
-		local y = job.marker_panel:child("select_panel"):center_y() + job.marker_panel:h() - 2
-		job.focus:set_size(job.focus:texture_width(), job.focus:texture_height())
-		job.focus:set_color(job.focus:color():with_alpha(1))
-		self:_goto_map_position(x, y)
-	end
-end
-
-function CrimeNetGui:goto_bain()
-	for _, job in pairs(self._jobs) do
-	end
-end
-
-function CrimeNetGui:_goto_map_position(x, y)
-	local tw = math.max(self._map_panel:child("map"):texture_width(), 1)
-	local th = math.max(self._map_panel:child("map"):texture_height(), 1)
-	local mx = self._map_panel:x() + x / tw * self._map_size_w * self._zoom - self._fullscreen_panel:w() * 0.5
-	local my = self._map_panel:y() + y / th * self._map_size_h * self._zoom - self._fullscreen_panel:h() * 0.5
-	self:_set_map_position(-mx, -my)
 end
 
 function CrimeNetGui:_set_zoom(zoom, x, y)
@@ -1916,32 +1769,6 @@ function CrimeNetGui:mouse_moved(o, x, y)
 	end
 	if self._panel:inside(x, y) then
 		return false, "hand"
-	end
-end
-
-function CrimeNetGui:ps3_invites_callback()
-	if managers.system_menu and managers.system_menu:is_active() and not managers.system_menu:is_closing() then
-		return true
-	end
-	if managers.menu:active_menu() and managers.menu:active_menu().input:get_accept_input() then
-		managers.menu:active_menu().renderer:disable_input(0.2)
-		MenuCallbackHandler:view_invites()
-	end
-end
-
-function CrimeNetGui:enable_crimenet()
-	self._crimenet_enabled = true
-	managers.crimenet:activate()
-	if self._ps3_invites_controller then
-		self._ps3_invites_controller:set_enabled(true)
-	end
-end
-
-function CrimeNetGui:disable_crimenet()
-	self._crimenet_enabled = false
-	managers.crimenet:deactivate()
-	if self._ps3_invites_controller then
-		self._ps3_invites_controller:set_enabled(false)
 	end
 end
 
