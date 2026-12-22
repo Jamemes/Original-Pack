@@ -3990,6 +3990,12 @@ function BlackMarketGui:_start_page_data()
 		on_create_func_name = "populate_masks",
 		identifier = self.identifiers.mask
 	})
+	table.insert(data, {
+		name = "bm_menu_masks",
+		category = "masks",
+		on_create_func_name = "populate_masks",
+		identifier = self.identifiers.mask
+	})
 	if not managers.network:session() then
 		table.insert(data, {
 			name = "bm_menu_characters",
