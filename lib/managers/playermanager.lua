@@ -26,3 +26,30 @@ function PlayerManager:update_deployable_equipment_amount_to_peers(equipment, am
 	
 	data(self, equipment, amount)
 end
+
+-- Update 2 has no throwable grenade slot and no post-launch deployables.
+local UPDATE_2_DEPLOYABLES = {
+	ammo_bag = true,
+	doctor_bag = true,
+	ecm_jammer = true,
+	sentry_gun = true,
+	sentry_gun_silent = true,
+	trip_mine = true
+}
+
+local _u2_available_equipment = PlayerManager.availible_equipment
+function PlayerManager:availible_equipment(slot)
+	local items = _u2_available_equipment(self, slot) or {}
+
+	for i = #items, 1, -1 do
+		if not UPDATE_2_DEPLOYABLES[items[i]] then
+			table.remove(items, i)
+		end
+	end
+
+	return items
+end
+
+function PlayerManager:can_throw_grenade()
+	return false
+end
