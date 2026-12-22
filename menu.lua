@@ -877,7 +877,7 @@ Hooks:Add("CoreMenuData.LoadDataMenu", "Update_2.CoreMenuData.LoadDataMenu", fun
 					stencil_align_percent = 65,
 					name = "edit_game_settings",
 				}
-			elseif node.name == "crimenet_contract_singleplayer" then
+			elseif node.name == "crimenet_contract_singleplayer" and false then
 				menu[index] = {
 					{
 						name = "menu_legend_select",
@@ -1022,7 +1022,7 @@ Hooks:Add("CoreMenuData.LoadDataMenu", "Update_2.CoreMenuData.LoadDataMenu", fun
 					name = "crimenet_contract_singleplayer",
 					gui_class = "MenuNodeCrimenetGui",
 				}
-			elseif node.name == "crimenet_contract_host" then
+			elseif node.name == "crimenet_contract_host" and false then
 				menu[index] = {
 					{
 						name = "menu_legend_select",
@@ -1446,7 +1446,7 @@ Hooks:Add("CoreMenuData.LoadDataMenu", "Update_2.CoreMenuData.LoadDataMenu", fun
 					name = "lobby",
 					scene_state = "lobby",
 				}
-			elseif node.name == "crimenet_filters" then
+			elseif node.name == "crimenet_filters" and false then
 				menu[index] = {
 					{
 						name = "menu_legend_select",
@@ -1744,61 +1744,3 @@ Hooks:Add("CoreMenuData.LoadDataMenu", "Update_2.CoreMenuData.LoadDataMenu", fun
 		end
 	end
 end)
-
-MenuCrimeNetFiltersInitiator = MenuCrimeNetFiltersInitiator or class()
-
-function MenuCrimeNetFiltersInitiator:modify_node(original_node, data)
-	local node = deep_clone(original_node)
-	node:item("toggle_friends_only"):set_value(Global.game_settings.search_friends_only and "on" or "off")
-	if MenuCallbackHandler:is_win32() then
-		node:item("server_filter"):set_value(managers.network.matchmake:distance_filter())
-	end
-	if data and data.back_callback then
-		table.insert(node:parameters().back_callback, data.back_callback)
-	end
-	node:parameters().menu_component_data = data
-	return node
-end
-
-function MenuCrimeNetContractInitiator:modify_node(original_node, data)
-	local node = deep_clone(original_node)
-	if Global.game_settings.single_player then
-		node:item("toggle_ai"):set_value(Global.game_settings.team_ai)
-	elseif not data.server then
-		node:item("lobby_permission"):set_value(Global.game_settings.permission)
-		node:item("lobby_reputation_permission"):set_value(Global.game_settings.reputation_permission)
-		node:item("toggle_drop_in"):set_value(Global.game_settings.drop_in_allowed)
-		node:item("toggle_ai"):set_value(Global.game_settings.team_ai)
-	end
-	if data and data.back_callback then
-		table.insert(node:parameters().back_callback, data.back_callback)
-	end
-	node:parameters().menu_component_data = data
-	return node
-end
-
-function LobbyOptionInitiator:modify_node(node)
-	MenuManager.refresh_level_select(node, Network:is_server())
-	local item_permission_campaign = node:item("lobby_permission")
-	if item_permission_campaign then
-		item_permission_campaign:set_value(Global.game_settings.permission)
-	end
-	local item_lobby_toggle_drop_in = node:item("toggle_drop_in")
-	if item_lobby_toggle_drop_in then
-		item_lobby_toggle_drop_in:set_value(Global.game_settings.drop_in_allowed)
-	end
-	local item_lobby_toggle_ai = node:item("toggle_ai")
-	if item_lobby_toggle_ai then
-		item_lobby_toggle_ai:set_value(Global.game_settings.team_ai)
-	end
-	local character_item = node:item("choose_character")
-	if character_item then
-		local value = managers.network:session() and managers.network:session():local_peer():character() or "random"
-		character_item:set_value(value)
-	end
-	local reputation_permission_item = node:item("lobby_reputation_permission")
-	if reputation_permission_item then
-		reputation_permission_item:set_value(Global.game_settings.reputation_permission)
-	end
-	return node
-end
