@@ -49,22 +49,6 @@ function MissionBriefingTabItem:reduce_to_small_font()
 	self._panel:grow(0, -(self._panel:top() + 70 + tweak_data.menu.pd2_small_font_size * 4 + 35))
 end
 
-function MissionBriefingTabItem:show()
-	self._panel:show()
-end
-
-function MissionBriefingTabItem:hide()
-	self._panel:hide()
-end
-
-function MissionBriefingTabItem:panel()
-	return self._panel
-end
-
-function MissionBriefingTabItem:index()
-	return self._index
-end
-
 function MissionBriefingTabItem:select(no_sound)
 	if self._selected then
 		return
@@ -80,19 +64,6 @@ function MissionBriefingTabItem:select(no_sound)
 		return
 	end
 	managers.menu_component:post_event("highlight")
-end
-
-function MissionBriefingTabItem:deselect()
-	if not self._selected then
-		return
-	end
-	self:hide()
-	if self._tab_text and alive(self._tab_text) then
-		self._tab_text:set_color(tweak_data.screen_colors.button_stage_3)
-		self._tab_text:set_blend_mode("add")
-		self._tab_select_rect:hide()
-	end
-	self._selected = false
 end
 
 function MissionBriefingTabItem:mouse_moved(x, y)
@@ -111,16 +82,6 @@ function MissionBriefingTabItem:mouse_moved(x, y)
 	return self._panel:inside(x, y) and self._selected
 end
 
-function MissionBriefingTabItem:mouse_pressed(button, x, y)
-	if button ~= Idstring("0") then
-		return false
-	end
-	if not self._selected and self._tab_text:inside(x, y) then
-		return true
-	end
-	return self._selected
-end
-
 function MissionBriefingTabItem:move_left()
 end
 
@@ -137,19 +98,6 @@ function MissionBriefingTabItem:update(t, dt)
 end
 
 function MissionBriefingTabItem:confirm_pressed()
-end
-
-function MissionBriefingTabItem:something_selected()
-	return false
-end
-
-function MissionBriefingTabItem:destroy()
-	self._main_panel:remove(self._panel)
-	self._main_panel:remove(self._tab_text)
-	self._main_panel:remove(self._tab_select_rect)
-	self._panel = nil
-	self._tab_text = nil
-	self._tab_select_rect = nil
 end
 
 function MissionBriefingTabItem.animate_select(o, center_helper, instant)
@@ -172,27 +120,6 @@ function MissionBriefingTabItem.animate_select(o, center_helper, instant)
 	end
 	over(math.abs(100 - size) / 100, function(p)
 		local s = math.lerp(size, 100, p)
-		if alive(center_helper) then
-			center_x, center_y = center_helper:center()
-		end
-		o:set_size(s * aspect, s)
-		o:set_center(center_x, center_y)
-	end)
-end
-
-function MissionBriefingTabItem.animate_deselect(o, center_helper)
-	o:set_layer(1)
-	local size = o:h()
-	if size == 65 then
-		return
-	end
-	local center_x, center_y = o:center()
-	if alive(center_helper) then
-		local center_x, center_y = center_helper:center()
-	end
-	local aspect = o:texture_width() / math.max(1, o:texture_height())
-	over(math.abs(65 - size) / 100, function(p)
-		local s = math.lerp(size, 65, p)
 		if alive(center_helper) then
 			center_x, center_y = center_helper:center()
 		end
@@ -299,36 +226,12 @@ function DescriptionItem:init(panel, text, i, saved_descriptions)
 	end
 end
 
-function DescriptionItem:set_title_text(text)
-	self._panel:child("title_text"):set_text(text)
-end
-
 function DescriptionItem:add_description_text(text)
 	self._panel:child("description_text"):set_text(self._panel:child("description_text"):text() .. "\n" .. text)
 end
 
 function DescriptionItem:set_description_text(text)
 	self._panel:child("description_text"):set_text(text)
-end
-
-function DescriptionItem:move_up()
-	if not managers.job:has_active_job() or not self._scrolling then
-		return
-	end
-	local desc_text = self._scroll_panel:child("description_text")
-	if desc_text:top() < 0 then
-		self._scroll_speed = 2
-	end
-end
-
-function DescriptionItem:move_down()
-	if not managers.job:has_active_job() or not self._scrolling then
-		return
-	end
-	local desc_text = self._scroll_panel:child("description_text")
-	if desc_text:bottom() > self._scroll_panel:h() then
-		self._scroll_speed = -2
-	end
 end
 
 function DescriptionItem:update(t, dt)
@@ -366,24 +269,8 @@ function DescriptionItem:update(t, dt)
 	end
 end
 
-function DescriptionItem:select(no_sound)
-	DescriptionItem.super.select(self, no_sound)
-end
-
-function DescriptionItem:deselect()
-	DescriptionItem.super.deselect(self)
-end
-
 function DescriptionItem:mouse_moved(x, y)
 	DescriptionItem.super.mouse_moved(self, x, y)
-end
-
-function DescriptionItem:mouse_pressed(button, x, y)
-	local inside = DescriptionItem.super.mouse_pressed(self, button, x, y)
-	if inside == false then
-		return false
-	end
-	return inside
 end
 
 AssetsItem = AssetsItem or class(MissionBriefingTabItem)
@@ -392,25 +279,6 @@ function AssetsItem:init(panel, text, i, assets_names, max_assets, menu_componen
 	AssetsItem.super.init(self, panel, text, i)
 	self._my_menu_component_data = menu_component_data
 	self:create_assets(assets_names, max_assets)
-end
-
-function AssetsItem:post_init()
-	self:select_asset(self._my_menu_component_data.selected or 1, true)
-	for i = 1, #self._assets_names do
-		self._panel:child("asset_" .. tostring(i)):set_rotation(0)
-	end
-end
-
-function AssetsItem:select(no_sound)
-	AssetsItem.super.select(self, no_sound)
-end
-
-function AssetsItem:deselect()
-	AssetsItem.super.deselect(self)
-end
-
-function AssetsItem:get_asset_id(i)
-	return self._assets_names[i][4]
 end
 
 function AssetsItem:create_assets(assets_names, max_assets)
@@ -541,26 +409,6 @@ function AssetsItem:create_assets(assets_names, max_assets)
 		})
 	end
 	self:post_init()
-end
-
-function AssetsItem:unlock_asset_by_id(id)
-	for i, asset_data in ipairs(self._assets_names) do
-		if Idstring(asset_data[4]) == Idstring(id) then
-			self._asset_locked[i] = false
-			self._assets_list[i]:set_color(Color.white)
-			local lock = self._panel:child("asset_lock_" .. tostring(i))
-			if lock then
-				self._panel:remove(lock)
-			end
-		end
-	end
-	self:select_asset(self._asset_selected, true)
-end
-
-function AssetsItem:move_assets_left()
-	self._my_left_i = math.max(self._my_left_i - 1, 1)
-	self:update_asset_positions_and_text()
-	managers.menu_component:post_event("menu_enter")
 end
 
 function AssetsItem:move_assets_right()
@@ -788,14 +636,6 @@ function AssetsItem:move_right()
 	return
 end
 
-function AssetsItem:confirm_pressed()
-	return self:_return_asset_info(self._asset_selected)
-end
-
-function AssetsItem:something_selected()
-	return self._asset_selected and true or false
-end
-
 function AssetsItem:_return_asset_info(i)
 	local asset_cost
 	if self._asset_locked[i] then
@@ -854,14 +694,6 @@ function LoadoutItem:post_init()
 	end
 end
 
-function LoadoutItem:select(no_sound)
-	LoadoutItem.super.select(self, no_sound)
-end
-
-function LoadoutItem:deselect()
-	LoadoutItem.super.deselect(self)
-end
-
 function LoadoutItem:mouse_moved(x, y)
 	LoadoutItem.super.mouse_moved(self, x, y)
 end
@@ -895,22 +727,6 @@ function LoadoutItem:open_node(node)
 		})
 	end
 	managers.menu_component:on_ready_pressed_mission_briefing_gui(false)
-end
-
-function LoadoutItem:confirm_pressed()
-	if self._asset_selected then
-		self:open_node(self._asset_selected)
-		return true
-	end
-end
-
-function LoadoutItem:mouse_pressed(button, x, y)
-	local inside = LoadoutItem.super.mouse_pressed(self, button, x, y)
-	if inside == false then
-		return false
-	end
-	self:open_node(inside)
-	return inside and true
 end
 
 function LoadoutItem:populate_category(category, data)
@@ -972,14 +788,6 @@ function LoadoutItem:populate_category(category, data)
 			data[i] = new_data
 		end
 	end
-end
-
-function LoadoutItem:populate_primaries(data)
-	self:populate_category("primaries", data)
-end
-
-function LoadoutItem:populate_secondaries(data)
-	self:populate_category("secondaries", data)
 end
 
 function LoadoutItem:populate_armors(data)
@@ -1095,14 +903,6 @@ function LoadoutItem:create_armor_loadout()
 		category = managers.localization:text("bm_menu_armors")
 	}
 	return data
-end
-
-function LoadoutItem.animate_select(o, center_helper, instant)
-	LoadoutItem.super.animate_select(o, center_helper, instant)
-end
-
-function LoadoutItem.animate_deselect(o, center_helper, instant)
-	LoadoutItem.super.animate_deselect(o, center_helper, instant)
 end
 
 TeamLoadoutItem = TeamLoadoutItem or class(MissionBriefingTabItem)
@@ -1483,11 +1283,6 @@ function MissionBriefingGui:update(t, dt)
 	end
 end
 
-function MissionBriefingGui:ready_text()
-	local legend = not managers.menu:is_pc_controller() and managers.localization:get_default_macro("BTN_Y") or ""
-	return legend .. utf8.to_upper(managers.localization:text("menu_waiting_is_ready"))
-end
-
 function MissionBriefingGui:flash_ready()
 	if self._ready then
 		return
@@ -1534,10 +1329,6 @@ end
 
 function MissionBriefingGui:_buy_asset_callback(asset_id)
 	managers.assets:unlock_asset(asset_id)
-end
-
-function MissionBriefingGui:unlock_asset(asset_id)
-	self._assets_item:unlock_asset_by_id(asset_id)
 end
 
 function MissionBriefingGui:create_asset_tab()
@@ -1643,51 +1434,6 @@ function MissionBriefingGui:close_asset()
 	self._displaying_asset = nil
 end
 
-function MissionBriefingGui:zoom_asset(zoom)
-	local fullscreen_asset = self._fullscreen_assets_list[self._displaying_asset]
-	if not fullscreen_asset or not alive(fullscreen_asset) then
-		return
-	end
-	if zoom == "in" then
-		self._fullscreen_asset_zoom = math.min(self._fullscreen_asset_zoom + 0.1, 1.5)
-	elseif zoom == "out" then
-		self._fullscreen_asset_zoom = math.max(self._fullscreen_asset_zoom - 0.1, 0.5)
-	end
-	local cx, cy = fullscreen_asset:center()
-end
-
-function MissionBriefingGui:next_tab(no_sound)
-	local new_selected_item = self._selected_item + 1
-	return self:set_tab(new_selected_item, no_sound)
-end
-
-function MissionBriefingGui:prev_tab(no_sound)
-	local new_selected_item = self._selected_item - 1
-	return self:set_tab(new_selected_item, no_sound)
-end
-
-function MissionBriefingGui:set_tab(i, no_sound)
-	if self._selected_item == i then
-		return
-	end
-	i = math.clamp(i, 1, #self._items)
-	if self._selected_item ~= i then
-		if self._items[self._selected_item] then
-			self._items[self._selected_item]:deselect()
-		end
-		self._selected_item = i
-		self._items[self._selected_item]:select(no_sound)
-		self._node:parameters().menu_component_data.selected_tab = self._selected_item
-		if self._prev_page then
-			self._prev_page:set_visible(self._selected_item > 1)
-		end
-		if self._next_page then
-			self._next_page:set_visible(self._selected_item < #self._items)
-		end
-	end
-	return self._selected_item
-end
-
 function MissionBriefingGui:mouse_pressed(button, x, y)
 	if not (alive(self._panel) and alive(self._fullscreen_panel)) or not self._enabled then
 		return
@@ -1761,26 +1507,6 @@ function MissionBriefingGui:mouse_moved(x, y)
 	end
 	if managers.hud._hud_mission_briefing and managers.hud._hud_mission_briefing._backdrop then
 		managers.hud._hud_mission_briefing._backdrop:mouse_moved(x, y)
-	end
-end
-
-function MissionBriefingGui:set_description_text_id(text_id)
-	self._node:parameters().menu_component_data.saved_descriptions = self._node:parameters().menu_component_data.saved_descriptions or {}
-	table.insert(self._node:parameters().menu_component_data.saved_descriptions, text_id)
-	self:add_description_text(managers.localization:text(text_id))
-end
-
-function MissionBriefingGui:add_description_text(text)
-	self._description_item:add_description_text(text)
-end
-
-function MissionBriefingGui:set_description_text(text)
-	self._description_item:set_description_text(text)
-end
-
-function MissionBriefingGui:set_slot_outfit(slot, criminal_name, outfit)
-	if self._team_loadout_item then
-		self._team_loadout_item:set_slot_outfit(slot, criminal_name, outfit)
 	end
 end
 
@@ -1959,10 +1685,6 @@ function MissionBriefingGui:special_btn_pressed(button)
 	return false
 end
 
-function MissionBriefingGui:accept_input(accept)
-	print("MissionBriefingGui:accept_input", accept)
-end
-
 function MissionBriefingGui:next_page()
 	if not (alive(self._panel) and alive(self._fullscreen_panel)) or not self._enabled then
 		return
@@ -2092,7 +1814,3 @@ function MissionBriefingGui:reload_loadout()
 	WalletGuiObject.set_wallet(self._safe_workspace:panel(), 10)
 end
 
-function MissionBriefingGui:reload()
-	self:close()
-	MissionBriefingGui.init(self, self._safe_workspace, self._full_workspace, self._node)
-end
