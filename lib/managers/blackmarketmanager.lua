@@ -297,7 +297,7 @@ function BlackMarketManager:get_crafted_category(category)
 			weapon_id = managers.weapon_factory:get_weapon_id_by_factory_id(crafted.factory_id)
 		end
 
-		if weapon_id and not UPDATE_2_WEAPONS[weapon_id] then
+		if not weapon_id or not UPDATE_2_WEAPONS[weapon_id] then
 			needs_fallback = needs_fallback or crafted.equipped
 			items[slot] = nil
 		end
