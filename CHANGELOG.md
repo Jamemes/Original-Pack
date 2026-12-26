@@ -8,4 +8,4 @@
 - Added isolated matchmaking key `payday2_original_pack_update_2` for the base and Steam matchmaking classes.
 - Runtime validation remains pending.
 
-- Replaced the overly broad static 266-part list with a startup filter in `WeaponFactoryManager`. The Black Market now keeps only parts used by at least one of the 26 weapons in the existing Update 2 whitelist, matching the card-drop filtering in `lootdropmanager.lua`. Modern factory definitions are preserved internally.
+- Replaced the overly broad static 266-part list with a startup filter in `WeaponFactoryManager`. The Black Market now keeps only parts used by at least one of the 26 weapons in the existing Update 2 whitelist, matching the card-drop filtering in `lootdropmanager.lua`. Direct DLC, achievement, and event grants of excluded parts are blocked by `BlackMarketManager:add_to_inventory`. Modern factory definitions are preserved internally.
