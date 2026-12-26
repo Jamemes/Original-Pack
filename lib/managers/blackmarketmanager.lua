@@ -396,5 +396,16 @@ function BlackMarketManager:add_to_inventory(global_value, category, id, not_new
 		return
 	end
 
+	-- Reject later weapon parts from direct DLC, achievement, event, or other grants.
+	-- The factory definition remains available internally; only the Update 2
+	-- Black Market catalogue is considered obtainable.
+	if category == "weapon_mods" then
+		local weapon_mods = tweak_data.blackmarket and tweak_data.blackmarket.weapon_mods
+
+		if not weapon_mods or not weapon_mods[id] then
+			return
+		end
+	end
+
 	return _u2_add_to_inventory(self, global_value, category, id, not_new)
 end
