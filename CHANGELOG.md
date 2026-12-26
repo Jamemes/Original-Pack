@@ -7,3 +7,5 @@
 - Kept progress and backup save slots isolated at slot `99`; standard slot `98` is unchanged.
 - Added isolated matchmaking key `payday2_original_pack_update_2` for the base and Steam matchmaking classes.
 - Runtime validation remains pending.
+
+- Restricted the Black Market weapon-modification list to the 266 weapon factory parts present in the Update 2 source baseline. Modern factory definitions are preserved internally for compatibility with retained assets and blueprints.
