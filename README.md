@@ -35,4 +35,4 @@ The manifest JSON and file paths are checked. The compatibility report is static
 
 ## Weapon modifications
 
-The Black Market weapon-mod list is restricted to the 266 factory parts defined by the Update 2 baseline (`steam-test1/Payday-2-Pre-Update-153`, commit `2090684dc27796d60f023a2ddd7d9ef0c1bb120b`). Later weapon modifications are hidden from the available modification pool. Modern factory part definitions are intentionally left intact so retained modern assets and existing weapon blueprints are not broken.
+The `WeaponFactoryManager` hook builds the allowed modification list from the actual factory-to-weapon usage map at startup. It keeps a part only when at least one weapon using it belongs to the same 26-weapon Update 2 whitelist already used by `lootdropmanager.lua` for card drops. This avoids the earlier over-broad static list of all 266 parts from a later source snapshot. Modern factory definitions remain intact; only the Black Market `weapon_mods` catalogue is filtered, so unrelated modern assets and factory blueprints are not removed.
