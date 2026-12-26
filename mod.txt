@@ -143,8 +143,8 @@
       "script_path": "hooks/matchmaking/networkmatchmakingsteam.lua"
     },
     {
-      "hook_id": "lib/tweak_data/blackmarkettweakdata",
-      "script_path": "lib/tweak_data/blackmarkettweakdata.lua"
+      "hook_id": "lib/managers/weaponfactorymanager",
+      "script_path": "lib/managers/weaponfactorymanager.lua"
     }
   ]
 }
