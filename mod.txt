@@ -141,6 +141,10 @@
     {
       "hook_id": "lib/network/matchmaking/networkmatchmakingsteam",
       "script_path": "hooks/matchmaking/networkmatchmakingsteam.lua"
+    },
+    {
+      "hook_id": "lib/tweak_data/blackmarkettweakdata",
+      "script_path": "lib/tweak_data/blackmarkettweakdata.lua"
     }
   ]
 }
