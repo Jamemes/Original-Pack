@@ -1,8 +1,8 @@
 {
   "name": "Original Pack: Update 2",
-  "description": "Restores gameplay and user interface of U2 as closely as possible",
+  "description": "PAYDAY 2 Update 2 recreation for modern PAYDAY 2; isolated progress slot and matchmaking pool.",
   "author": "James",
-  "version": "0",
+  "version": "0.1.0-dev",
   "priority": "-11",
   "color": "0 1 1",
   "hooks": [
@@ -133,6 +133,14 @@
     {
       "hook_id": "lib/managers/lootdropmanager",
       "script_path": "lib/managers/lootdropmanager.lua"
+    },
+    {
+      "hook_id": "lib/network/matchmaking/networkmatchmaking",
+      "script_path": "hooks/matchmaking/networkmatchmaking.lua"
+    },
+    {
+      "hook_id": "lib/network/matchmaking/networkmatchmakingsteam",
+      "script_path": "hooks/matchmaking/networkmatchmakingsteam.lua"
     }
   ]
 }
