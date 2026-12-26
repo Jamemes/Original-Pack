@@ -32,3 +32,7 @@ Do not merge this branch on top of the old 0.7.x package. Use this branch as the
 ## Validation status
 
 The manifest JSON and file paths are checked. The compatibility report is static source comparison only; this branch has not yet been runtime-tested in the user's PAYDAY 2 installation. Menu callbacks, contract flows, card rewards, save read/write, and online lobby discovery still require in-game validation.
+
+## Weapon modifications
+
+The Black Market weapon-mod list is restricted to the 266 factory parts defined by the Update 2 baseline (`steam-test1/Payday-2-Pre-Update-153`, commit `2090684dc27796d60f023a2ddd7d9ef0c1bb120b`). Later weapon modifications are hidden from the available modification pool. Modern factory part definitions are intentionally left intact so retained modern assets and existing weapon blueprints are not broken.
