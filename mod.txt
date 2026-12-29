@@ -2,7 +2,7 @@
   "name": "Original Pack: Update 2",
   "description": "PAYDAY 2 Update 2 recreation for modern PAYDAY 2; isolated progress slot and matchmaking pool.",
   "author": "James",
-  "version": "0.1.4-dev",
+  "version": "0.1.5-dev",
   "priority": "-11",
   "color": "0 1 1",
   "hooks": [
@@ -205,6 +205,30 @@
     {
       "hook_id": "lib/units/interactions/interactionext",
       "script_path": "hooks/interactions/disable_atm_ecm.lua"
+    },
+    {
+      "hook_id": "lib/tweak_data/charactertweakdata",
+      "script_path": "hooks/combat/charactertweakdata.lua"
+    },
+    {
+      "hook_id": "lib/units/enemies/cop/actions/upper_body/copactionshoot",
+      "script_path": "hooks/combat/copactionshoot.lua"
+    },
+    {
+      "hook_id": "lib/units/enemies/cop/logics/coplogicattack",
+      "script_path": "hooks/combat/coplogicattack.lua"
+    },
+    {
+      "hook_id": "lib/units/enemies/cop/logics/coplogicidle",
+      "script_path": "hooks/combat/coplogicidle.lua"
+    },
+    {
+      "hook_id": "lib/tweak_data/groupaitweakdata",
+      "script_path": "hooks/spawns_u2/groupaitweakdata.lua"
+    },
+    {
+      "hook_id": "lib/managers/group_ai_states/groupaistatebesiege",
+      "script_path": "hooks/spawns_u2/groupaistatebesiege.lua"
     }
   ]
 }

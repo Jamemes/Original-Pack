@@ -2484,18 +2484,36 @@ do
 	tweak_data.player.suspicion.buildup_mul = 1
 end
 
--- Update 2 contract-day progression; the experience hook applies these
--- bonuses to the awarded total. Do not stack the later flat 20% pro bonus.
-tweak_data.experience_manager.day_multiplier = {1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6}
-tweak_data.experience_manager.pro_day_multiplier = {1, 1.5, 2, 2.5, 3, 3.5, 4}
-tweak_data.experience_manager.pro_job_multiplier = 1
+-- Original Update 2 per-star stage/job experience, difficulty/crew rewards and level-gap curve.
+-- The legacy ExperienceManager hook ignores the later objective pool, heat, ghost and flat pro bonuses.
+local u2_xp = tweak_data.experience_manager
+u2_xp.stage_completion = {200, 250, 300, 350, 425, 475, 550}
+u2_xp.job_completion = {750, 1000, 1500, 2000, 2500, 3000, 4000}
+u2_xp.difficulty_multiplier = {2, 4, 8}
+u2_xp.alive_humans_multiplier = {1, 1.1, 1.2, 1.3}
+u2_xp.stage_failed_multiplier = 0.15
+u2_xp.in_custody_multiplier = 1
+u2_xp.pro_job_multiplier = 1
+u2_xp.level_limit.low_cap_level = -1
+u2_xp.level_limit.low_cap_multiplier = 0.75
+u2_xp.level_limit.pc_difference_multipliers = {
+	1, 0.9, 0.72, 0.504, 0.3024, 0.1512, 0.06048, 0.018144, 0.0036288, 0.00036288
+}
+u2_xp.day_multiplier = {1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6}
+u2_xp.pro_day_multiplier = {1, 1.5, 2, 2.5, 3, 3.5, 4}
 
--- Keep any longer modern contract/mission chain safe. The native game
--- accesses the tables directly even if a job has more than seven stages.
-local u2_day_fallback = {__index = function(t, key)
-	if type(key) == "number" and key >= 8 then
-		return rawget(t, 7)
-	end
-end}
-setmetatable(tweak_data.experience_manager.day_multiplier, u2_day_fallback)
-setmetatable(tweak_data.experience_manager.pro_day_multiplier, u2_day_fallback)
+-- Update 2 never had base job classes above seven stars, risk above Overkill or
+-- jobs longer than seven days. Keep modern contract/difficulty IDs and use the
+-- last historical payout value beyond the table, instead of inventing new XP.
+local function u2_cap_xp_values(values)
+	setmetatable(values, {__index = function(t, key)
+		if type(key) == "number" and key > #t then
+			return rawget(t, #t)
+		end
+	end})
+end
+u2_cap_xp_values(u2_xp.stage_completion)
+u2_cap_xp_values(u2_xp.job_completion)
+u2_cap_xp_values(u2_xp.difficulty_multiplier)
+u2_cap_xp_values(u2_xp.day_multiplier)
+u2_cap_xp_values(u2_xp.pro_day_multiplier)

@@ -42,3 +42,12 @@
 - Make the modern wallet visibility, refresh and blur entry points compatible with missing objects without adding a modern wallet row.
 - Disable the ECM ATM interaction on select, use and synchronized completion; keep normal ECM door and saw interactions.
 - Add seven mocked wallet and interaction regression checks.
+
+## 0.1.5-dev - Classic experience and enemy balance
+
+- Restore U2 stage/job XP, risk and level penalties, team/skill/failure and day/Pro Job bonuses for the full modern contract catalog. Disable objective XP accumulation and remove modern flat Pro/heat/stealth/Infamy reward additions from the classic award calculation.
+- Restore weapon descriptions for all 26 weapons with original localization IDs and fallback descriptions when native localized strings are missing.
+- Restore historic combat profiles, NPC weapon balance, aim/fire logic and target priority for classic enemies, with native compatibility paths for modern scripted archetypes.
+- Restore U2 ambient enemy group composition, special unit limits, force/pools, assault timings and retreat behavior. Preserve native forced/scripted spawns, modern level/faction assets and dedicated special-mode waves.
+- Refresh classic group data and character balance after difficulty reinitialization; guard missing spawn categories/units.
+- Add standalone XP, description, combat and wave tests; replace superseded partial XP tests. Live game validation remains pending.

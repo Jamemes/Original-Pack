@@ -97,36 +97,6 @@ test("restart callbacks block Pro Job and preserve normal behavior",function()
 	MenuCallbackHandler:restart_game();MenuCallbackHandler:restart_level();eq(native_restart,0)
 	active_pro=false;MenuCallbackHandler:restart_game();MenuCallbackHandler:restart_level();eq(native_restart,2)
 end)
-tweak_data={experience_manager={day_multiplier={1,1.1,1.2},pro_day_multiplier={1,1.5,2}}}
-Application={production_build=function() return false end}
-ExperienceManager={}
-function ExperienceManager:get_xp_by_params(params)
-	local parts={base=100,bonus_risk=200,bonus_failed=params.success==false and -297 or 0,in_custody=0,bonus_days=25}
-	parts.total=parts.base+parts.bonus_risk+parts.bonus_failed
-	return parts.total,parts
-end
-function ExperienceManager:get_contract_xp_by_stars(id,stars,risk,prof,days)
-	local total=0
-	for i=1,days do self:get_xp_by_params({current_stage=i,professional=prof,success=true});total=total+300 end
-	return total,{100*days,200*days,0,0,0,0}
-end
-dofile("hooks/narrative/experience.lua")
-test("professional day 1/2/3 uses original additive bonuses",function()
-	for i,bonus in ipairs({0,150,300}) do
-		local total,p=ExperienceManager:get_xp_by_params({current_stage=i,professional=true,success=true})
-		eq(p.bonus_days,bonus);eq(total,300+bonus);eq(p.total,total)
-	end
-	local total,p=ExperienceManager:get_xp_by_params({current_stage=2,professional=true,success=false})
-	eq(p.bonus_days,2);eq(total,5)
-end)
-test("regular day 2 retains original 10 percent day reward",function()
-	local total,p=ExperienceManager:get_xp_by_params({current_stage=2,professional=false,success=true})
-	eq(p.bonus_days,30);eq(total,330)
-end)
-test("multi-day contract preview includes day bonuses exactly once",function()
-	local total,parts=ExperienceManager:get_contract_xp_by_stars("framing_frame_prof",6,1,true,3)
-	eq(total,1350);eq(parts[1],450);eq(parts[2],900)
-	local second=ExperienceManager:get_contract_xp_by_stars("alex_prof",7,1,true,1)
-	eq(second,300)
-end)
-print("8 Pro Job integration checks passed")
+-- XP parity and objective suppression now have their own complete suite:
+-- texlua tests/experience_u2.lua
+print("5 Pro Job integration checks passed")
