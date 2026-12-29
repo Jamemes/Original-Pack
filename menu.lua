@@ -1806,3 +1806,5 @@ end
 -- Native Pro Job callbacks are guarded even if a stale menu is open.
 dofile(ModPath .. "hooks/narrative/restart_guard.lua")
 dofile(ModPath .. "hooks/narrative/contract_access.lua")
+
+dofile(ModPath .. "hooks/difficulties/menu.lua")

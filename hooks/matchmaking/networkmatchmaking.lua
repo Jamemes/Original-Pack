@@ -12,3 +12,5 @@ else
         Application:error("[Original Pack Update 2] NetworkMatchMaking class was not available after require.")
     end
 end
+
+dofile(ModPath .. "hooks/difficulties/matchmaking.lua")

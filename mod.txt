@@ -2,7 +2,7 @@
   "name": "Original Pack: Update 2",
   "description": "PAYDAY 2 Update 2 recreation for modern PAYDAY 2; isolated progress slot and matchmaking pool.",
   "author": "James",
-  "version": "0.1.6-dev",
+  "version": "0.1.7-dev",
   "priority": "-11",
   "color": "0 1 1",
   "hooks": [
@@ -229,6 +229,38 @@
     {
       "hook_id": "lib/managers/group_ai_states/groupaistatebesiege",
       "script_path": "hooks/spawns_u2/groupaistatebesiege.lua"
+    },
+    {
+      "hook_id": "lib/tweak_data/moneytweakdata",
+      "script_path": "hooks/economy/moneytweakdata.lua"
+    },
+    {
+      "hook_id": "lib/managers/moneymanager",
+      "script_path": "hooks/economy/init.lua"
+    },
+    {
+      "hook_id": "lib/managers/criminalsmanager",
+      "script_path": "hooks/team_ai/criminalsmanager.lua"
+    },
+    {
+      "hook_id": "lib/units/player_team/teamaidamage",
+      "script_path": "hooks/team_ai/teamaidamage.lua"
+    },
+    {
+      "hook_id": "lib/units/player_team/teamaibase",
+      "script_path": "hooks/team_ai/teamaibase.lua"
+    },
+    {
+      "hook_id": "lib/managers/menumanagerpd2",
+      "script_path": "hooks/difficulties/hosting.lua"
+    },
+    {
+      "hook_id": "lib/managers/menu/items/menuitemmultichoice",
+      "script_path": "hooks/difficulties/multichoice.lua"
+    },
+    {
+      "hook_id": "lib/network/matchmaking/networkmatchmakingepic",
+      "script_path": "hooks/difficulties/matchmakingepic.lua"
     }
   ]
 }

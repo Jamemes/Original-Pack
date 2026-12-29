@@ -1827,3 +1827,5 @@ function CrimeNetManager:start(...)
 	end
 	return original_pack_u2_crimenet_start(self, ...)
 end
+
+dofile(ModPath .. "hooks/difficulties/crimenet.lua")

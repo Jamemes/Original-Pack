@@ -12,3 +12,5 @@ else
         Application:error("[Original Pack Update 2] NetworkMatchMakingSTEAM class was not available after require.")
     end
 end
+
+dofile(ModPath .. "hooks/difficulties/matchmakingsteam.lua")

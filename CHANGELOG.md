@@ -57,3 +57,13 @@
 - Fix the reported nil `element` crash when a queued mission special-objective group is reassigned to assault/retire before all its units spawn.
 - Regenerate the current native area objective when the old SO element is gone; preserve per-unit mission SO selection and abandon only an unrecoverable queued group.
 - Extend spawn regression checks to native and classic queues. All 16 wave checks pass; live game validation remains pending.
+
+## 0.1.7-dev - Classic economy, crew and difficulty selection
+
+- Restore the original Update 2 payout and loot curves, including the original difficulty addends, player level correction, crew bonus, flat stage and final job payments, and cash/offshore split. Keep the already-restored historical XP calculation; objective XP remains disabled.
+- Restore original mandatory and additional bag rewards, loose loot and card cash values. Adapt later mission-only bag values to the historical economy without deleting carry types or contracts. Award the original stage before an escape and avoid an extra escape payout. Keep the modern broker available for free, subject to existing contract access rules.
+- Restore original purchase, sale, attachment, refund and mask crafting values using the U2 pricing tables, original item values, level unlock prices and skill discounts. Keep loot rarity, mask drops and character icons unchanged. Preserve native fallback for later-only items and expansion slots.
+- Route the classic four-argument fitted weapon part removal callback to the native removal operation instead of the modern inventory sale API.
+- Restore classic crew health, bleedout, regeneration, hurt, movement, firing and weapon profiles. Use the original default crew loadouts with modern asset references; disable later crew abilities, skills and flashbangs while retaining native networking and save/load interfaces.
+- Restrict selectable/hosted/searched/joined difficulties to Normal, Hard, Very Hard and Overkill; leave native difficulty definitions and IDs intact. A single policy table controls availability, including possible future Death Wish support.
+- Add standalone economy, crew, shop and difficulty regression checks; retain all previous tests. Live game validation remains pending.

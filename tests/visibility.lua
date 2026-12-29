@@ -1,3 +1,4 @@
+ModPath = "./"
 local function read(p)
 	local f=assert(io.open(p,"rb"));local s=f:read("*a");f:close();return s
 end

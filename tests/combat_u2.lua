@@ -1,3 +1,4 @@
+ModPath = "./"
 -- Run from the mod root (Lua / texlua).
 local count=0
 local function test(name,fn)fn();count=count+1;print("PASS "..name)end

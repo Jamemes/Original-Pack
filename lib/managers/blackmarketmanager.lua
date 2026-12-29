@@ -800,3 +800,6 @@ function BlackMarketManager:get_suspicion_offset_from_custom_data(data, lerp)
 	local index = #U2_VISIBILITY_MULTIPLIERS + 1 - visibility
 	return self:_calculate_suspicion_offset(index, lerp or 1), index == 1, index == #U2_VISIBILITY_MULTIPLIERS - 1
 end
+
+-- Route the legacy four-argument part removal UI into the current manager.
+dofile(ModPath .. "hooks/economy/shop_blackmarket.lua")

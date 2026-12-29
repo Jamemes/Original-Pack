@@ -86,3 +86,5 @@ for _, method in ipairs({"_set_easy","_set_normal","_set_hard","_set_overkill","
   Hooks:PostHook(CharacterTweakData,method,"U2CombatApply"..method,apply)
  end
 end
+
+dofile(ModPath .. "hooks/team_ai/charactertweakdata.lua")

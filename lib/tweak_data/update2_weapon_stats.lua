@@ -536,3 +536,5 @@ Hooks:PostHook(WeaponTweakData, "init", "OriginalPack_Update2WeaponBalance", app
 
 -- Apply the independent legacy NPC weapon data after player weapon balance.
 dofile(ModPath .. "hooks/combat/weapontweakdata.lua")
+
+dofile(ModPath .. "hooks/team_ai/weapontweakdata.lua")
