@@ -27,7 +27,8 @@ function PlayerManager:update_deployable_equipment_amount_to_peers(equipment, am
 	data(self, equipment, amount)
 end
 
--- Update 2 has no throwable grenade slot and no post-launch deployables.
+-- Only these five selectable deployables appear in Update 2's Black Market.
+-- Keep the native definitions for DLC verification, heist items and network assets.
 local UPDATE_2_DEPLOYABLES = {
 	ammo_bag = true,
 	doctor_bag = true,
@@ -36,30 +37,95 @@ local UPDATE_2_DEPLOYABLES = {
 	trip_mine = true
 }
 
-local _u2_available_equipment = PlayerManager.availible_equipment
-function PlayerManager:availible_equipment(slot)
-	local items = _u2_available_equipment(self, slot) or {}
+local function is_later_deployable(id, upgrade)
+	if not id or UPDATE_2_DEPLOYABLES[id] then
+		return false
+	end
 
-	for i = #items, 1, -1 do
-		if not UPDATE_2_DEPLOYABLES[items[i]] then
-			table.remove(items, i)
+	local definitions = tweak_data.upgrades and tweak_data.upgrades.definitions or {}
+	local catalogue = tweak_data.blackmarket and tweak_data.blackmarket.deployables or {}
+	local definition = upgrade or definitions[id]
+
+	-- Cable ties and mission special equipment are not selectable deployables.
+	return catalogue[id] ~= nil or type(definition) == "table" and definition.slot == 1
+end
+
+local function sanitize_deployable_kit(self)
+	local global = self._global
+	if not global then
+		return
+	end
+
+	for id, upgrade in pairs(global.equipment or {}) do
+		if is_later_deployable(id, upgrade) then
+			global.equipment[id] = nil
 		end
 	end
 
+	local kit = global.kit
+	if not kit or type(kit.equipment_slots) ~= "table" then
+		return
+	end
+
+	-- Preserve legal selections in their original order; do not leave nil holes.
+	local slots = kit.equipment_slots
+	local indices = {}
+	for index, id in pairs(slots) do
+		if type(index) == "number" and UPDATE_2_DEPLOYABLES[id] then
+			table.insert(indices, index)
+		end
+	end
+	table.sort(indices)
+
+	local filtered = {}
+	for _, index in ipairs(indices) do
+		table.insert(filtered, slots[index])
+	end
+	kit.equipment_slots = filtered
+end
+
+local _u2_aquire_equipment = PlayerManager.aquire_equipment
+function PlayerManager:aquire_equipment(upgrade, id, ...)
+	if is_later_deployable(id, upgrade) then
+		return
+	end
+	return _u2_aquire_equipment(self, upgrade, id, ...)
+end
+
+local _u2_has_aquired_equipment = PlayerManager.has_aquired_equipment
+function PlayerManager:has_aquired_equipment(id)
+	if is_later_deployable(id) then
+		return false
+	end
+	return _u2_has_aquired_equipment(self, id)
+end
+
+function PlayerManager:availible_equipment(slot)
+	local items = {}
+	local definitions = tweak_data.upgrades and tweak_data.upgrades.definitions or {}
+
+	for id in pairs(self._global.equipment or {}) do
+		if UPDATE_2_DEPLOYABLES[id] and (not slot or definitions[id] and definitions[id].slot == slot) then
+			table.insert(items, id)
+		end
+	end
+
+	table.sort(items)
 	return items
 end
 
 local _u2_equipment_slots = PlayerManager.equipment_slots
 function PlayerManager:equipment_slots()
 	local slots = _u2_equipment_slots(self) or {}
+	local result = {}
 
 	for slot, equipment in pairs(slots) do
-		if equipment and not UPDATE_2_DEPLOYABLES[equipment] then
-			slots[slot] = nil
+		if UPDATE_2_DEPLOYABLES[equipment] then
+			result[slot] = equipment
 		end
 	end
 
-	return slots
+	return result
 end
 
 local _u2_equipment_in_slot = PlayerManager.equipment_in_slot
@@ -69,16 +135,14 @@ function PlayerManager:equipment_in_slot(slot)
 	if equipment and not UPDATE_2_DEPLOYABLES[equipment] then
 		return nil
 	end
-
 	return equipment
 end
 
 local _u2_set_equipment_in_slot = PlayerManager.set_equipment_in_slot
 function PlayerManager:set_equipment_in_slot(item, slot)
 	if item and not UPDATE_2_DEPLOYABLES[item] then
-		item = nil
+		return false
 	end
-
 	return _u2_set_equipment_in_slot(self, item, slot)
 end
 
@@ -86,40 +150,43 @@ function PlayerManager:can_throw_grenade()
 	return false
 end
 
--- Reject later deployables at the grant point as well as in the Black Market list.
--- Mission special equipment uses add_special() and is intentionally unaffected.
+-- Block later deployables at the runtime grant point without blocking heist specials.
 local _u2_add_equipment = PlayerManager.add_equipment
 function PlayerManager:add_equipment(params)
 	local equipment = params and (params.equipment or params.name)
 
-	if equipment and tweak_data.equipments and tweak_data.equipments[equipment] and not UPDATE_2_DEPLOYABLES[equipment] then
+	if is_later_deployable(equipment) then
 		return
 	end
-
 	return _u2_add_equipment(self, params)
 end
 
--- Remove post-Update-2 deployables persisted by a newer save from both the kit
--- and the deployable-unlock table after the game's own save validation.
+local _u2_add_equipment_internal = PlayerManager._add_equipment
+if _u2_add_equipment_internal then
+	function PlayerManager:_add_equipment(params)
+		local equipment = params and (params.equipment or params.name)
+
+		if is_later_deployable(equipment) then
+			return
+		end
+		return _u2_add_equipment_internal(self, params)
+	end
+end
+
+local _u2_verify_equipment_kit = PlayerManager._verify_equipment_kit
+if _u2_verify_equipment_kit then
+	function PlayerManager:_verify_equipment_kit(...)
+		sanitize_deployable_kit(self)
+		return _u2_verify_equipment_kit(self, ...)
+	end
+end
+
 local _u2_verify_loaded_data = PlayerManager._verify_loaded_data
 if _u2_verify_loaded_data then
 	function PlayerManager:_verify_loaded_data(...)
+		sanitize_deployable_kit(self)
 		local result = _u2_verify_loaded_data(self, ...)
-		local available_equipment = self._global and self._global.equipment or {}
-		local equipment_slots = self._global and self._global.kit and self._global.kit.equipment_slots or {}
-
-		for equipment in pairs(available_equipment) do
-			if not UPDATE_2_DEPLOYABLES[equipment] then
-				available_equipment[equipment] = nil
-			end
-		end
-
-		for slot, equipment in pairs(equipment_slots) do
-			if equipment and not UPDATE_2_DEPLOYABLES[equipment] then
-				equipment_slots[slot] = nil
-			end
-		end
-
+		sanitize_deployable_kit(self)
 		return result
 	end
 end

@@ -697,3 +697,106 @@ function BlackMarketManager:add_to_inventory(global_value, category, id, not_new
 
 	return _u2_add_to_inventory(self, global_value, category, id, not_new)
 end
+
+-- Update 2 visibility: legacy source 2090684dc27796d60f023a2ddd7d9ef0c1bb120b.
+-- Lower old weapon/armor concealment means greater visibility. Modern callers
+-- of _get_concealment still receive a reciprocal multiplier + concealment index;
+-- the old UI uses the raw, increasing visibility index instead.
+local U2_VISIBILITY_MULTIPLIERS = {
+	0.5, 0.5, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75,
+	1.15, 1.15, 1.15, 1.15, 1.15, 1.15, 1.15, 1.15, 1.15, 1.15, 1.15,
+	1.35, 1.35, 1.35, 1.35, 1.35, 1.35, 1.35, 1.35, 1.5, 1.5
+}
+local U2_ARMOR_CONCEALMENT = {30, 27, 21, 18, 15, 12, 6}
+
+function BlackMarketManager:calculate_weapon_visibility(weapon)
+	if type(weapon) == "string" then
+		weapon = weapon == "primaries" and self:equipped_primary()
+			or weapon == "secondaries" and self:equipped_secondary()
+	end
+
+	if type(weapon) ~= "table" then
+		return 0
+	end
+
+	local factory_id = weapon.factory_id
+	local weapon_factory = managers.weapon_factory
+	local weapon_id = weapon.weapon_id or factory_id and weapon_factory:get_weapon_id_by_factory_id(factory_id)
+	local data = weapon_id and tweak_data.weapon[weapon_id]
+	local base_stats = data and data.stats
+
+	if not base_stats or type(base_stats.concealment) ~= "number" then
+		return 0
+	end
+
+	local parts_stats = factory_id and weapon.blueprint and weapon_factory:get_stats(factory_id, weapon.blueprint) or {}
+	-- Update 2 has no cosmetic/stat-modifier concealment bonus.
+	return math.max(#U2_VISIBILITY_MULTIPLIERS - (base_stats.concealment + (parts_stats.concealment or 0)), 0)
+end
+
+function BlackMarketManager:calculate_armor_visibility(armor)
+	armor = armor or self:equipped_armor(true)
+	local data = armor and tweak_data.blackmarket.armors[armor]
+	local concealment = data and U2_ARMOR_CONCEALMENT[data.upgrade_level] or 30
+	return math.max(#U2_VISIBILITY_MULTIPLIERS - concealment, 0)
+end
+
+function BlackMarketManager:visibility_modifiers()
+	-- Original Update 2's concealment_modifiers() returns 0. Old suspicion
+	-- skills multiply buildup/detection rather than adjusting this index.
+	return 0
+end
+
+function BlackMarketManager:get_real_visibility_index_from_custom_data(data)
+	data = data or {}
+	return self:calculate_weapon_visibility(data.primaries or "primaries")
+		+ self:calculate_weapon_visibility(data.secondaries or "secondaries")
+		+ self:calculate_armor_visibility(data.armors)
+		+ 3
+end
+
+function BlackMarketManager:get_real_visibility_index_of_local_player()
+	return self:get_real_visibility_index_from_custom_data({})
+end
+
+function BlackMarketManager:_get_concealment(primary, secondary, armor, melee_weapon, modifier)
+	-- Melee weapons, weapon cosmetics and modern perk/crew concealment
+	-- do not contribute to the historic Update 2 calculation.
+	local visibility = self:calculate_weapon_visibility(primary)
+		+ self:calculate_weapon_visibility(secondary)
+		+ self:calculate_armor_visibility(armor)
+		+ 3
+	local index = math.clamp(math.floor(visibility + 0.5), 1, #U2_VISIBILITY_MULTIPLIERS)
+	return 1 / U2_VISIBILITY_MULTIPLIERS[index], #U2_VISIBILITY_MULTIPLIERS + 1 - index
+end
+
+function BlackMarketManager:_get_concealment_from_outfit_string(outfit)
+	return self:_get_concealment(outfit.primary, outfit.secondary, outfit.armor)
+end
+
+function BlackMarketManager:_get_concealment_from_peer(peer)
+	-- Modern peer outfit schema is left untouched.
+	local outfit = peer and peer:blackmarket_outfit()
+	if outfit then
+		return self:_get_concealment_from_outfit_string(outfit)
+	end
+	return self:_get_concealment_from_local_player()
+end
+
+function BlackMarketManager:_get_concealment_from_local_player()
+	return self:_get_concealment(self:equipped_primary(), self:equipped_secondary(), self:equipped_armor(true))
+end
+
+function BlackMarketManager:_calculate_suspicion_offset(index, lerp)
+	-- Compatibility for modern menus requiring a normalized risk indicator.
+	-- The original HUD did not add a starting offset to suspicion progress.
+	local visibility = math.clamp(math.floor(#U2_VISIBILITY_MULTIPLIERS + 1 - index + 0.5), 1, #U2_VISIBILITY_MULTIPLIERS)
+	local low, high = U2_VISIBILITY_MULTIPLIERS[1], U2_VISIBILITY_MULTIPLIERS[#U2_VISIBILITY_MULTIPLIERS]
+	return math.lerp(0, lerp or 1, (U2_VISIBILITY_MULTIPLIERS[visibility] - low) / (high - low))
+end
+
+function BlackMarketManager:get_suspicion_offset_from_custom_data(data, lerp)
+	local visibility = math.clamp(math.floor(self:get_real_visibility_index_from_custom_data(data) + 0.5), 1, #U2_VISIBILITY_MULTIPLIERS)
+	local index = #U2_VISIBILITY_MULTIPLIERS + 1 - visibility
+	return self:_calculate_suspicion_offset(index, lerp or 1), index == 1, index == #U2_VISIBILITY_MULTIPLIERS - 1
+end

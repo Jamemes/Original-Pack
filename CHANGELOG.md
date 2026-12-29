@@ -16,3 +16,12 @@
 - Filtered the actual modification choices returned by `BlackMarketManager:get_dropable_mods_by_weapon_id` instead, while retaining the source tweak data intact.
 - Applied the same Update 2 part whitelist to card rewards and direct inventory grants.
 - Removed the obsolete `WeaponFactoryManager` hook and file.
+
+## 0.1.2-dev - Update 2 weapon balance and Visibility
+
+- Restored legacy weapon stat tables and numerical attachment stats for all 26 weapons and 265 retained historical factory parts; the missing Saiga magazine definition was not reintroduced.
+- Adapted old weapon spread and shotgun damage falloff to the modern weapon base while retaining modern resources and required fields.
+- Fixed the legacy deployable inventory bypassing the whitelist, corrected the equip callback, and guarded late equipment acquisition/loadouts/runtime grants without deleting native definitions or mission equipment.
+- Reinstated the old Visibility label, gear/armor calculation, lookup, detection multipliers, suspicion skills, camouflage and interaction bonus, including remote player load handling. Kept the modern network protocol.
+- Left mask drops and character icons unchanged.
+- Added standalone regression checks; actual game and network tests remain pending.

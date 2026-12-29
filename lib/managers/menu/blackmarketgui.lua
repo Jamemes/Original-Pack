@@ -2387,10 +2387,11 @@ function BlackMarketGui:update_info_text()
 			})
 			updated_texts[2].text = updated_texts[2].text .. "\n"
 		end
-		updated_texts[3].text = managers.localization:text(tweak_data.blackmarket.deployables[slot_data.name].desc_id, {
+		local deployable = tweak_data.blackmarket.deployables[slot_data.name]
+		updated_texts[3].text = deployable and managers.localization:text(deployable.desc_id, {
 			BTN_INTERACT = managers.localization:btn_macro("interact", true),
 			BTN_USE_ITEM = managers.localization:btn_macro("use_item", true)
-		})
+		}) or ""
 	elseif identifier == self.identifiers.character then
 		updated_texts[1].text = slot_data.name_localized
 		updated_texts[3].text = managers.localization:text(slot_data.name .. "_desc")
@@ -3214,17 +3215,14 @@ end
 
 function BlackMarketGui:populate_deployables(data)
 	local new_data = {}
-	local sort_data = {}
-	for id, d in pairs(tweak_data.blackmarket.deployables) do
-		table.insert(sort_data, {id, d})
+	-- The old GUI bypassed BlackMarketManager and listed every modern deployable.
+	local sort_data = managers.blackmarket:get_sorted_deployables(false)
+	local available = managers.player:availible_equipment(1)
+	for index in pairs(data) do
+		if type(index) == "number" then
+			data[index] = nil
+		end
 	end
-	table.sort(sort_data, function(x, y)
-		return x[1] < y[1]
-	end)
-	for i = 1, 9 do
-		data[i] = nil
-	end
-	local index = 0
 	for i, deployable_data in ipairs(sort_data) do
 		new_data = {}
 		new_data.name = deployable_data[1]
@@ -3232,7 +3230,7 @@ function BlackMarketGui:populate_deployables(data)
 		new_data.category = "deployables"
 		new_data.bitmap_texture = managers.blackmarket:get_deployable_icon(new_data.name)
 		new_data.slot = i
-		new_data.unlocked = table.contains(managers.player:availible_equipment(1), new_data.name)
+		new_data.unlocked = table.contains(available, new_data.name)
 		new_data.level = 0
 		new_data.lock_texture = not new_data.unlocked and (new_data.level == 0 and "guis/textures/pd2/lock_skill" or "guis/textures/pd2/lock_level")
 		new_data.equipped = managers.player:equipment_in_slot(1) == new_data.name
@@ -3242,7 +3240,6 @@ function BlackMarketGui:populate_deployables(data)
 			table.insert(new_data, "lo_d_equip")
 		end
 		data[i] = new_data
-		index = i
 	end
 	for i = 1, 9 do
 		if not data[i] then
@@ -4725,7 +4722,7 @@ function BlackMarketGui:preview_weapon_without_mod_callback(data)
 end
 
 function BlackMarketGui:lo_equip_deployable_callback(data)
-	managers.blackmarket:equip_deployable(data.name)
+	managers.blackmarket:equip_deployable({name = data.name, target_slot = 1})
 	self:reload()
 end
 

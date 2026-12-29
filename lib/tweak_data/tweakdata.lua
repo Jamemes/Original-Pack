@@ -2464,3 +2464,22 @@ end
 
 -- DLC package lists stay intact for card-drop eligibility.
 -- Direct mask grants are blocked in BlackMarketManager:add_to_inventory.
+
+-- Update 2 visibility-related skill values. Definitions retain modern
+-- synced-upgrade support, but use the original multiplier semantics.
+do
+	local upgrades = tweak_data.upgrades
+	local values = upgrades.values.player
+	values.suspicion_multiplier = {0.75}
+	values.passive_suspicion_multiplier = {0.75}
+	values.camouflage_bonus = {1.25}
+	local definitions = upgrades.definitions
+	definitions.player_passive_suspicion_bonus.upgrade.upgrade = "passive_suspicion_multiplier"
+	definitions.player_passive_suspicion_bonus.upgrade.value = 1
+	definitions.player_passive_suspicion_bonus.upgrade.synced = true
+	definitions.player_suspicion_bonus.upgrade.synced = true
+	definitions.player_camouflage_bonus.upgrade.synced = true
+	-- Legacy suspicion settings are independent of the modern risk offset.
+	tweak_data.player.suspicion.range_mul = 1
+	tweak_data.player.suspicion.buildup_mul = 1
+end
