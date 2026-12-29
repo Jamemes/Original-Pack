@@ -7,7 +7,6 @@ local native_get_force = GroupAIStateBesiege.get_force_spawn_group
 local native_balance = GroupAIStateBesiege._get_balancing_multiplier
 local native_spawn = GroupAIStateBesiege._spawn_in_group
 local native_assault = GroupAIStateBesiege._upd_assault_task
-local native_perform = GroupAIStateBesiege._perform_group_spawning
 local native_phalanx = GroupAIStateBesiege._check_spawn_phalanx
 local native_timed = GroupAIStateBesiege._check_spawn_timed_groups
 local mvec3_dist_sq = mvector3.distance_sq
@@ -370,47 +369,70 @@ function GroupAIStateBesiege:_upd_assault_task()
 	self:_assign_enemy_groups_to_assault(task_data.phase)
 end
 
--- Mission SO groups deliberately queue objective=false: the actual SO is
--- chosen for each unit at spawn time. Group objectives can be reassigned to
--- normal assault/retire duties while the queue is still pending. In that case
--- the native spawner would index group.objective.element even though it is gone.
-local function repair_pending_objective(self, spawn_task)
-	if spawn_task.objective then return true end
-	local group = spawn_task.group
-	local grp_objective = group and group.objective
-	if grp_objective and grp_objective.element and grp_objective.element.get_random_SO then
-		return true
-	end
-	if grp_objective and not grp_objective.element and grp_objective.area
-		and (grp_objective.nav_seg or grp_objective.area.pos_nav_seg) then
-		local objective = self._create_objective_from_group_objective(grp_objective)
-		if objective and objective.type and objective.area then
-			spawn_task.objective = objective
-			return true
+-- Resolve against the LIVE objective after mission_element:produce(), which
+-- can synchronously run mission callbacks and retire/reassign the group.
+-- A one-time queue preflight cannot protect the native per-unit dereference.
+local function area_objective(self, grp)
+	if not grp or grp.element or not grp.area or not (grp.nav_seg or grp.area.pos_nav_seg) then return end
+	local objective = self._create_objective_from_group_objective(grp)
+	if objective and objective.type and objective.area then return objective end
+end
+
+local function unit_objective(self, task, unit)
+	local group = task.group
+	local grp = group and group.objective
+	-- SO selection can also execute callbacks. If it replaced the group
+	-- objective, resolve the replacement instead of assigning a stale SO.
+	for attempt = 1, 3 do
+		if not grp then return end
+		local element = grp.element
+		if element then
+			if not element.get_random_SO then return end
+			local objective = element:get_random_SO(unit)
+			local current = group.objective
+			if current == grp and current.element == element then
+				if objective then objective.grp_objective = grp end
+				return objective
+			end
+			grp = current
+		else
+			local objective = area_objective(self, grp)
+			if objective then return self.clone_objective(objective) end
+			return
 		end
 	end
+end
 
-	-- No usable SO or area objective remains. Finish the abandoned queue
-	-- without creating orphan units or removing an unrelated spawn task.
-	for _, spawn_info in pairs(spawn_task.units_remaining or {}) do
-		spawn_info.amount = 0
-	end
+local function finish_spawn_task(self, task)
+	local group = task.group
 	if group then
 		group.has_spawned = true
 		if group.size <= 0 then self._groups[group.id] = nil end
 	end
+	-- Mission callbacks may insert another task or remove this one; remove
+	-- by identity, never by the pre-callback first/last queue position.
 	for i, pending in ipairs(self._spawning_groups) do
-		if pending == spawn_task then
+		if pending == task then
 			table.remove(self._spawning_groups, i)
 			break
 		end
 	end
-	return false
+end
+
+local function valid_pending_objective(task)
+	local group = task.group
+	local grp = group and group.objective
+	return grp and ((grp.element and grp.element.get_random_SO)
+		or (not grp.element and grp.area and (grp.nav_seg or grp.area.pos_nav_seg)))
 end
 
 function GroupAIStateBesiege:_perform_group_spawning(spawn_task, force, use_last)
-	if not repair_pending_objective(self, spawn_task) then return end
-	if not is_legacy(spawn_task.spawn_group_type) then return native_perform(self, spawn_task, force, use_last) end
+	if not valid_pending_objective(spawn_task) then
+		for _, spawn_info in pairs(spawn_task.units_remaining or {}) do spawn_info.amount = 0 end
+		finish_spawn_task(self, spawn_task)
+		return
+	end
+	local legacy = is_legacy(spawn_task.spawn_group_type)
 	local nr_units_spawned = 0
 	local produce_data = {
 		name = true,
@@ -430,36 +452,26 @@ function GroupAIStateBesiege:_perform_group_spawning(spawn_task, force, use_last
 		if not category or not category.access or not category.unit_types then
 			return true
 		end
-		local units = category.unit_types[current_unit_type] or category.unit_types.america
+		local units = category.unit_types[current_unit_type] or (legacy and category.unit_types.america)
 		if type(units) ~= "table" or #units == 0 then
 			return true
 		end
 
 		for _, sp_data in ipairs(spawn_points) do
-			if (sp_data.accessibility == "any" or category.access[sp_data.accessibility]) and (not sp_data.amount or sp_data.amount > 0) and sp_data.mission_element:enabled() then
+			if (sp_data.accessibility == "any" or category.access[sp_data.accessibility]) and (not sp_data.amount or sp_data.amount > 0) and sp_data.mission_element and sp_data.mission_element:enabled() then
 				hopeless = false
 
-				if self._t > sp_data.delay_t then
+				if self._t > (sp_data.delay_t or 0) then
 					produce_data.name = units[math.random(#units)]
 					produce_data.name = managers.modifiers:modify_value("GroupAIStateBesiege:SpawningUnit", produce_data.name)
 
 					local spawned_unit = sp_data.mission_element:produce(produce_data)
 					if not alive(spawned_unit) then return true end
 					local u_key = spawned_unit:key()
-					local objective
-
-					if spawn_task.objective then
-						objective = self.clone_objective(spawn_task.objective)
-					else
-						objective = spawn_task.group.objective.element:get_random_SO(spawned_unit)
-
-						if not objective then
-							spawned_unit:set_slot(0)
-
-							return true
-						end
-
-						objective.grp_objective = spawn_task.group.objective
+					local objective = unit_objective(self, spawn_task, spawned_unit)
+					if not objective or not alive(spawned_unit) then
+						if alive(spawned_unit) then spawned_unit:set_slot(0) end
+						return true
 					end
 
 					local u_data = self._police[u_key]
@@ -488,7 +500,7 @@ function GroupAIStateBesiege:_perform_group_spawning(spawn_task, force, use_last
 					self:_add_group_member(spawn_task.group, u_key)
 
 					if brain_ext:is_available_for_assignment(objective) then
-						if objective.element then
+						if objective.element and objective.element.clbk_objective_administered then
 							objective.element:clbk_objective_administered(spawned_unit)
 						end
 
@@ -521,41 +533,29 @@ function GroupAIStateBesiege:_perform_group_spawning(spawn_task, force, use_last
 		end
 	end
 
-	-- U2 kept spawning this type until a spawn point was unavailable,
-	-- or the three-unit per-update ceiling was reached.
-	for u_type_name, spawn_info in pairs(spawn_task.units_remaining) do
-		local category = group_ai_tweak.unit_categories[u_type_name]
-		if not category or not category.access or not category.access.acrobatic then
-			while spawn_info.amount > 0 do
-				if not _try_spawn_unit(u_type_name, spawn_info.spawn_entry) then break end
-				spawn_info.amount = spawn_info.amount - 1
-			end
-		end
-	end
-	for u_type_name, spawn_info in pairs(spawn_task.units_remaining) do
+	-- Preserve native 250.1 scheduling for mission-authored spawn pools
+	-- (one attempt per type per pass); only the U2 groups refill repeatedly.
+	local function try_type(u_type_name, spawn_info)
 		while spawn_info.amount > 0 do
 			if not _try_spawn_unit(u_type_name, spawn_info.spawn_entry) then break end
 			spawn_info.amount = spawn_info.amount - 1
+			if not legacy then break end
 		end
 	end
-
-	local complete = true
-
 	for u_type_name, spawn_info in pairs(spawn_task.units_remaining) do
-		if spawn_info.amount > 0 then
-			complete = false
-
-			break
+		local category = group_ai_tweak.unit_categories[u_type_name]
+		if not category or not category.access or not category.access.acrobatic then
+			try_type(u_type_name, spawn_info)
 		end
 	end
-
-	if complete then
-		spawn_task.group.has_spawned = true
-
-		table.remove(self._spawning_groups, use_last and #self._spawning_groups or 1)
-
-		if spawn_task.group.size <= 0 then
-			self._groups[spawn_task.group.id] = nil
-		end
+	for u_type_name, spawn_info in pairs(spawn_task.units_remaining) do
+		try_type(u_type_name, spawn_info)
 	end
+
+	for _, spawn_info in pairs(spawn_task.units_remaining) do
+		if spawn_info.amount > 0 then return end
+	end
+	finish_spawn_task(self, spawn_task)
 end
+
+if log then log("[Original Pack U2] guarded per-unit group spawning loaded") end

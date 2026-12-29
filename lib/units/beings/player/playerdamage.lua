@@ -12,12 +12,12 @@ function PlayerDamage:damage_bullet(attack_data)
 		pos = mvector3.copy(self._unit:movement():m_head_pos())
 	}
 
-	if managers.player:upgrade_value("player", "passive_dodge_chance", 0) >= math.rand(1) or self._unit:movement():running() and managers.player:upgrade_value("player", "run_dodge_chance", 0) >= math.rand(1) then
+	if managers.player:u2_roll_dodge(self._unit:movement():running()) then
 		if 0 < attack_data.damage then
 			self:_send_damage_drama(attack_data, attack_data.damage)
 		end
 		self:_call_listeners(damage_info)
-		self:_hit_direction(attack_data.attacker_unit:position(), attack_data.col_ray and attack_data.col_ray.ray or damage_info.attacK_dir)
+		self:_hit_direction(attack_data.attacker_unit:position(), attack_data.col_ray and attack_data.col_ray.ray or damage_info.attack_dir)
 		return
 	end
 	local pm = managers.player
@@ -100,7 +100,7 @@ function PlayerDamage:damage_bullet(attack_data)
 		managers.rumble:play("damage_bullet")
 	end
 
-	self:_hit_direction(attack_data.attacker_unit:position(), attack_data.col_ray and attack_data.col_ray.ray or damage_info.attacK_dir)
+	self:_hit_direction(attack_data.attacker_unit:position(), attack_data.col_ray and attack_data.col_ray.ray or damage_info.attack_dir)
 	pm:check_damage_carry(attack_data)
 
 	attack_data.damage = managers.player:modify_value("damage_taken", attack_data.damage, attack_data)

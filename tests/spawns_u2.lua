@@ -103,9 +103,10 @@ end
 -- Model the native 250.1 objective-selection contract, including its
 -- unguarded element lookup. Test invokes the same queued-dispatch entry point.
 GroupAIStateBesiege._perform_group_spawning=function(self,task)
+ local unit=task.spawn_group.spawn_pts[1].mission_element:produce({})
  local objective
  if task.objective then objective=self.clone_objective(task.objective)
- else objective=task.group.objective.element:get_random_SO(self._test_unit) end
+ else objective=task.group.objective.element:get_random_SO(unit) end
  self._test_native_objective=objective
 end
 GroupAIStateBesiege._upd_group_spawning=function(self,use_last)
@@ -191,7 +192,8 @@ test("native queued SO reassigned to retire gets current area objective",functio
  local m,task=queued(43,"scripted_custom",old)
  local retire={type="retire",area={pos_nav_seg=31}};task.group.objective=retire
  m:_upd_group_spawning()
- eq(m._test_native_objective.grp_objective,retire);eq(m._test_native_objective.nav_seg,31)
+ local assigned=m._test_assigned or m._test_native_objective
+ eq(assigned.grp_objective,retire);eq(assigned.nav_seg,31)
 end)
 test("legacy queued SO reassigned to assault spawns unit with current objective",function()
  local m,task=queued(44,"u2_CS_swats",{element={get_random_SO=function()error("stale SO used")end}})
@@ -216,5 +218,55 @@ test("unrecoverable objective cancels only the selected queue item",function()
  m:_upd_group_spawning(true)
  eq(#m._spawning_groups,1);eq(m._spawning_groups[1],other)
  eq(task.group.has_spawned,true);eq(m._groups[46],nil);eq(m._test_native_objective,nil)
+end)
+test("produce changes valid SO to normal objective before per-unit lookup (both pools)",function()
+ for _,kind in ipairs({"scripted_custom","u2_CS_swats"})do
+  local m,task=queued(47,kind,{element={get_random_SO=function()error("old SO")end}})
+  local new_objective={type="assault_area",area={pos_nav_seg=33}}
+  task.spawn_group.spawn_pts[1].mission_element.produce=function()
+   task.group.objective=new_objective
+   return m._test_unit
+  end
+  m:_upd_group_spawning()
+  eq(m._test_assigned.grp_objective,new_objective);eq(m._test_assigned.nav_seg,33)
+  eq(task.group.has_spawned,true);eq(#m._spawning_groups,0)
+ end
+end)
+test("SO selection itself reassigns group without using stale SO",function()
+ for _,kind in ipairs({"scripted_custom","u2_CS_swats"})do
+  local m,task=queued(48,kind,{element={}})
+  local new_objective={type="retire",area={pos_nav_seg=44}}
+  task.group.objective.element.get_random_SO=function()
+   task.group.objective=new_objective
+   return {type="act",area={pos_nav_seg=1}}
+  end
+  m:_upd_group_spawning()
+  eq(m._test_assigned.grp_objective,new_objective);eq(m._test_assigned.nav_seg,44)
+ end
+end)
+test("callback clears objective; produced orphan removed and other task stays queued",function()
+ local m,task=queued(49,"scripted_custom",{element={get_random_SO=function()error("old SO")end}})
+ local other={}
+ task.spawn_group.spawn_pts[1].mission_element.produce=function()
+  task.group.objective=nil
+  table.insert(m._spawning_groups,1,other)
+  return m._test_unit
+ end
+ m:_upd_group_spawning()
+ eq(m._test_removed,true);eq(m._test_assigned,nil)
+ eq(#m._spawning_groups,1);eq(m._spawning_groups[1],other)
+end)
+test("modern spawn scheduling keeps native two-pass per-type ceiling",function()
+ local m,task=queued(50,"scripted_custom",{type="assault_area",area={pos_nav_seg=1}})
+ local calls=0;task.spawn_group.spawn_pts[1].interval=0
+ task.units_remaining={CS_swat_MP5={amount=3,spawn_entry={}}};ai.unit_categories.CS_swat_MP5.access.acrobatic=false
+ task.spawn_group.spawn_pts[1].mission_element.produce=function()calls=calls+1;return m._test_unit end
+ -- two independently accessible points allow two native attempts in this tick
+ local point=task.spawn_group.spawn_pts[1]
+ local second={accessibility="any",mission_element=point.mission_element,delay_t=0,interval=0}
+ local third={accessibility="any",mission_element=point.mission_element,delay_t=0,interval=0}
+ table.insert(task.spawn_group.spawn_pts,second);table.insert(task.spawn_group.spawn_pts,third)
+ m:_upd_group_spawning()
+ eq(calls,2);eq(task.units_remaining.CS_swat_MP5.amount,1);eq(#m._spawning_groups,1)
 end)
 print(count.." U2 spawn and wave regression checks passed")

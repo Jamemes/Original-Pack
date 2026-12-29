@@ -11,3 +11,10 @@ end)
 Hooks:PostHook(PlayerStandard, "_end_action_interact", "Update2.Visibility.InteractEnd", function(self)
 	self._unit:base():set_detection_multiplier("interact", nil)
 end)
+
+
+-- U2 did not bind an action to select a weapon fire mode. Ignore the
+-- modern input before vanilla can stop shooting or play any switch sound.
+function PlayerStandard:_check_action_weapon_firemode(t, input)
+    return false
+end

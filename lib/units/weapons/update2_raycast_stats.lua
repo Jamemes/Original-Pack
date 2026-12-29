@@ -58,3 +58,61 @@ if original_range then
         return original_range(self, ...)
     end
 end
+
+
+-- Fixed fire modes in the original U2 arsenal. Keep 250.1's firing and
+-- network implementations; only remove changing the selected fire mode.
+local function legacy_mode(self)
+    local data = self:weapon_tweak_data()
+    if data and data._u2_legacy_weapon_balance then
+        return data.FIRE_MODE == "auto" and "auto" or "single"
+    end
+end
+
+local function enforce_legacy_mode(self)
+    local mode = legacy_mode(self)
+    if mode then
+        local fixed = Idstring(mode)
+        self._fire_mode = fixed
+        self._locked_fire_mode = fixed
+        self._fire_mode_category = mode
+        self._toggable_fire_modes = nil
+        self._recorded_fire_modes = nil
+    end
+    return mode
+end
+
+-- Vanilla stat assembly can apply a forced-mode perk or a remembered mode.
+-- Reset the finished weapon to its U2 mode, including each rebuild/equip.
+Hooks:PostHook(NewRaycastWeaponBase, "init", "Update2.FixedMode.Init", function(self) enforce_legacy_mode(self) end)
+Hooks:PostHook(NewRaycastWeaponBase, "_update_stats_values", "Update2.FixedMode.Stats", function(self) enforce_legacy_mode(self) end)
+
+local vanilla_fire_mode = NewRaycastWeaponBase.fire_mode
+function NewRaycastWeaponBase:fire_mode(...)
+    return enforce_legacy_mode(self) or vanilla_fire_mode(self, ...)
+end
+
+local vanilla_can_toggle = NewRaycastWeaponBase.can_toggle_firemode
+function NewRaycastWeaponBase:can_toggle_firemode(...)
+    if legacy_mode(self) then return false end
+    return vanilla_can_toggle(self, ...)
+end
+
+local vanilla_toggle = NewRaycastWeaponBase.toggle_firemode
+function NewRaycastWeaponBase:toggle_firemode(...)
+    if enforce_legacy_mode(self) then return false end
+    return vanilla_toggle(self, ...)
+end
+
+local vanilla_record = NewRaycastWeaponBase.record_fire_mode
+function NewRaycastWeaponBase:record_fire_mode(...)
+    if enforce_legacy_mode(self) then return end
+    return vanilla_record(self, ...)
+end
+
+local vanilla_recorded = NewRaycastWeaponBase.get_recorded_fire_mode
+function NewRaycastWeaponBase:get_recorded_fire_mode(...)
+    local mode = legacy_mode(self)
+    if mode then return Idstring(mode) end
+    return vanilla_recorded(self, ...)
+end

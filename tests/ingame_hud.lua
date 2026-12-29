@@ -1,0 +1,110 @@
+-- Run from mod root: lua tests/ingame_hud.lua
+local function eq(a,b) assert(a==b,tostring(a).." ~= "..tostring(b)) end
+local count=0
+local function test(name,f) f();count=count+1;print("PASS "..name) end
+local function gui(x,y,w,h)
+ local o={_x=x or 0,_y=y or 0,_w=w or 0,_h=h or 0,_visible=true,_children={},_text=" Player",_color={r=1}}
+ function o:child(k)return self._children[k] end
+ function o:add(k,v)self._children[k]=v;return v end
+ function o:w()return self._w end
+ function o:h()return self._h end
+ function o:x()return self._x end
+ function o:y()return self._y end
+ function o:top()return self._y end
+ function o:bottom()return self._y+self._h end
+ function o:right()return self._x+self._w end
+ function o:set_w(v)self._w=v end
+ function o:set_h(v)self._h=v end
+ function o:set_x(v)self._x=v end
+ function o:set_bottom(v)self._y=v-self._h end
+ function o:set_right(v)self._x=v-self._w end
+ function o:set_center_y(v)self._y=v-self._h/2 end
+ function o:set_position(x,y)self._x=x;self._y=y end
+ function o:set_size(w,h)self._w=w;self._h=h end
+ function o:set_shape(x,y,w,h)self:set_position(x,y);self:set_size(w,h) end
+ function o:set_visible(v)self._visible=v end
+ function o:visible()return self._visible end
+ function o:set_image(...)self._image={...} end
+ function o:text()return self._text end
+ function o:set_text(v)self._text=v end
+ function o:stop()self.stopped=true end
+ function o:color()return self._color end
+ function o:set_color(v)self._color=v end
+ return o
+end
+alive=function(o)return o~=nil end
+Color=setmetatable({white={r=1,g=1,b=1,a=1}},{__call=function(_,a,r,g,b)return {a=a,r=r,g=g,b=b} end})
+utf8={to_upper=string.upper}
+math.clamp=function(x,a,b)return math.max(a,math.min(b,x))end
+managers={hud={make_fine_text=function(_,o)o:set_w(#o:text()*10)end}}
+HUDTeammate={}
+function HUDTeammate:init(i)
+ self._main_player=i==4
+ self._alt_ammo=true
+ local panel=gui(0,0,204,self._main_player and 100 or 84);self._panel=panel
+ local player=panel:add("player",gui());self._player_panel=player
+ panel:add("name",gui(20,10,100,20));panel:add("name_bg",gui(20,9,104,24))
+ panel:add("callsign",gui()):set_visible(false);panel:add("callsign_bg",gui()):set_visible(false)
+ player:add("revive_panel",gui());player:add("grenades_panel",gui())
+ local health=player:add("radial_health_panel",gui());self._radial_health_panel=health
+ health:add("radial_health",gui());health:add("radial_shield",gui())
+ self._health_data={current=0,total=0};self._armor_data={current=0,total=0}
+ local weapons=player:add("weapons_panel",gui(56,16,80,68))
+ for _,name in ipairs({"primary","secondary"})do
+  local w=weapons:add(name.."_weapon_panel",gui(0,0,80,32))
+  w:add("ammo_clip",gui());w:add("ammo_total",gui())
+  w:add("weapon_selection",gui()):add("weapon_selection",gui())
+ end
+ self:_create_primary_weapon_firemode();self:_create_secondary_weapon_firemode()
+ for _,entry in ipairs({{"deployable_equipment_panel","equipment"},{"cable_ties_panel","cable_ties"}})do
+  local ep=player:add(entry[1],gui(0,0,48,21))
+  ep:add("bg",gui());ep:add(entry[2],gui());ep:add("amount",gui())
+ end
+end
+function HUDTeammate:_create_primary_weapon_firemode()error("modern firemode should not run")end
+function HUDTeammate:_create_secondary_weapon_firemode()error("modern firemode should not run")end
+function HUDTeammate:set_weapon_firemode()error("modern firemode should not run")end
+function HUDTeammate:set_state(state)self.native_state=state;self._player_panel:child("revive_panel"):set_visible(true)end
+function HUDTeammate:set_name(name)self._panel:child("name"):set_text(" "..name)end
+function HUDTeammate:_damage_taken()self.flashes=(self.flashes or 0)+1 end
+function HUDTeammate:update_delayed_damage()self.delayed=(self.delayed or 0)+1 end
+assert(loadfile("hooks/hud_u2/hudteammate.lua"))()
+local function make(i)local m=setmetatable({},{__index=HUDTeammate});m:init(i);return m end
+test("local panel has old equipment and ammo geometry and no revive/grenade display",function()
+ local m=make(4);local p=m._player_panel
+ eq(p:child("revive_panel"):visible(),false);eq(p:child("grenades_panel"):visible(),false)
+ local w=p:child("weapons_panel");local d=p:child("deployable_equipment_panel");local c=p:child("cable_ties_panel")
+ eq(d:h(),32);eq(c:h(),32);eq(d:x(),w:right()+4);eq(c:bottom(),w:bottom())
+ local pri=w:child("primary_weapon_panel");eq(pri:child("ammo_clip"):w(),37.5)
+ eq(pri:child("weapon_selection"):child("weapon_selection")._image[2],67)
+ eq(m._panel:child("name"):bottom(),30);eq(m._panel:child("callsign"):visible(),true)
+end)
+test("remote equipment is horizontal and names are uppercase",function()
+ local m=make(1);local p=m._player_panel;local d=p:child("deployable_equipment_panel");local c=p:child("cable_ties_panel")
+ eq(d:h(),24);eq(c:h(),24);eq(c:x(),d:right());eq(c:bottom(),d:bottom())
+ m:set_name("teammate");eq(m._panel:child("name"):text()," TEAMMATE")
+ eq(m._panel:child("name_bg"):h(),m._panel:child("name"):h())
+end)
+test("state and firemode updates cannot restore omitted widgets",function()
+ local m=make(4);m:set_state("player");eq(m.native_state,"player")
+ eq(m._player_panel:child("revive_panel"):visible(),false)
+ m:_create_primary_weapon_firemode();m:_create_secondary_weapon_firemode();m:set_weapon_firemode(1,"single")
+ m:set_alt_ammo(true);eq(m._alt_ammo,false)
+end)
+test("health and armor redraw immediately and flash on reductions, zero armor safe",function()
+ local m=make(4);m:set_health({current=5,total=10});eq(m._health_data.current,5)
+ m:set_armor({current=7,total=10});eq(m._radial_health_panel:child("radial_shield"):color().r,0.7)
+ local flashes=m.flashes;m:set_armor({current=1,total=10});eq(m.flashes,flashes+1)
+ m:set_health({current=10,total=10});eq(m._radial_health_panel:child("radial_health"):color().r,1)
+ m:set_armor({current=0,total=0});eq(m._radial_health_panel:child("radial_shield"):color().r,0)
+end)
+test("equipment counters hide at zero and display unpadded classic values",function()
+ local m=make(4);local c=m._player_panel:child("cable_ties_panel")
+ eq(c:child("amount"):visible(),false)
+ m:set_cable_ties_amount(3);eq(c:child("amount"):text(),"3");eq(c:child("cable_ties"):visible(),true)
+ m:set_cable_ties_amount(0);eq(c:child("cable_ties"):visible(),false)
+ local d=m._player_panel:child("deployable_equipment_panel")
+ m:set_deployable_equipment_amount(1,{amount=2});eq(d:child("amount"):text(),"2")
+ m:set_deployable_equipment_amount(1,{amount=0});eq(d:child("equipment"):visible(),false)
+end)
+print(count.." Update 2 in-game HUD regression checks passed")

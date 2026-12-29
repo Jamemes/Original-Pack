@@ -73,3 +73,16 @@
 - Fix the reported `DescriptionItem:set_description_text` nil access on the modern whisper-mode callback: use the actual nested description scroll panel for replacement and append, recalculate text height and scrollbar borders, and ignore already-destroyed or uninitialized tab panels.
 - Enforce the existing difficulty policy at generated, cached, forced, activated and rendered random Crime.NET contracts. Keep active preset indices/timers stable and refresh stale visible markers; reject unsupported server difficulties. Death Wish remains independently configurable for the future.
 - Add briefing and random-contract boundary regressions; live game validation pending.
+
+## 0.1.9-dev - Classic in-game HUD, skills, armor and stealth
+
+- Restore the Update 2 teammate HUD geometry, weapon-selection tabs, classic equipment counters, colored callsigns, uppercase names and immediate health/armor rendering. Hide downs, throwable and fire-mode indicators while retaining native callback objects and network handling.
+- Disable fire-mode switching for the 26 historical guns, restore their original fixed firing modes even after attachment changes or old saved fire-mode selections, and block input before it interrupts shooting.
+- Limit Team AI to two bots while retaining four human slots, native loadout/network handling, mission spawning and valid custody respawns.
+- Audit the 84 original skills and 203 upgrade IDs, restore original values, six-tier point/affordability gates and relevant native effect adapters. Restore additive mine quantities, placement-only Bulletstorm, ECM battery/feedback values and disable late pickup/retrigger effects.
+- Restore historic movement speed and armor penalties for all seven armor tiers, independent passive/running dodge, original stamina, armor/regen and carry multipliers; maintain native movement synchronization and mission-specific states.
+- Restore the shared generic loading-screen background and omit job art, hints and controller hints while preserving the native loading thread and assets.
+- Restore three-step stealth domination (hands up, kneel, cuffs) without starting a pager on living surrendered guards. Keep normal corpse pager, loud surrender and final network/hostage registration.
+- Pin the original default escape van cosmetic (default, mat_normal) for compatible vans without replacing scripted/custom vehicles or their authored assets.
+- Fix the recurring native spawn crash inside the actual per-unit spawn loop; re-read the current objective after the mission spawn callback and after SO selection, preserve scheduling, drop orphan units safely, remove queue entries by identity, and emit a hook-load marker for diagnostics.
+- Add standalone HUD, firing mode, crew cap, skills, armor, loading, stealth domination and van checks. Live game validation remains pending.

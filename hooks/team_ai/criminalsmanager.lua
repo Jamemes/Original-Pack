@@ -21,3 +21,6 @@ end
 function CriminalsManager:get_loadout_string_for(char)
  return managers.blackmarket:henchman_loadout_string_from_loadout(self:get_loadout_for(char))
 end
+
+-- U2 supported two AI slots and four total criminals; native fill, loadout and peer replacement read this cap.
+CriminalsManager.MAX_NR_TEAM_AI = 2
