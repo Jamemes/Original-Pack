@@ -8,7 +8,7 @@ local CALLER_KEY = "_u2_observer_event"
 local function normalize_status(status)
 	if status == true or status == "calling" or status == "called" or status == "call_interrupted" then
 		return true
-	elseif type(status) == "number" then
+	elseif type(status) == "number" and status > 0 then
 		return status
 	end
 
@@ -133,12 +133,13 @@ function GroupAIStateBase:sync_suspicion_hud(observer, status)
 	end
 
 	local obs_key = observer:key()
-	if self._stealth_hud_disabled or not status then
+	local value = normalize_status(status)
+	if self._stealth_hud_disabled or not value then
 		remove_marker(self, obs_key, false)
 		return
 	end
 
-	local critical = normalize_status(status) == true
+	local critical = value == true
 	local entry = self._suspicion_hud_data[obs_key]
 	if not entry then
 		entry = create_marker(self, observer, critical)

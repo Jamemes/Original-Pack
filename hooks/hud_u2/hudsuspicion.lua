@@ -124,6 +124,9 @@ function HUDSuspicion:feed_value(value)
 		return
 	end
 
+	-- A zero sample may reach this interface from a modern caller before
+	-- any observer has made progress. It should never start an eye animation.
+	if value <= 0 and not self._eye_animation then return end
 	self:show()
 	self._suspicion_value = math.clamp(value, 0, 1)
 end

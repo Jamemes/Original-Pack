@@ -85,3 +85,23 @@ Hooks:Add("LocalizationManagerPostInit", "Update2.WeaponDescriptions", function(
 		self:add_localized_strings(missing)
 	end
 end)
+
+-- Houston is the original Update 2 Hoxton identity (american). Preserve
+-- the modern asset/network keys; reuse the game's localized real Hoxton
+-- display name when it exists, and fall back to the historical name.
+Hooks:Add("LocalizationManagerPostInit", "Update2.OriginalHoxtonName", function(self)
+ local language = SystemInfo:language():key()
+ local name = self:text("menu_old_hoxton")
+ if language == Idstring("english"):key() then
+  name = "Hoxton"
+ elseif language == Idstring("russian"):key() then
+  name = "Хокстон"
+ elseif type(name) ~= "string" or name == "" or name == "menu_old_hoxton" or name:match("^%s*ERROR:") then
+  name = "Hoxton"
+ end
+ self:add_localized_strings({
+  menu_american = name,
+  menu_hoxton = name,
+  bm_msk_hoxton = name
+ })
+end)

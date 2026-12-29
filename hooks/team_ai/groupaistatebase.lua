@@ -5,6 +5,22 @@ function GroupAIStateBase:spawn_one_teamAI(is_drop_in, char_name, pos, rotation,
  local cm = managers.criminals
  local character = char_name and cm:character_by_name(char_name)
  local existing_ai = character and character.taken and character.data and character.data.ai
+ -- An explicit non-original identity must never reach the native AI spawn.
+ -- In particular, drop-in/continuation paths may supply a later character.
+ if char_name and (not cm:is_u2_original_ai(char_name) or not character) then
+  -- Explicit names belong to native peer replacement/custody paths. Do
+  -- not silently substitute another identity: the caller's trade record
+  -- would still name the departed character.
+  return
+ end
+ if not char_name then
+  char_name = cm:u2_free_ai_character()
+  if not char_name then return end
+  character = cm:character_by_name(char_name)
+  existing_ai = character and character.taken and character.data and character.data.ai
+ elseif not existing_ai and cm:is_character_as_AI_level_blocked(char_name) then
+  return
+ end
  if character and character.taken then
   -- Only a previously reserved AI slot without a live unit can be respawned.
   if not existing_ai or alive(character.unit) then return end

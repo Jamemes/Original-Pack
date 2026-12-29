@@ -24,3 +24,64 @@ end
 
 -- U2 supported two AI slots and four total criminals; native fill, loadout and peer replacement read this cap.
 CriminalsManager.MAX_NR_TEAM_AI = 2
+
+-- Update 2's four original characters. Keep their modern internal IDs,
+-- assets and network identities. Humans retain the native full roster.
+local u2_ai_names = {"russian", "german", "spanish", "american"}
+local u2_ai_allowed = {russian=true, german=true, spanish=true, american=true}
+
+function CriminalsManager:is_u2_original_ai(name)
+ return u2_ai_allowed[name] == true
+end
+
+local function u2_available_ai(self, name)
+ if not u2_ai_allowed[name] then return false end
+ local char = self:character_by_name(name)
+ return char and not char.taken and not self:is_character_as_AI_level_blocked(name)
+end
+
+function CriminalsManager:u2_free_ai_character()
+ local preferred = managers.blackmarket:preferred_henchmen() or {}
+ for _, name in ipairs(preferred) do
+  if u2_available_ai(self, name) then return name end
+ end
+ local available = {}
+ for _, name in ipairs(u2_ai_names) do
+  if u2_available_ai(self, name) then available[#available+1] = name end
+ end
+ if #available > 0 then return available[math.random(#available)] end
+end
+
+-- Native get_team_ai_character also reads previous-stage Global.team_ai
+-- entries, which may refer to a later character or a departed human.
+-- Filter those before reserving a bot, without changing the human picker.
+function CriminalsManager:get_team_ai_character(index)
+ Global.team_ai = Global.team_ai or {}
+ index = index or 1
+ local new_stage = managers.job and managers.job:on_first_stage() and not managers.job:interupt_stage()
+ local name
+ if not new_stage then
+  for i = index, math.max(index, self.MAX_NR_TEAM_AI) do
+   local saved = Global.team_ai[i]
+   if u2_available_ai(self, saved) then
+    name = saved
+    if i ~= index then Global.team_ai[i] = nil end
+    break
+   end
+  end
+ end
+ name = name or self:u2_free_ai_character()
+ Global.team_ai[index] = name
+ return name
+end
+
+-- Original U2 american (Hoxton) used callout suffix d; the modern Houston
+-- identity uses l. PlayerStandard selects f21<ssuffix>_sin when calling a
+-- teammate. Keep rb2 and all asset/mask/network IDs unchanged.
+Hooks:PostHook(CriminalsManager, "_create_characters", "Update2.OriginalHoxtonCallouts", function(self)
+ for _, char in ipairs(self._characters or {}) do
+  if char.name == "american" and char.static_data then
+   char.static_data.ssuffix = "d"
+  end
+ end
+end)

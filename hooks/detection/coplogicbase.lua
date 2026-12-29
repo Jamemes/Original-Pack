@@ -276,7 +276,12 @@ function CopLogicBase._upd_attention_obj_detection(data, min_reaction, max_react
 					attention_info.prev_notice_chk_t = t
 
 					if attention_info.settings.reaction >= AIAttentionObject.REACT_SCARED then
-						managers.groupai:state():on_criminal_suspicion_progress(attention_info.unit, data.unit, noticable)
+						-- A freshly acquired 250.1 object can be verified in the
+						-- same update with dt=0. Do not present a question mark
+						-- until real positive notice progress from a calm observer.
+						-- Keep the actual accumulator and notice callback intact.
+						local visible_progress = data.cool and noticable > 0 and noticable or false
+						managers.groupai:state():on_criminal_suspicion_progress(attention_info.unit, data.unit, visible_progress)
 					end
 				end
 

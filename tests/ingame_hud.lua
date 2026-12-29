@@ -3,7 +3,7 @@ local function eq(a,b) assert(a==b,tostring(a).." ~= "..tostring(b)) end
 local count=0
 local function test(name,f) f();count=count+1;print("PASS "..name) end
 local function gui(x,y,w,h)
- local o={_x=x or 0,_y=y or 0,_w=w or 0,_h=h or 0,_visible=true,_children={},_text=" Player",_color={r=1}}
+ local o={_x=x or 0,_y=y or 0,_w=w or 0,_h=h or 0,_visible=true,_children={},_text=" Player",_color={r=1,a=1}}
  function o:child(k)return self._children[k] end
  function o:add(k,v)self._children[k]=v;return v end
  function o:w()return self._w end
@@ -33,7 +33,13 @@ local function gui(x,y,w,h)
  return o
 end
 alive=function(o)return o~=nil end
-Color=setmetatable({white={r=1,g=1,b=1,a=1}},{__call=function(_,a,r,g,b)return {a=a,r=r,g=g,b=b} end})
+local function rgb(a,r,g,b)
+ local c={a=a,r=r,g=g,b=b}
+ function c:with_alpha(alpha)return rgb(alpha,self.r,self.g,self.b)end
+ return c
+end
+Color=setmetatable({white=rgb(1,1,1,1)},{__call=function(_,a,r,g,b)return rgb(a,r,g,b)end})
+tweak_data={chat_colors={rgb(1,1,0,0),rgb(1,0,0,1)}}
 utf8={to_upper=string.upper}
 math.clamp=function(x,a,b)return math.max(a,math.min(b,x))end
 managers={hud={make_fine_text=function(_,o)o:set_w(#o:text()*10)end}}
@@ -106,5 +112,12 @@ test("equipment counters hide at zero and display unpadded classic values",funct
  local d=m._player_panel:child("deployable_equipment_panel")
  m:set_deployable_equipment_amount(1,{amount=2});eq(d:child("amount"):text(),"2")
  m:set_deployable_equipment_amount(1,{amount=0});eq(d:child("equipment"):visible(),false)
+end)
+test("callsign preserves assigned peer color and alpha but nickname stays white",function()
+ local m=make(1);local name=m._panel:child("name");local dot=m._panel:child("callsign")
+ name:set_color(rgb(.65,0,1,0));dot:set_color(rgb(.4,1,1,1))
+ m:set_callsign(1);eq(dot:color().r,1);eq(dot:color().g,0);eq(dot:color().a,.4)
+ eq(name:color().r,1);eq(name:color().g,1);eq(name:color().b,1);eq(name:color().a,.65)
+ m:set_callsign(99);eq(dot:color().b,1);eq(name:color().r,1)
 end)
 print(count.." Update 2 in-game HUD regression checks passed")

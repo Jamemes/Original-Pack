@@ -5,5 +5,8 @@ function PlayerMovement:_apply_attention_setting_modifications(setting)
 end
 
 function PlayerMovement:_feed_suspicion_to_hud()
-	managers.hud:set_suspicion(self._suspicion_ratio)
+	-- 0 is a freshly initialized accumulator, not a detection event.
+	local ratio = self._suspicion_ratio
+	if type(ratio) == "number" and ratio <= 0 then ratio = false end
+	managers.hud:set_suspicion(ratio)
 end

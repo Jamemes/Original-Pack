@@ -114,6 +114,17 @@ function HUDTeammate:set_name(name)
 	return set_name(self, utf8.to_upper(name))
 end
 
+-- U2 only tints the callsign dot. The native 250.1 method also tints the
+-- adjacent nickname, so replace that visual operation rather than altering
+-- global chat colors or floating world-space labels.
+function HUDTeammate:set_callsign(id)
+	local callsign = self._panel:child("callsign")
+	local name = self._panel:child("name")
+	local color = tweak_data.chat_colors[id] or tweak_data.chat_colors[#tweak_data.chat_colors]
+	callsign:set_color(color:with_alpha(callsign:color().a))
+	name:set_color(Color.white:with_alpha(name:color().a))
+end
+
 local set_state = HUDTeammate.set_state
 function HUDTeammate:set_state(...)
 	set_state(self, ...)

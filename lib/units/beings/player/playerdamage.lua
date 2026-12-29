@@ -143,3 +143,37 @@ function PlayerDamage:damage_bullet(attack_data)
 	pm:send_message(Message.OnPlayerDamage, nil, attack_data)
 	self:_call_listeners(damage_info)
 end
+
+
+-- Adapt the original U2 col_ray-only presentation to the modern
+-- _hit_direction(position, direction) signature. No damage logic changes.
+local u2_native_hit_direction = PlayerDamage._hit_direction
+function PlayerDamage:_hit_direction(position, ray)
+    if _G.IS_VR then return u2_native_hit_direction(self, position, ray) end
+    local camera = self._unit and self._unit:camera()
+    if not camera then return end
+    if not ray and position then
+        ray = camera:position() - position
+    end
+    if not ray then return end
+    ray = ray:normalized()
+    local infront=math.dot(camera:forward(),ray)
+    local feedback, indicator
+    if infront < -0.9 then
+        feedback="front"
+    elseif infront > 0.9 then
+        feedback,indicator="back","right"
+    else
+        local polar=camera:forward():to_polar_with_reference(-ray,Vector3(0,0,1))
+        local direction=Vector3(polar.spin,polar.pitch,0):normalized()
+        if math.abs(direction.x)>math.abs(direction.y) then
+            feedback=direction.x<0 and "left" or "right"
+        else
+            feedback=direction.y<0 and "up" or "down"
+        end
+        indicator=feedback
+    end
+    local environment=managers.environment_controller
+    environment["hit_feedback_" .. feedback](environment)
+    if indicator then managers.hud:on_hit_direction(indicator) end
+end
