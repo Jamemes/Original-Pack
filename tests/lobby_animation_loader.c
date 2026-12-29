@@ -12,12 +12,15 @@
 #include <stdlib.h>
 #include <string.h>
 
-static int missing;
+static int mode;
 static const char* io_full =
-  "class IO {\n static info(path) {\n  return \"file\"\n }\n}\n"
+  "class IO {\n static info(path) {\n  if (path.endsWith(\"disable_lobby_animations.txt\")) return \"none\"\n  return \"file\"\n }\n}\n"
   "class Logger {\n static log(message) {\n System.print(message)\n }\n}\n";
 static const char* io_missing =
-  "class IO {\n static info(path) {\n  if (path.endsWith(\"criminal_idle_3.animation\")) return \"none\"\n  return \"file\"\n }\n}\n"
+  "class IO {\n static info(path) {\n  if (path.endsWith(\"disable_lobby_animations.txt\") || path.endsWith(\"criminal_idle_3.animation\")) return \"none\"\n  return \"file\"\n }\n}\n"
+  "class Logger {\n static log(message) {\n System.print(message)\n }\n}\n";
+static const char* io_disabled =
+  "class IO {\n static info(path) {\n  return \"file\"\n }\n}\n"
   "class Logger {\n static log(message) {\n System.print(message)\n }\n}\n";
 static const char* db =
   "class Hook {\n"
@@ -31,7 +34,7 @@ static const char* db =
 static const char* env = "class Environment {\n static mod_directory { \"mods/Renamed Original Pack\" }\n}\n";
 static WrenLoadModuleResult load(WrenVM* vm, const char* name) {
     WrenLoadModuleResult r = {0};
-    if (!strcmp(name,"base/native")) r.source = missing ? io_missing : io_full;
+    if (!strcmp(name,"base/native")) r.source = mode==2 ? io_disabled : (mode==1 ? io_missing : io_full);
     else if (!strcmp(name,"base/native/DB_001")) r.source = db;
     else if (!strcmp(name,"base/native/Environment_001")) r.source = env;
     return r;
@@ -43,7 +46,7 @@ int main(int argc,char**argv) {
   FILE*f=fopen(argv[1],"rb"); if(!f)return 2;
   fseek(f,0,SEEK_END); long n=ftell(f); rewind(f);
   char*code=calloc(n+1,1); if(fread(code,1,n,f)!=(size_t)n)return 2; fclose(f);
-  for(missing=0;missing<2;missing++) {
+  for(mode=0;mode<3;mode++) {
     WrenConfiguration config; wrenInitConfiguration(&config);
     config.loadModuleFn=load;config.writeFn=out;config.errorFn=error;
     WrenVM*vm=wrenNewVM(&config);
@@ -54,10 +57,10 @@ int main(int argc,char**argv) {
       "for (i in 0...4) {\n"
       " var hook = DBManager.hooks[i]\n"
       " var name = \"anims/shared/special/criminal_idle_%(i+1)\"\n"
-      " if (hook.name != name || hook.type != \"animation\" || hook.plain_file != \"mods/Renamed Original Pack/assets/%(name).animation\" || hook.fallback != false) Fiber.abort(\"incorrect asset hook\")\n"
+      " if (hook.name != name || hook.type != \"animation\" || hook.plain_file != \"mods/Renamed Original Pack/assets/x64/%(name).animation\" || hook.fallback != false) Fiber.abort(\"incorrect asset hook\")\n"
       "}\nSystem.print(\"PASS: four native animation replacements with portable mod path\")\n";
-    const char* assertMissing="import \"base/native/DB_001\" for DBManager\nif (DBManager.hooks.count != 0) Fiber.abort(\"partial override registered\")\nSystem.print(\"PASS: incomplete asset set registers no overrides\")\n";
-    if(wrenInterpret(vm,"regression",missing?assertMissing:assertFull)!=WREN_RESULT_SUCCESS)return 4;
+    const char* assertMissing="import \"base/native/DB_001\" for DBManager\nif (DBManager.hooks.count != 0) Fiber.abort(\"partial override registered\")\nSystem.print(\"PASS: incomplete or disabled asset set registers no overrides\")\n";
+    if(wrenInterpret(vm,"regression",mode?assertMissing:assertFull)!=WREN_RESULT_SUCCESS)return 4;
     wrenFreeVM(vm);
   }
   free(code);return 0;

@@ -185,3 +185,10 @@
 - Keep the classic lobby pose routing, modern cosmetic/peer handling, and 0.1.20 hang fixes. Use the native animations if the four-file set is incomplete, and log registration/fallback. No other animation IDs are replaced. A full game restart is required.
 - Confirm all four supplied sizes, SHA-256 digests, zlib streams, Diesel header/decoded sizes; execute the actual Wren module against a mocked native asset API for four-file registration and missing-file fallback. 250.1 live renderer and 64-bit animation playback still require in-game verification.
 - Validation: 51 Lua suites, 199 Lua syntax checks, 96 unique source hooks, Python animation integrity and Wren module smoke tests passed.
+
+## 0.1.22-dev - Convert legacy lobby animations to Diesel 3.0 x64
+
+- Fix the legacy animation container incompatibility responsible for the 0.1.21 package-loading access violation. The supplied streams are zlib-wrapped Diesel 2.x x32 animations with 60-byte headers and 32-bit pointers; Diesel 3.0 x64 requires raw 120-byte headers, 64-bit counts/offsets, aligned motion blocks and raw output. Convert the exact four files using the supported formats documented in Perry's MIT-licensed PD2 x64 Converter (pinned source and license in repo).
+- Preserve the four source streams unchanged and load only the converted raw x64 resources under a separate directory. Decode and compare each object's name, duration, flags, events, and position/rotation keyframe payload bytes between both layouts; all match. No animation keyframes or cosmetic logic are changed.
+- Add a safe opt-out marker `disable_lobby_animations.txt` in the mod root. When present, or if any converted file is missing, the early asset loader registers no overrides. The old compressed x32 resources are never registered by the new loader.
+- Validation: all 51 Lua suites / 199 syntax checks, full conversion and record-preservation test, and Wren four-file/missing-file/disabled-marker tests pass. Live 250.1 package loading and animation playback remain unverified.
