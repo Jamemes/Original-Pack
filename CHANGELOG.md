@@ -86,3 +86,9 @@
 - Pin the original default escape van cosmetic (default, mat_normal) for compatible vans without replacing scripted/custom vehicles or their authored assets.
 - Fix the recurring native spawn crash inside the actual per-unit spawn loop; re-read the current objective after the mission spawn callback and after SO selection, preserve scheduling, drop orphan units safely, remove queue entries by identity, and emit a hook-load marker for diagnostics.
 - Add standalone HUD, firing mode, crew cap, skills, armor, loading, stealth domination and van checks. Live game validation remains pending.
+
+## 0.1.10-dev - Difficulty policy startup hotfix
+
+- Fix the reported `multichoice.lua:19` nil policy crash during menu initialization when the game loader executes a Lua chunk without forwarding its return value.
+- Initialize the shared policy globally and read it explicitly in all seven difficulty hooks; preserve the original difficulty IDs, Overkill cap, preset enforcement, matchmaking and future Death Wish configuration.
+- Exercise a cold menu boot and Crime.NET with a mocked void-return `dofile` loader. Live game validation remains pending.

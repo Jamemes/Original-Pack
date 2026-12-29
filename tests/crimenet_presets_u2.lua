@@ -1,5 +1,9 @@
 local path=arg and arg[0] or ""
 ModPath=path:match("^(.*[/\\])tests[/\\]") or "./"
+-- Exercise the game loader convention rather than standard Lua return values.
+local standard_dofile=dofile
+dofile=function(filename) standard_dofile(filename) end
+_G.OriginalPackUpdate2DifficultyPolicy=nil
 local diffs={"easy","normal","hard","overkill","overkill_145","easy_wish","overkill_290","sm_wish"}
 tweak_data={index_to_difficulty=function(_,id)return diffs[id]end}
 local function row(rank,name)return {job_id="bank",difficulty_id=rank,difficulty=name or diffs[rank],chance=1}end
@@ -29,6 +33,6 @@ c._presets[1]=row(7);assert(c:preset(1).difficulty=="overkill_145");c._presets[1
 local rank,name=CrimeNetGui:_create_job_gui(row(7),"preset");assert(rank==5 and name=="overkill_145")
 rank=CrimeNetGui:_create_job_gui(row(7),"special");assert(rank==7)
 assert(not CrimeNetGui:add_server_job(row(7)) and CrimeNetGui:add_server_job(row(5)))
-local p=dofile(ModPath.."hooks/difficulties/policy.lua");table.insert(p.enabled_ranks,7)
+dofile(ModPath.."hooks/difficulties/policy.lua");local p=assert(_G.OriginalPackUpdate2DifficultyPolicy);table.insert(p.enabled_ranks,7)
 rank=CrimeNetGui:_create_job_gui(row(7),"preset");assert(rank==7)
 print("PASS cached, generated, forced, active, and rendered Crime.NET contracts; future Death Wish opt-in")

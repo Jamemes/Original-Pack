@@ -2,7 +2,12 @@
 -- Run from the mod directory: lua tests/difficulties_u2.lua
 local path = arg and arg[0] or ""
 ModPath = path:match("^(.*[/\\])tests[/\\]") or "./"
-local files = {"policy", "menu", "hosting", "multichoice", "crimenet", "matchmaking", "matchmakingsteam", "matchmakingepic"}
+-- Load the multi-choice hook first, as during a cold game menu boot.
+local files = {"multichoice", "policy", "menu", "hosting", "crimenet", "matchmaking", "matchmakingsteam", "matchmakingepic"}
+-- Diesel/BLT can execute dofile without forwarding the chunk return values.
+local standard_dofile = dofile
+dofile = function(filename) standard_dofile(filename) end
+_G.OriginalPackUpdate2DifficultyPolicy = nil
 for _, file in ipairs(files) do
 	assert(loadfile(ModPath .. "hooks/difficulties/" .. file .. ".lua"))
 end
@@ -30,8 +35,9 @@ NetworkMatchMaking={add_lobby_filter=function(_,k,v) forwarded[k]=v end,load_use
 NetworkMatchMakingSTEAM={is_server_ok=function() return true end}
 NetworkMatchMakingEPIC={is_server_ok=function() return true end}
 for _, file in ipairs(files) do dofile(ModPath .. "hooks/difficulties/" .. file .. ".lua") end
-local policy = dofile(ModPath .. "hooks/difficulties/policy.lua")
-assert(policy == dofile(ModPath .. "hooks/difficulties/policy.lua"))
+local policy = assert(_G.OriginalPackUpdate2DifficultyPolicy)
+assert(dofile(ModPath .. "hooks/difficulties/policy.lua") == nil)
+assert(policy == _G.OriginalPackUpdate2DifficultyPolicy)
 assert(#policy.enabled_ranks == 4 and policy.allowed(5) and not policy.allowed(7))
 local x=item("difficulty_filter",{-1,1,2,3,4,5,6,7,8});x:_show_options();assert(#x._options==5 and x._options[1]:value()==-1 and x._options[5]:value()==5)
 x=item("difficulty",{1,2,3,4,5,6,7,8},"change_contract_difficulty");x:_show_options();assert(#x._options==4 and x._options[1]:value()==2 and x._options[4]:value()==5)
@@ -59,4 +65,4 @@ assert(NetworkMatchMakingSTEAM:is_server_ok(nil,nil,{numbers={0,7}},true))
 table.remove(policy.enabled_ranks)
 x:_show_options()
 assert(#x._options==5 and not policy.allowed(7))
-print("PASS: source and policy, UI options, contract buy guards, hosting fallback, presets, filters, server UI, Steam/Epic invite guard and Death Wish gap")
+print("PASS: cold menu boot with void dofile, shared policy, UI options, contract buy guards, hosting fallback, presets, filters, server UI, Steam/Epic invite guard and Death Wish gap")

@@ -98,3 +98,7 @@ The modern whisper-mode listener refreshes the classic briefing text inside its 
 Validation: `texlua tests/ingame_hud.lua`, `texlua tests/update2_firemode.lua`, `texlua tests/team_ai_limit.lua`, `texlua tests/skills_u2.lua`, `texlua tests/armor_u2.lua`, `texlua tests/loading_screen_u2.lua`, `texlua tests/stealth_domination_u2.lua`, `texlua tests/van_u2.lua`. These are source-derived mocked Lua checks, not a finished in-game visual or multiplayer certification.
 
 The recurring `element` nil assault crash could also happen during a synchronous mission producer or SO-selection callback, after the original 0.1.6 preflight. The unified per-unit loop now resolves the live objective at each callback boundary for both native and legacy pools, preserving native two-pass scheduling and classic refill. Four new regression cases reproduce and protect the actual crash. The startup log includes `[Original Pack U2] guarded per-unit group spawning loaded` to confirm the hook loaded.
+
+## Difficulty policy startup hotfix (0.1.10-dev)
+
+The game/BLT Lua loader may execute `dofile` without returning the chunk's values. All seven difficulty consumers now initialize the global policy by side effect and read the shared table explicitly. The tests simulate a cold menu boot and a loader that returns nil, preserving the Normal–Overkill cap and future Death Wish policy. The later native manager initialization errors in the supplied log followed the initial menu exception.

@@ -3,11 +3,12 @@
 -- append it conditionally to this shared policy table). Rank 6 stays disabled
 -- unless explicitly added. All menu, Crime.NET and matchmaking guards use
 -- this same list; IDs are never renumbered.
-if OriginalPackUpdate2DifficultyPolicy then
-	return OriginalPackUpdate2DifficultyPolicy
+-- Publish the cache as a global side effect; Diesel does not reliably return
+-- values from dofile. Publish only after all methods are installed.
+if _G.OriginalPackUpdate2DifficultyPolicy then
+	return _G.OriginalPackUpdate2DifficultyPolicy
 end
 local Policy = {enabled_ranks = {2, 3, 4, 5}}
-OriginalPackUpdate2DifficultyPolicy = Policy
 local names = {easy = 1, normal = 2, hard = 3, overkill = 4, overkill_145 = 5, easy_wish = 6, overkill_290 = 7, sm_wish = 8}
 
 function Policy.allowed(value)
@@ -42,4 +43,5 @@ function Policy.valid_filter(value)
 	return Policy.allowed(value) or tonumber(value) == -1 or tonumber(value) == 0
 end
 
+_G.OriginalPackUpdate2DifficultyPolicy = Policy
 return Policy

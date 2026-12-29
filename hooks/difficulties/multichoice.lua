@@ -1,4 +1,13 @@
-local policy = dofile(ModPath .. "hooks/difficulties/policy.lua")
+-- PAYDAY 2's engine/BLT dofile may execute the chunk without forwarding
+-- its return value. Read the shared global after loading, not dofile's result.
+if not _G.OriginalPackUpdate2DifficultyPolicy then
+	dofile(ModPath .. "hooks/difficulties/policy.lua")
+end
+local policy = _G.OriginalPackUpdate2DifficultyPolicy
+if not policy then
+	if log then log("[Original Pack U2] difficulty policy was not initialized; keeping native hook entry point") end
+	return
+end
 local native = MenuItemMultiChoice._show_options
 local function restrict(self)
 	local p = self:parameters()
