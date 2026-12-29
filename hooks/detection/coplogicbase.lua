@@ -18,10 +18,48 @@ local function u2_suspicion_duration(data, settings)
     return u2_is_gangster_mask_off(data, settings) and 5.5 or settings.suspicion_duration or 4
 end
 
+-- Rate-limited mission diagnosis for genuine positive masked notice only.
+-- Useful to distinguish a real LOS/range acquisition from an erroneous HUD icon.
+local function u2_log_masked_notice(data, profile, info, observer_pos)
+    if type(log)~="function" or not info or not info.settings then return end
+    local id=info.settings.id or ""
+    if type(id)~="string" then return end
+    local masked=id:find("^pl_mask_on_") or id:find("^pl_foe_.*_cbt_")
+        or id=="pl_enemy_cbt" or id=="pl_enemy_sneak" or id=="pl_enemy_cbt_crh"
+        or id=="pl_civ_cbt" or id=="pl_civ_sneak"
+    if not masked then return end
+    local state=managers.groupai:state()
+    if not data.cool or not state:whisper_mode() then return end
+    local diagnostics=state._u2_masked_notice_diagnostics
+    if not diagnostics then diagnostics={count=0}; state._u2_masked_notice_diagnostics=diagnostics end
+    local key=tostring(data.key) .. ":" .. tostring(info.u_key or info.unit:key())
+    if diagnostics.count>=8 or diagnostics[key] then return end
+    diagnostics[key]=true; diagnostics.count=diagnostics.count+1
+    local base=data.unit:base()
+    local distance=mvector3.distance(observer_pos,info.handler:get_detection_m_pos())
+    local mul=info.settings.detection and info.settings.detection.range_mul or 1
+    local delay=info.settings.detection and info.settings.detection.delay_mul or 1
+    local range=math.min(profile.dis_max,info.settings.max_range or profile.dis_max)*mul
+    log(string.format("[OriginalPack U2 notice] observer=%s/%s target=%s preset=%s distance=%.1f effective_range=%.1f profile_range=%s multiplier=%s delay=%s progress=%.3f cool=%s whisper=%s",
+        tostring(data.key),tostring(base and base._tweak_table),tostring(info.u_key or info.unit:key()),id,distance,range,
+        tostring(profile.dis_max),tostring(mul),tostring(delay),info.notice_progress,tostring(data.cool),tostring(state:whisper_mode())))
+end
+
 function CopLogicBase._upd_attention_obj_detection(data, min_reaction, max_reaction)
 	local t = data.t
 	local detected_obj = data.detected_attention_objects
 	local my_data = data.internal_data
+	local detection_profile = my_data.detection
+	-- U2 idle logic did not accept a mission objective's modern detection
+	-- override. Restore its stance-based profile for the original archetypes;
+	-- modern/missionspecific characters and explicit forced attention remain native.
+	local legacy = data.char_tweak and data.char_tweak._u2_combat_legacy
+	local objective = data.objective
+	if legacy and data.name == "idle" and objective and objective.detection
+		and objective.detection == detection_profile and not objective.force_attention
+		and data.char_tweak.detection then
+		detection_profile = data.char_tweak.detection[data.cool and "ntl" or "idle"] or detection_profile
+	end
 	local my_key = data.key
 	local my_pos = data.unit:movement():m_head_pos()
 	local my_access = data.SO_access
@@ -39,7 +77,7 @@ function CopLogicBase._upd_attention_obj_detection(data, min_reaction, max_react
 		my_head_fwd = my_head_fwd or data.unit:movement():m_head_rot():z()
 
 		local angle = mvector3.angle(my_head_fwd, tmp_vec1)
-		local angle_max = math.lerp(180, my_data.detection.angle_max, math.clamp((dis - 150) / 700, 0, 1))
+		local angle_max = math.lerp(180, detection_profile.angle_max, math.clamp((dis - 150) / 700, 0, 1))
 
 		if angle_max > angle * strictness then
 			return true
@@ -51,7 +89,7 @@ function CopLogicBase._upd_attention_obj_detection(data, min_reaction, max_react
 
 		local dis = mvector3.direction(tmp_vec1, my_pos, attention_pos)
 		local dis_multiplier, angle_multiplier
-		local max_dis = math.min(my_data.detection.dis_max, settings.max_range or my_data.detection.dis_max)
+		local max_dis = math.min(detection_profile.dis_max, settings.max_range or detection_profile.dis_max)
 
 		if settings.detection and settings.detection.range_mul then
 			max_dis = max_dis * settings.detection.range_mul
@@ -60,7 +98,7 @@ function CopLogicBase._upd_attention_obj_detection(data, min_reaction, max_react
 		dis_multiplier = dis / max_dis
 
 		local uncover_range = u2_uncover_range(data, settings)
-		if uncover_range and my_data.detection.use_uncover_range and dis < uncover_range then
+		if uncover_range and detection_profile.use_uncover_range and dis < uncover_range then
 			return -1, 0
 		end
 
@@ -70,7 +108,7 @@ function CopLogicBase._upd_attention_obj_detection(data, min_reaction, max_react
 
 				local angle = mvector3.angle(my_head_fwd, tmp_vec1)
 
-				local angle_max = math.lerp(180, my_data.detection.angle_max, math.clamp((dis - 150) / 700, 0, 1))
+				local angle_max = math.lerp(180, detection_profile.angle_max, math.clamp((dis - 150) / 700, 0, 1))
 
 				angle_multiplier = angle / angle_max
 
@@ -227,9 +265,9 @@ function CopLogicBase._upd_attention_obj_detection(data, min_reaction, max_react
 							delta_prog = 1
 						end
 					else
-						local min_delay = my_data.detection.delay[1]
-						local max_delay = my_data.detection.delay[2]
-						local angle_mul_mod = 0.25 * math.min(angle / my_data.detection.angle_max, 1)
+						local min_delay = detection_profile.delay[1]
+						local max_delay = detection_profile.delay[2]
+						local angle_mul_mod = 0.25 * math.min(angle / detection_profile.angle_max, 1)
 						local dis_mul_mod = 0.75 * dis_multiplier
 						local notice_delay_mul = attention_info.settings.notice_delay_mul or 1
 
@@ -257,6 +295,9 @@ function CopLogicBase._upd_attention_obj_detection(data, min_reaction, max_react
 				end
 
 				attention_info.notice_progress = attention_info.notice_progress + delta_prog
+				if delta_prog > 0 then
+					u2_log_masked_notice(data, detection_profile, attention_info, my_pos)
+				end
 
 				if attention_info.notice_progress > 1 then
 					attention_info.notice_progress = nil
@@ -298,7 +339,7 @@ function CopLogicBase._upd_attention_obj_detection(data, min_reaction, max_react
 				local attention_pos = attention_info.handler:get_detection_m_pos()
 				local dis = mvector3.distance(data.m_pos, attention_info.m_pos)
 
-				if dis < my_data.detection.dis_max * 1.2 and (not attention_info.settings.max_range or dis < attention_info.settings.max_range * 1.2) then
+				if dis < detection_profile.dis_max * 1.2 and (not attention_info.settings.max_range or dis < attention_info.settings.max_range * 1.2) then
 					local detect_pos
 
 					if attention_info.is_husk_player and attention_info.unit:anim_data().crouch then

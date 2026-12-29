@@ -93,4 +93,40 @@ test("no cosmetic, melee or modern risk modifiers in formula",function()
 	close(bm:get_real_visibility_index_from_custom_data(data),19)
 	close(bm:visibility_modifiers(),0)
 end)
+test("mission-start local visibility uses applied equipment and not a stale peer outfit",function()
+	local stale={blackmarket_outfit=function()return {primary={weapon_id="first",factory_id="first",blueprint={}},secondary={weapon_id="second",factory_id="second",blueprint={}},armor="level_2"}end}
+	-- Change the supposed peer's data to an incomplete initial network kit.
+	stale.blackmarket_outfit=function()return {primary={},secondary={},armor="level_2"}end
+	managers.network={session=function()return {local_peer=function()return stale end}end}
+	p:update_concealment()
+	close(p._suspicion_settings.multipliers.equipment,1.15)
+	close(p._detection_settings.multipliers.equipment,1/1.15)
+	managers.network=nil
+end)
+test("remote load uses the synchronized equipment multiplier over stale peer outfit",function()
+	local stale={blackmarket_outfit=function()return {primary={},secondary={},armor="level_2"}end}
+	managers.network={session=function()return {peer_by_unit=function()return stale end}end}
+	h:load({concealment_modifier=1/1.5})
+	close(h._suspicion_settings.multipliers.equipment,1.5)
+	close(h._detection_settings.multipliers.equipment,1/1.5)
+	-- Subsequent verified peer outfit updates go through the native path.
+	stale.blackmarket_outfit=function()return {primary=bm:equipped_primary(),secondary=bm:equipped_secondary(),armor="level_2"}end
+	h:update_concealment()
+	close(h._detection_settings.multipliers.equipment,1/1.15)
+	managers.network=nil
+end)
+test("every reachable original visibility index preserves original range and delay direction",function()
+	local original={.5,.5,.75,.75,.75,.75,.75,.75,.75,1.15,1.15,1.15,1.15,1.15,1.15,1.15,1.15,1.15,1.15,1.15,1.35,1.35,1.35,1.35,1.35,1.35,1.35,1.35,1.5,1.5}
+	tweak_data.blackmarket.armors.level_1={upgrade_level=1}
+	local a,b=tweak_data.weapon.first.stats.concealment,tweak_data.weapon.second.stats.concealment
+	tweak_data.weapon.second.stats.concealment=30
+	for i=3,30 do
+		tweak_data.weapon.first.stats.concealment=30-(i-3)-2
+		local con,index=bm:_get_concealment(bm:equipped_primary(),bm:equipped_secondary(),"level_1")
+		close(con,1/original[i]);close(index,31-i)
+		p:set_detection_multiplier("equipment",con)
+		close(p._detection_settings.multipliers.equipment,1/original[i])
+	end
+	tweak_data.weapon.first.stats.concealment=a;tweak_data.weapon.second.stats.concealment=b
+end)
 print(count.." integrated visibility checks passed")

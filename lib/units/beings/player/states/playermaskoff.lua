@@ -1,8 +1,8 @@
 Hooks:PostHook(PlayerMaskOff, "init", "Update_2.PlayerMaskOff.init", function(self, ...)
 	self._mask_off_attention_settings = {
-		"pl_law_susp_peaceful",
-		"pl_gangster_cur_peaceful",
-		"pl_team_cur_peaceful",
-		"pl_civ_idle_peaceful"
+		"pl_mask_off_friend_combatant",
+		"pl_mask_off_friend_non_combatant",
+		"pl_mask_off_foe_combatant",
+		"pl_mask_off_foe_non_combatant"
 	}
 end)

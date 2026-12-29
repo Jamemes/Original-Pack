@@ -9,7 +9,12 @@ end
 function HuskPlayerBase:update_concealment()
 	local session = managers.network and managers.network:session()
 	local peer = session and session:peer_by_unit(self._unit)
-	local concealment = peer and managers.blackmarket:get_concealment_of_peer(peer) or self._concealment_modifier
+	-- During a network load the sender's explicit equipment multiplier is
+	-- authoritative. The peer outfit may not have arrived yet.
+	local concealment = self._concealment_modifier
+	if type(concealment) ~= "number" or concealment <= 0 then
+		concealment = peer and managers.blackmarket:get_concealment_of_peer(peer)
+	end
 	if type(concealment) == "number" and concealment > 0 then
 		self:set_suspicion_multiplier("equipment", 1 / concealment)
 		self:set_detection_multiplier("equipment", concealment)

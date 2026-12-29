@@ -264,7 +264,89 @@ Hooks:Add("LocalizationManagerPostInit", "Update_2.LocalizationManagerPostInit",
 	end
 end)
 
+-- Native Update 249+ ModWorkshop browser is distinct from SuperBLT Mods.
+-- Find the actual game node by its registered component, then retain its
+-- real menu row (localization, update-glow, visibility, and destination)
+-- BEFORE replacing the modern main/options node with the Update 2 layout.
+local function find_native_modworkshop(menu)
+	local destinations = {}
+	local first_destination
+	for _, node in ipairs(menu) do
+		local components = node.menu_components
+		local found = false
+		if type(components) == "string" then
+			for component in string.gmatch(components, "%S+") do
+				if component == "modworkshop_menu" then found = true; break end
+			end
+		elseif type(components) == "table" then
+			for _, component in ipairs(components) do
+				if component == "modworkshop_menu" then found = true; break end
+			end
+		end
+		if found and node.name then
+			destinations[node.name] = true
+			first_destination = first_destination or node.name
+		end
+	end
+	if not first_destination then return end
+
+	local native_item
+	for _, node in ipairs(menu) do
+		for _, row in ipairs(node) do
+			if row._meta == "item" and destinations[row.next_node] then
+				native_item = native_item or row
+				-- Prefer the original main-menu entry if there is more than one.
+				if node.name == "main" then return row, destinations end
+			end
+		end
+	end
+	-- The loader or another menu mod may already have removed the entry.
+	-- The actual native destination still exists; use the native title ID.
+	return native_item or {
+		_meta = "item",
+		name = "modworkshop_menu",
+		text_id = "menu_mws_title",
+		next_node = first_destination
+	}, destinations
+end
+
+local function restore_native_modworkshop(menu, item, destinations)
+	if not item then return end
+	local options
+	for _, node in ipairs(menu) do
+		if node.name == "options" then options = node end
+		if node.name == "main" or node.name == "options" then
+			for i = #node, 1, -1 do
+				local row = node[i]
+				if row._meta == "item" and destinations[row.next_node] then table.remove(node, i) end
+			end
+		end
+	end
+	if not options then return end
+
+	-- Reuse the U2 Options divider. Keep the existing BLT Mods / Mod Options
+	-- rows and their relative positions untouched; insert the native browser
+	-- immediately before them, following Clear Progress and the divider.
+	local clear_index, divider_index
+	for i, row in ipairs(options) do
+		if row.name == "clear_progress" then clear_index = i end
+		if clear_index and row.name == "blt_divider" then divider_index = i; break end
+	end
+	if not divider_index then
+		divider_index = (clear_index or #options) + 1
+		table.insert(options, divider_index, {
+			_meta = "item", name = "u2_modworkshop_divider",
+			type = "MenuItemDivider", no_text = true, size = 8
+		})
+	end
+	table.insert(options, divider_index + 1, item)
+end
+
 Hooks:Add("CoreMenuData.LoadDataMenu", "Update_2.CoreMenuData.LoadDataMenu", function(menu_id, menu)
+	local native_modworkshop, modworkshop_destinations
+	if menu_id == "start_menu" then
+		native_modworkshop, modworkshop_destinations = find_native_modworkshop(menu)
+	end
 	if menu_id == "pause_menu" then
 		for index, node in pairs(menu) do
 			if node.name == "options" then
@@ -1711,7 +1793,7 @@ Hooks:Add("CoreMenuData.LoadDataMenu", "Update_2.CoreMenuData.LoadDataMenu", fun
 						visible_callback = "is_win32",
 					},
 					use_info_rect = false,
-					menu_components = "player_profile menuscene_info news blt_notifications",
+					menu_components = "player_profile menuscene_info news",
 					legend = {
 						name = "menu_legend_select",
 						_meta = "legend",
@@ -1742,6 +1824,9 @@ Hooks:Add("CoreMenuData.LoadDataMenu", "Update_2.CoreMenuData.LoadDataMenu", fun
 				}
 			end
 		end
+	end
+	if menu_id == "start_menu" then
+		restore_native_modworkshop(menu, native_modworkshop, modworkshop_destinations)
 	end
 end)
 

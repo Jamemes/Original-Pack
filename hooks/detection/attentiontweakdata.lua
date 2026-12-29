@@ -212,6 +212,11 @@ Hooks:PostHook(AttentionTweakData, "init", "OriginalPack_Update2LegacyAttentionD
                 local value = old[field]
                 setting[field] = type(value) == "table" and deep_clone(value) or value
             end
+            -- The old law and gangster casing descriptors are represented by
+            -- one indexed modern foe-combatant descriptor. Limit the filter
+            -- to enemies (law + gangs), retaining its native foe relation;
+            -- CopLogicBase restores the distinct gangster uncover/duration.
+            if id == "pl_mask_off_foe_combatant" then setting.filter = "all_enemy" end
             self.settings[id] = setting
         end
     end

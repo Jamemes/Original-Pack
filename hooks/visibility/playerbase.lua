@@ -38,10 +38,12 @@ function PlayerBase:setup_hud_offset()
 end
 
 function PlayerBase:update_concealment()
-	local session = managers.network and managers.network:session()
-	local peer = session and session:local_peer()
+	-- At mission start the local peer's network outfit can still describe the
+	-- default kit or the preceding mission. Read the equipped kit directly;
+	-- this is the same historical formula without the stale network snapshot.
 	local bm = managers.blackmarket
-	local concealment = peer and bm:get_concealment_of_peer(peer) or bm:_get_concealment_from_local_player()
+	local concealment = bm:_get_concealment_from_local_player()
+	if type(concealment) ~= "number" or concealment <= 0 then return end
 	self:set_suspicion_multiplier("equipment", 1 / concealment)
 	self:set_detection_multiplier("equipment", concealment)
 
