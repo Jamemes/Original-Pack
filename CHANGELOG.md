@@ -178,3 +178,10 @@
 - Avoid restarting lobby idle animations on every asynchronous outfit refresh. Native character setup establishes the classic peer-slot idle; only reset when an existing later weapon/card prop is removed. Guard missing session and local peer during teardown.
 - Suppress 23 verified optional modern feature announcements (new career, perk decks, Infamy 2.0, promotions, events, Tango etc.), both automatic new-safehouse invitations and the informational external DLC item-list popup. Normal DLC entitlement/grant paths, mandatory policy/telemetry choices, save/error/invalid-item warnings, native Crime.NET effects and custom mod features remain intact. Do not change announcement counters or assume user consent.
 - Validation: 51 standalone Lua suites, 199 Lua syntax checks, 96 unique valid manifest hooks, and valid static dofile references. The earlier hang conditions reproduce under the bounded regression fixtures; live Windows lobby creation remains unverified.
+
+## 0.1.21-dev - Original Update 2 lobby animation resources
+
+- Bundle the four user-supplied original compressed Diesel `criminal_idle_1.animation` through `criminal_idle_4.animation` streams byte-for-byte. Register replacements for the exact `anims/shared/special/criminal_idle_*` IDs through SuperBLT's early Wren asset hook API, before menu packages load. This replaces the actual animations rather than merely selecting the contemporary husk idle parameters.
+- Keep the classic lobby pose routing, modern cosmetic/peer handling, and 0.1.20 hang fixes. Use the native animations if the four-file set is incomplete, and log registration/fallback. No other animation IDs are replaced. A full game restart is required.
+- Confirm all four supplied sizes, SHA-256 digests, zlib streams, Diesel header/decoded sizes; execute the actual Wren module against a mocked native asset API for four-file registration and missing-file fallback. 250.1 live renderer and 64-bit animation playback still require in-game verification.
+- Validation: 51 Lua suites, 199 Lua syntax checks, 96 unique source hooks, Python animation integrity and Wren module smoke tests passed.
