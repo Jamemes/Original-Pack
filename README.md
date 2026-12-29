@@ -7,7 +7,9 @@ This working branch is based directly on the repository's `Update_2` branch, not
 - Base branch: `Update_2`
 - Base commit: `c16b8caa39b8d931fd4d4c723053f1ad22b9fa8f`
 - Compatibility audit target: PAYDAY 2 LuaJIT Complete `250.1`, commit `f5715bdb25303d18d08fe1d1a5e0f0d8b959fde6`
-- Current working branch: `Update_2-250.1-Recreation`
+- Release and auto-update branch: `Update_2`
+- Development branch: `Update_2-250.1-Recreation`
+- [Player-facing changelog](RELEASE_NOTES.md)
 
 The source branch already contains the Update 2 gameplay/UI port, its own `mod.txt`, the integrated BlackMarket GUI, the old skill tree, Crime.net/contract/briefing interfaces, card-drop mask logic, equipment restrictions, and a compatibility report. Keep these files as the baseline; do not overlay the earlier experimental bootstrap/legacy UI dispatcher.
 

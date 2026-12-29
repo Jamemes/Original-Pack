@@ -390,5 +390,13 @@
       "hook_id": "lib/managers/featuremanager",
       "script_path": "hooks/menu/startup_features.lua"
     }
+  ],
+  "updates": [
+    {
+      "identifier": "og_pack_update_2",
+      "host": {
+        "meta": "https://raw.githubusercontent.com/Jamemes/Original-Pack/legacy_meta/meta.json"
+      }
+    }
   ]
 }
