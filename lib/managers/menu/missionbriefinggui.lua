@@ -1,3 +1,17 @@
+-- The original U2 firearm icon was facing right. Keep existing model
+-- textures and flip only the full weapon image horizontally.
+local function u2_flip_weapon_icon(bitmap, texture)
+    if type(texture) ~= "string" or not texture:find("/blackmarket/icons/weapons/", 1, true) then
+        return
+    end
+    if not alive(bitmap) then return end
+    local width, height = bitmap:texture_width(), bitmap:texture_height()
+    if width > 0 and height > 0 then
+        -- Absolute UV rect: repeated loading/equipment updates cannot double-flip.
+        bitmap:set_texture_rect(width, 0, -width, height)
+    end
+end
+
 MissionBriefingTabItem = MissionBriefingTabItem or class()
 
 function MissionBriefingTabItem:init(panel, text, i)
@@ -338,6 +352,7 @@ function AssetsItem:create_assets(assets_names, max_assets)
 				layer = 1,
 				valign = "top"
 			})
+			u2_flip_weapon_icon(asset, assets_names[i][1])
 			local aspect = asset:texture_width() / math.max(1, asset:texture_height())
 			asset:set_w(asset:h() * aspect)
 			rect:set_w(rect:h() * aspect)
@@ -1015,6 +1030,7 @@ function TeamLoadoutItem:set_slot_outfit(slot, criminal_name, outfit)
 			rotation = math.random(2) - 1.5,
 			alpha = 0.8
 		})
+		u2_flip_weapon_icon(primary_bitmap, "guis/textures/pd2/blackmarket/icons/weapons/" .. primary_id)
 		aspect = primary_bitmap:texture_width() / math.max(1, primary_bitmap:texture_height())
 		primary_bitmap:set_w(primary_bitmap:h() * aspect)
 		primary_bitmap:set_center_x(x)
@@ -1044,6 +1060,7 @@ function TeamLoadoutItem:set_slot_outfit(slot, criminal_name, outfit)
 			rotation = math.random(2) - 1.5,
 			alpha = 0.8
 		})
+		u2_flip_weapon_icon(secondary_bitmap, "guis/textures/pd2/blackmarket/icons/weapons/" .. secondary_id)
 		aspect = secondary_bitmap:texture_width() / math.max(1, secondary_bitmap:texture_height())
 		secondary_bitmap:set_w(secondary_bitmap:h() * aspect)
 		secondary_bitmap:set_center_x(x)

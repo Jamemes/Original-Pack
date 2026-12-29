@@ -1,17 +1,13 @@
--- Retain the native 250.1 initializer and any existing SuperBLT
--- MenuComponentManagerInitialize wrapper. Replacing the entire init removed
--- the real ModWorkshop browser and prevented BLT from registering its Mods
--- and Download Manager components (including their close callbacks).
+-- Retain native and SuperBLT initialization. Do not alias skilltree and
+-- skilltree_new to the same close callback: set_active_components closes
+-- inactive registrations after creating the selected one.
 local original_init = MenuComponentManager.init
 function MenuComponentManager:init(...)
 	original_init(self, ...)
-
-	-- The one actual Update 2 component change: the classic Skills entry
-	-- uses our legacy SkillTreeGui rather than the modern skilltree screen.
-	self._active_components.skilltree = {
-		create = callback(self, self, "_create_skilltree_new_gui"),
-		close = callback(self, self, "close_skilltree_new_gui")
-	}
+	if self._crimenet_sidebar_gui then
+		self:close_crimenet_sidebar_gui()
+	end
+	self._active_components.crimenet_sidebar = nil
 end
 
 function MenuComponentManager:create_blackmarket_gui(node)
@@ -19,14 +15,24 @@ function MenuComponentManager:create_blackmarket_gui(node)
 	self._blackmarket_gui = BlackMarketGui:new(self._ws, self._fullscreen_ws, node)
 end
 
-function MenuComponentManager:create_skilltree_new_gui(node)
+-- Preserve the native distinct lifecycle flags for both node names.
+-- Both routes use the classic GUI, while an inactive route's close
+-- callback cannot destroy the active route's newly-created interface.
+local function create_classic_skilltree(self, node, old_route)
+	self:close_skilltree_gui()
 	self:close_skilltree_new_gui()
-	
 	self._skilltree_gui = SkillTreeGui:new(self._ws, self._fullscreen_ws, node)
-	self._old_skilltree = nil
-	self._new_skilltree_gui_active = true
-
+	self._old_skilltree_gui_active = old_route and true or nil
+	self._new_skilltree_gui_active = not old_route and true or nil
 	self:enable_skilltree_gui()
+end
+
+function MenuComponentManager:create_skilltree_gui(node)
+	create_classic_skilltree(self, node, true)
+end
+
+function MenuComponentManager:create_skilltree_new_gui(node)
+	create_classic_skilltree(self, node, false)
 end
 
 function MenuComponentManager:on_skill_unlocked(...)

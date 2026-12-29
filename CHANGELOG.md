@@ -118,3 +118,17 @@
 - Use the actual equipped local kit on mission initialization rather than a potentially stale peer outfit. During remote load, use the synchronized equipment multiplier before a subsequent outfit update. Preserve the original reciprocal detection/suspicion relationship and skills; switch casing to indexed native mask-off attention IDs so modern replication remains valid.
 - Add capped diagnostic lines (`[OriginalPack U2 notice]`) for real positive masked guard observations, including observer, distance, effective range, preset, progress and state.
 - New and extended tests cover native ModWorkshop placement, actual component initialization and BLT close callbacks, historical calm guard effective range, crouch, angle/LOS, stale outfit startup and native casing indices. All 32 standalone Lua suites and 154 Lua files pass. Live validation remains pending.
+
+## 0.1.14-dev - Classic interface and gameplay corrections
+
+- Close and unregister the native ModWorkshop browser before returning to the classic Options node (which does not declare menu components). Keep nested filters and SuperBLT Mods/Mod Options intact.
+- Restore the classic Skills interface by preserving the distinct native skilltree and skilltree_new component lifecycle flags. Neither inactive component can close the active interface after creation.
+- Suppress the modern Crime.NET sidebar without changing contract generation, filters or native network flow.
+- Restore the Update 2 in-heist TAB statistics screen: side panels, objectives, day and contract details, loot bag rows, risk/stars, player XP ring and original transitions. Preserve native special-mode layouts and modern wrapped-job data.
+- Mirror firearm inventory/shop and briefing icons to face right, without changing attachment, mask, armor or equipment icons.
+- Restore the classic black pre-mission intro, including the original gold skull row, risk label positioning and host continue prompt. Keep native readiness and multiplayer synchronization; hide modern loading progress/spinner on regular jobs.
+- Restore the original 142x56 carried-loot frame and hide the hostage counter during assault until the assault-bar close animation finishes.
+- Remove the modern chance of gaining cable ties from loose ammo pickups; preserve ammo, health/team effects, achievements and replication.
+- Exclude all six known cloaker variants from later-era AI categories, scripted spawns, dynamic enemy parameters and placed units, substituting ordinary faction SWAT. Keep mission IDs, native spawn callbacks and the authentic U2 FBI suit group.
+- Restore the original stage-end HUD: old money counting, the experience bonus sequence, level progress ring, skill-point animation, package unlocks and three summary/crew/personal tabs. Use the already-awarded modern data and historical economy/XP calculations without paying or granting experience again; preserve native continue/card-drop flow and special-mode fallback.
+- Validation: 41 standalone Lua regression suites, 178 Lua syntax checks, and 89 unique hook registrations with valid script/dispatcher paths. These tests use source fixtures/mocked game APIs; Windows in-game and multiplayer validation remains pending.

@@ -7,6 +7,7 @@ function Hooks:Add(k,id,f) self.events[k]=self.events[k] or {};self.events[k][id
 function Hooks:Call(k,...) for _,f in pairs(self.events[k] or {})do f(...)end end
 function Hooks:PostHook(cls,k,id,f)local old=cls[k];cls[k]=function(self,...)old(self,...);f(self,...)end end
 class=function()return {} end
+MenuCallbackHandler={}
 MenuCrimeNetContractInitiator={}
 LobbyOptionInitiator={}
 ModPath=""
@@ -49,6 +50,7 @@ test("move exact native Update 249 item, leave real destination and filters unch
  local opts=find_node(m,"options");local _,restored=find_row(opts,"mods_from_workshop")
  eq(restored,native);eq(restored.glow_visible_callback,"got_any_mod_update")
  eq(find_node(m,"actual_modworkshop_node"),destination);eq(find_node(m,"modworkshop_filters"),filters)
+ eq(destination.back_callback,"u2_close_modworkshop_menu");eq(filters.back_callback,nil)
  eq(find_row(find_node(m,"main"),"mods_from_workshop"),nil)
  eq(parse_order(opts),"controls,video,sound,option_default,clear_progress,blt_divider,mods_from_workshop,blt_mods_new,blt_options,blt_keybinds,back")
  assert(not find_node(m,"main").menu_components:find("blt_notifications",1,true))
@@ -73,12 +75,36 @@ local calls={native=0,blt_init=0,blt_open=0,blt_close=0,mws_open=0,mws_close=0,o
 function callback(obj,_,method,...)local bound={...};return function(...)local args={};for _,v in ipairs(bound)do args[#args+1]=v end;for _,v in ipairs({...})do args[#args+1]=v end;return obj[method](obj,(table.unpack or unpack)(args))end end
 function MenuComponentManager:init()
  calls.native=calls.native+1
- self._active_components={skilltree={create=function()error("modern skilltree must not open")end}}
+ self._active_components={
+  skilltree={create=callback(self,self,"_create_skilltree_gui"),close=callback(self,self,"close_skilltree_gui")},
+  skilltree_new={create=callback(self,self,"_create_skilltree_new_gui"),close=callback(self,self,"close_skilltree_new_gui")}}
+ self._active_components.crimenet_sidebar={create=function()error("modern sidebar must not open")end}
  self._active_components.modworkshop_menu={create=function()calls.mws_open=calls.mws_open+1 end,close=function()calls.mws_close=calls.mws_close+1 end}
  self._active_components.other_native={}
 end
-function MenuComponentManager:_create_skilltree_new_gui()calls.old_skill=calls.old_skill+1 end
-function MenuComponentManager:close_skilltree_new_gui()end
+SkillTreeGui={}
+function SkillTreeGui:new(ws,full,node)
+ calls.old_skill=calls.old_skill+1
+ return {node=node,enable=function(self) self.enabled=true end,close=function(self) self.closed=true end}
+end
+function MenuComponentManager:_create_skilltree_gui(n)self:create_skilltree_gui(n)end
+function MenuComponentManager:_create_skilltree_new_gui(n)self:create_skilltree_new_gui(n)end
+function MenuComponentManager:close_skilltree_gui()
+ if self._skilltree_gui and not self._new_skilltree_gui_active then
+  self._skilltree_gui:close();self._skilltree_gui=nil;self._old_skilltree_gui_active=nil
+ end
+end
+function MenuComponentManager:close_skilltree_new_gui()
+ if self._skilltree_gui and not self._old_skilltree_gui_active then
+  self._skilltree_gui:close();self._skilltree_gui=nil;self._new_skilltree_gui_active=nil
+ end
+end
+function MenuComponentManager:enable_skilltree_gui() self._skilltree_gui:enable() end
+function MenuComponentManager:_generated_close(id)
+ if self._generated and self._generated[id] then
+  self._generated[id]:close();self._generated[id]=nil;self:unregister_component(id)
+ end
+end
 function MenuComponentManager:set_active_components(components,n)
  local keep={}
  for _,id in ipairs(components)do local c=self._active_components[id];keep[id]=true;if c and c.create then c.create(n)end end
@@ -109,7 +135,16 @@ test("original init and existing BLT init hook both survive U2 component setup",
  assert(c._active_components.modworkshop_menu and c._active_components.blt_mods and c._active_components.other_native)
  c:set_active_components({"skilltree"},{})
  eq(calls.old_skill,1)
+ assert(c._skilltree_gui and c._skilltree_gui.enabled and not c._skilltree_gui.closed)
+ assert(c._old_skilltree_gui_active and not c._new_skilltree_gui_active)
+ local old=c._skilltree_gui
+ c:set_active_components({"skilltree_new"},{})
+ assert(old.closed and c._skilltree_gui and c._skilltree_gui.enabled)
+ assert(not c._old_skilltree_gui_active and c._new_skilltree_gui_active)
+ local new=c._skilltree_gui
  c:set_active_components({"blt_mods"},{})
+ assert(new.closed and not c._skilltree_gui)
+ assert(not c._active_components.crimenet_sidebar)
  eq(calls.blt_open,1);assert(c._registered.blt_mods_gui)
  -- The actual BLT menu node's back callback calls this method.
  c:close_blt_mods_gui();eq(calls.blt_close,1);eq(c._registered.blt_mods_gui,nil)
@@ -118,4 +153,21 @@ test("original init and existing BLT init hook both survive U2 component setup",
  c:set_active_components({},{})
  assert(calls.mws_close>0)
 end)
-print(count.." native ModWorkshop and SuperBLT lifecycle regressions passed")
+test("ModWorkshop closes before Options navigation even when options has no components",function()
+ local browser=node("browser",{},{menu_components="modworkshop_menu",back_callback="native_back"})
+ local filters=node("filters",{},{menu_components="modworkshop_menu",back_callback="filter_back"})
+ local m={node("main",{item("mws","browser")}),node("options",{}),browser,filters}
+ raw_hook("start_menu",m)
+ eq(browser.back_callback,"native_back u2_close_modworkshop_menu")
+ eq(filters.back_callback,"filter_back")
+ local c=setmetatable({},{__index=MenuComponentManager});c:init()
+ local closed=0
+ c._generated={modworkshop_menu={close=function()closed=closed+1 end}}
+ c:register_component("modworkshop_menu",c._generated.modworkshop_menu)
+ managers={menu_component=c}
+ -- A return from Options may skip set_active_components altogether.
+ MenuCallbackHandler:u2_close_modworkshop_menu()
+ eq(closed,1);eq(c._generated.modworkshop_menu,nil);eq(c._registered.modworkshop_menu,nil)
+ MenuCallbackHandler:u2_close_modworkshop_menu();eq(closed,1)
+end)
+print(count.." native ModWorkshop, skilltree and SuperBLT lifecycle regressions passed")

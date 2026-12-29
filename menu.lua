@@ -310,11 +310,29 @@ local function find_native_modworkshop(menu)
 	}, destinations
 end
 
+-- Options in the classic layout has no menu_components, so CoreMenuLogic
+-- does not call set_active_components when returning to it. Close the
+-- actual generated browser before navigating back; the native close is
+-- idempotent and also unregisters input/update callbacks.
+function MenuCallbackHandler:u2_close_modworkshop_menu()
+	if managers.menu_component then
+		managers.menu_component:_generated_close("modworkshop_menu")
+	end
+end
+
 local function restore_native_modworkshop(menu, item, destinations)
 	if not item then return end
 	local options
 	for _, node in ipairs(menu) do
 		if node.name == "options" then options = node end
+		-- Only the browser's root gets the back callback. Filters/details
+		-- returning to the browser must keep their native behavior.
+		if node.name == item.next_node then
+			local existing = node.back_callback or ""
+			if not (" " .. existing .. " "):find(" u2_close_modworkshop_menu ", 1, true) then
+				node.back_callback = existing == "" and "u2_close_modworkshop_menu" or existing .. " u2_close_modworkshop_menu"
+			end
+		end
 		if node.name == "main" or node.name == "options" then
 			for i = #node, 1, -1 do
 				local row = node[i]
