@@ -1,10 +1,19 @@
 -- Update 2 in-game TAB stats screen (2090684dc27796d60f023a2ddd7d9ef0c1bb120b).
 -- Original two-panel layout, profile/XP display, loot rows and slide animation.
 -- Modern data APIs and event entrypoints are retained.
+-- Native 250.1 loads this class from NewHudStatsScreen, not HUDStatsScreen.
+-- Both the primary source hook and manager fallback may execute this file.
+if not HUDStatsScreen or rawget(HUDStatsScreen, "_u2_classic_tab_installed") then return end
+HUDStatsScreen._u2_classic_tab_installed = true
 local U2StatsScreen = {}
 
 function U2StatsScreen:init()
 	self._full_hud_panel = managers.hud:script(managers.hud.STATS_SCREEN_FULLSCREEN).panel
+	-- NewHudStatsScreen derives from ExtendedPanel. Initialize its base with
+	-- the same supplied panel as native before constructing only classic UI.
+	if HUDStatsScreen.super and HUDStatsScreen.super.init then
+		HUDStatsScreen.super.init(self, self._full_hud_panel, {use_given = true})
+	end
 	self._full_hud_panel:clear()
 	local left_panel = self._full_hud_panel:panel({
 		name = "left_panel",
@@ -934,10 +943,15 @@ end
 function U2StatsScreen:update() end
 function U2StatsScreen:on_ext_inventory_changed() end
 function U2StatsScreen:on_whisper_mode_changed() end
+-- NewHudStatsScreen exposes these modern rebuild callbacks. Never recreate
+-- ExtendedPanel inventory/tracking panes on a classic instance.
+function U2StatsScreen:recreate_left() end
+function U2StatsScreen:recreate_right() end
 
 -- Keep later special game modes on their native UI; U2 had no Skirmish or
 -- Crime Spree. Normal TAB (including new contracts) uses the historic layout.
 local native_init = HUDStatsScreen.init
+local classic_logged = false
 for name, classic in pairs(U2StatsScreen) do
 	if name ~= "init" then
 		local native = HUDStatsScreen[name]
@@ -952,6 +966,13 @@ function HUDStatsScreen:init(...)
 	local modern_mode = managers.skirmish and managers.skirmish:is_skirmish()
 		or managers.crime_spree and managers.crime_spree:is_active()
 	self._u2_classic_tab = not modern_mode
-	if self._u2_classic_tab then return U2StatsScreen.init(self,...) end
+	if self._u2_classic_tab then
+		local result = U2StatsScreen.init(self,...)
+		if not classic_logged and log then
+			classic_logged = true
+			log("[OriginalPack U2] classic TAB stats screen initialized")
+		end
+		return result
+	end
 	return native_init(self,...)
 end

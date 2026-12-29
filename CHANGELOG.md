@@ -132,3 +132,13 @@
 - Exclude all six known cloaker variants from later-era AI categories, scripted spawns, dynamic enemy parameters and placed units, substituting ordinary faction SWAT. Keep mission IDs, native spawn callbacks and the authentic U2 FBI suit group.
 - Restore the original stage-end HUD: old money counting, the experience bonus sequence, level progress ring, skill-point animation, package unlocks and three summary/crew/personal tabs. Use the already-awarded modern data and historical economy/XP calculations without paying or granting experience again; preserve native continue/card-drop flow and special-mode fallback.
 - Validation: 41 standalone Lua regression suites, 178 Lua syntax checks, and 89 unique hook registrations with valid script/dispatcher paths. These tests use source fixtures/mocked game APIs; Windows in-game and multiplayer validation remains pending.
+
+## 0.1.15-dev - In-game interface follow-up
+
+- Connect the classic TAB statistics screen to the actual 250.1 `NewHudStatsScreen` require path instead of the obsolete `HUDStatsScreen` file.
+- Add an idempotent HUDManagerPD2 fallback and initialize the current ExtendedPanel base for classic TAB. Validate real require dispatch and native manager setup/show/hide/update lifecycle instead of only directly loading the port's class.
+- Restore Update 2 carddrop reveal presentation, historic mask/weapon/cash faces, player labels/spacing and quality localization without changing real reward type or RNG, network or selection. Both versions reference the identical card-back atlas and texture rectangle; original binary artwork was not available.
+- Update in-heist Edit Game Settings to match the original port's classic rows, using the old tickbox for Drop-in and historical multi-choice geometry. Retain the four classic lobby rows and native numeric matchmaking callbacks.
+- Keep the native downed-teammate countdown: the pinned Update 2 and 250.1 implementations use the same condition icon, geometry, countdown font, color and red flash thresholds, and the same `guis/textures/hud_icons` atlas coordinates. Restoring differing binary artwork requires the original Update 2 atlas rather than arbitrary code changes.
+- Log `[OriginalPack U2] classic TAB stats screen initialized` once when the classic HUD successfully initializes, to distinguish runtime loading from isolated tests.
+- Validation: 43 standalone Lua suites, 183 Lua syntax checks and 91 unique valid source hooks. No live Windows game or original binary texture render verification.

@@ -360,6 +360,84 @@ local function restore_native_modworkshop(menu, item, destinations)
 	table.insert(options, divider_index + 1, item)
 end
 
+-- Update 2 lobby settings: the two selection rows and the icon tickbox
+-- for drop-in (and in the lobby, team AI). The 250.1 callbacks require
+-- 0/1 rather than the original "off"/"on" strings, so keep that native API.
+local function classic_lobby_settings(node, in_lobby)
+	local function checkbox(name, text, help, callback_name, visible_callback)
+		local function option(value)
+			local x = value == 1 and 24 or 0
+			return {_meta = "option", value = value, icon = "guis/textures/menu_tickbox",
+				x = x, y = 0, w = 24, h = 24, s_icon = "guis/textures/menu_tickbox",
+				s_x = x, s_y = 24, s_w = 24, s_h = 24}
+		end
+		return {option(1), option(0), _meta = "item",
+			name = name, text_id = text, help_id = help, type = "CoreMenuItemToggle.ItemToggle",
+			callback = callback_name, visible_callback = visible_callback, u2_lobby_option = true}
+	end
+	local permission = {
+		{_meta = "option", value = "public", text_id = "menu_public_game"},
+		{_meta = "option", value = "friends_only", text_id = "menu_friends_only_game"},
+		{_meta = "option", value = "private", text_id = "menu_private_game"},
+		_meta = "item", type = "MenuItemMultiChoice", name = "lobby_permission",
+		text_id = "menu_permission", help_id = "menu_permission_help",
+		callback = "choice_lobby_permission", visible_callback = "is_multiplayer",
+		u2_lobby_option = true
+	}
+	local reputation = {_meta = "item", type = "MenuItemMultiChoice", name = "lobby_reputation_permission",
+		text_id = "menu_reputation_permission", help_id = "menu_reputation_permission_help",
+		callback = "choice_lobby_reputation_permission", visible_callback = "is_multiplayer",
+		u2_lobby_option = true}
+	for level = 0, 100, 10 do
+		table.insert(reputation, {_meta = "option", value = level, text_id = level,
+			localize = false, visible_callback = level > 0 and "reputation_check" or nil})
+	end
+
+	-- Preserve the actual node's navigation parameters/components where
+	-- possible; replace only the menu rows and old renderer geometry.
+	for i = #node, 1, -1 do node[i] = nil end
+	node[1] = {_meta = "legend", name = "menu_legend_select"}
+	node[2] = {_meta = "legend", name = "menu_legend_back"}
+	node[3] = {_meta = "default_item", name = "lobby_permission"}
+	node[4] = permission
+	node[5] = reputation
+	node[6] = checkbox("toggle_drop_in", "menu_toggle_drop_in", "menu_toggle_drop_in_help",
+		"choice_drop_in", "is_multiplayer")
+	if in_lobby then
+		table.insert(node, checkbox("toggle_ai", "menu_toggle_ai", "menu_toggle_ai_help", "choice_crimenet_team_ai"))
+	end
+	table.insert(node, {_meta = "item", previous_node = true, name = "back", text_id = "menu_back",
+		visible_callback = "is_pc_controller", back = true})
+	node.name = "edit_game_settings"
+	node._meta = "node"
+	node.default_item = node[3]
+	node.legend = node[1]
+	node.item = permission
+	node.use_info_rect = false
+	node.align_line = 0.75
+	-- The exact U2 MenuNodeGui uses align_line_proportions or its 0.65
+	-- default; the legacy raw align_line is not read by that renderer.
+	node.align_line_proportions = 0.65
+	node.gui_class = nil
+	node.spacing = nil
+	node.item_panel_h = nil
+	node.align = nil
+	node.topic_id = "menu_edit_game_settings"
+	node.sync_state = "options"
+	if in_lobby then
+		node.modifier = "LobbyOptionInitiator GlobalSuccessRateInitiator"
+		node.stencil_align = "manual"
+		node.stencil_image = "guis/textures/bg_lobby_fullteam"
+		node.stencil_align_percent = 65
+	else
+		local modifier = type(node.modifier) == "string" and node.modifier or ""
+		if not modifier:find("LobbyOptionInitiator", 1, true) then
+			node.modifier = modifier ~= "" and modifier .. " LobbyOptionInitiator" or "LobbyOptionInitiator"
+		end
+	end
+	return node
+end
+
 Hooks:Add("CoreMenuData.LoadDataMenu", "Update_2.CoreMenuData.LoadDataMenu", function(menu_id, menu)
 	local native_modworkshop, modworkshop_destinations
 	if menu_id == "start_menu" then
@@ -452,6 +530,8 @@ Hooks:Add("CoreMenuData.LoadDataMenu", "Update_2.CoreMenuData.LoadDataMenu", fun
 						_meta = "default_item",
 					},
 				}
+			elseif node.name == "edit_game_settings" then
+				menu[index] = classic_lobby_settings(node, false)
 			elseif node.name == "pause" and node[1] then
 				menu[index] = {
 					{
@@ -687,296 +767,7 @@ Hooks:Add("CoreMenuData.LoadDataMenu", "Update_2.CoreMenuData.LoadDataMenu", fun
 					},
 				}
 			elseif node.name == "edit_game_settings" then
-				menu[index] = {
-					{
-						name = "menu_legend_select",
-						_meta = "legend",
-					},
-					{
-						name = "menu_legend_back",
-						_meta = "legend",
-					},
-					{
-						name = "lobby_permission",
-						_meta = "default_item",
-					},
-					{
-						{
-							value = "public",
-							_meta = "option",
-							text_id = "menu_public_game",
-						},
-						{
-							value = "friends_only",
-							_meta = "option",
-							text_id = "menu_friends_only_game",
-						},
-						{
-							value = "private",
-							_meta = "option",
-							text_id = "menu_private_game",
-						},
-						help_id = "menu_permission_help",
-						type = "MenuItemMultiChoice",
-						name = "lobby_permission",
-						text_id = "menu_permission",
-						option = {
-							value = "public",
-							_meta = "option",
-							text_id = "menu_public_game",
-						},
-						_meta = "item",
-						callback = "choice_lobby_permission",
-						visible_callback = "is_multiplayer",
-					},
-					{
-						{
-							localize = false,
-							_meta = "option",
-							value = 0,
-							text_id = 0,
-						},
-						{
-							localize = false,
-							text_id = 10,
-							value = 10,
-							_meta = "option",
-							visible_callback = "reputation_check",
-						},
-						{
-							localize = false,
-							text_id = 20,
-							value = 20,
-							_meta = "option",
-							visible_callback = "reputation_check",
-						},
-						{
-							localize = false,
-							text_id = 30,
-							value = 30,
-							_meta = "option",
-							visible_callback = "reputation_check",
-						},
-						{
-							localize = false,
-							text_id = 40,
-							value = 40,
-							_meta = "option",
-							visible_callback = "reputation_check",
-						},
-						{
-							localize = false,
-							text_id = 50,
-							value = 50,
-							_meta = "option",
-							visible_callback = "reputation_check",
-						},
-						{
-							localize = false,
-							text_id = 60,
-							value = 60,
-							_meta = "option",
-							visible_callback = "reputation_check",
-						},
-						{
-							localize = false,
-							text_id = 70,
-							value = 70,
-							_meta = "option",
-							visible_callback = "reputation_check",
-						},
-						{
-							localize = false,
-							text_id = 80,
-							value = 80,
-							_meta = "option",
-							visible_callback = "reputation_check",
-						},
-						{
-							localize = false,
-							text_id = 90,
-							value = 90,
-							_meta = "option",
-							visible_callback = "reputation_check",
-						},
-						{
-							localize = false,
-							text_id = 100,
-							value = 100,
-							_meta = "option",
-							visible_callback = "reputation_check",
-						},
-						help_id = "menu_reputation_permission_help",
-						type = "MenuItemMultiChoice",
-						name = "lobby_reputation_permission",
-						text_id = "menu_reputation_permission",
-						option = {
-							localize = false,
-							_meta = "option",
-							value = 0,
-							text_id = 0,
-						},
-						_meta = "item",
-						callback = "choice_lobby_reputation_permission",
-						visible_callback = "is_multiplayer",
-					},
-					{
-						{
-							s_x = 24,
-							s_icon = "guis/textures/menu_tickbox",
-							_meta = "option",
-							w = 24,
-							y = 0,
-							s_y = 24,
-							x = 24,
-							s_h = 24,
-							value = 1,
-							h = 24,
-							icon = "guis/textures/menu_tickbox",
-							s_w = 24,
-						},
-						{
-							s_x = 0,
-							s_icon = "guis/textures/menu_tickbox",
-							_meta = "option",
-							w = 24,
-							y = 0,
-							s_y = 24,
-							x = 0,
-							s_h = 24,
-							value = 0,
-							h = 24,
-							icon = "guis/textures/menu_tickbox",
-							s_w = 24,
-						},
-						help_id = "menu_toggle_drop_in_help",
-						type = "CoreMenuItemToggle.ItemToggle",
-						name = "toggle_drop_in",
-						text_id = "menu_toggle_drop_in",
-						option = {
-							s_x = 24,
-							s_icon = "guis/textures/menu_tickbox",
-							_meta = "option",
-							w = 24,
-							y = 0,
-							s_y = 24,
-							x = 24,
-							s_h = 24,
-							value = 1,
-							h = 24,
-							icon = "guis/textures/menu_tickbox",
-							s_w = 24,
-						},
-						_meta = "item",
-						callback = "choice_drop_in",
-						visible_callback = "is_multiplayer",
-					},
-					{
-						{
-							s_x = 24,
-							s_icon = "guis/textures/menu_tickbox",
-							_meta = "option",
-							w = 24,
-							y = 0,
-							s_y = 24,
-							x = 24,
-							s_h = 24,
-							value = 1,
-							h = 24,
-							icon = "guis/textures/menu_tickbox",
-							s_w = 24,
-						},
-						{
-							s_x = 0,
-							s_icon = "guis/textures/menu_tickbox",
-							_meta = "option",
-							w = 24,
-							y = 0,
-							s_y = 24,
-							x = 0,
-							s_h = 24,
-							value = 0,
-							h = 24,
-							icon = "guis/textures/menu_tickbox",
-							s_w = 24,
-						},
-						help_id = "menu_toggle_ai_help",
-						type = "CoreMenuItemToggle.ItemToggle",
-						name = "toggle_ai",
-						text_id = "menu_toggle_ai",
-						option = {
-							s_x = 24,
-							s_icon = "guis/textures/menu_tickbox",
-							_meta = "option",
-							w = 24,
-							y = 0,
-							s_y = 24,
-							x = 24,
-							s_h = 24,
-							value = 1,
-							h = 24,
-							icon = "guis/textures/menu_tickbox",
-							s_w = 24,
-						},
-						_meta = "item",
-						callback = "choice_crimenet_team_ai",
-					},
-					{
-						previous_node = true,
-						name = "back",
-						text_id = "menu_back",
-						_meta = "item",
-						visible_callback = "is_pc_controller",
-						back = true,
-					},
-					use_info_rect = false,
-					legend = {
-						name = "menu_legend_select",
-						_meta = "legend",
-					},
-					_meta = "node",
-					stencil_align = "manual",
-					align_line = 0.75,
-					topic_id = "menu_edit_game_settings",
-					sync_state = "options",
-					item = {
-						{
-							value = "public",
-							_meta = "option",
-							text_id = "menu_public_game",
-						},
-						{
-							value = "friends_only",
-							_meta = "option",
-							text_id = "menu_friends_only_game",
-						},
-						{
-							value = "private",
-							_meta = "option",
-							text_id = "menu_private_game",
-						},
-						help_id = "menu_permission_help",
-						type = "MenuItemMultiChoice",
-						name = "lobby_permission",
-						text_id = "menu_permission",
-						option = {
-							value = "public",
-							_meta = "option",
-							text_id = "menu_public_game",
-						},
-						_meta = "item",
-						callback = "choice_lobby_permission",
-						visible_callback = "is_multiplayer",
-					},
-					modifier = "LobbyOptionInitiator GlobalSuccessRateInitiator",
-					stencil_image = "guis/textures/bg_lobby_fullteam",
-					default_item = {
-						name = "lobby_permission",
-						_meta = "default_item",
-					},
-					stencil_align_percent = 65,
-					name = "edit_game_settings",
-				}
+				menu[index] = classic_lobby_settings({}, true)
 			elseif node.name == "crimenet_contract_singleplayer" then
 				menu[index] = {
 					{
@@ -1888,11 +1679,11 @@ function LobbyOptionInitiator:modify_node(node)
 	end
 	local item_lobby_toggle_drop_in = node:item("toggle_drop_in")
 	if item_lobby_toggle_drop_in then
-		item_lobby_toggle_drop_in:set_value(Global.game_settings.drop_in_allowed)
+		item_lobby_toggle_drop_in:set_value(Global.game_settings.drop_in_allowed and 1 or 0)
 	end
 	local item_lobby_toggle_ai = node:item("toggle_ai")
 	if item_lobby_toggle_ai then
-		item_lobby_toggle_ai:set_value(Global.game_settings.team_ai)
+		item_lobby_toggle_ai:set_value(Global.game_settings.team_ai and 1 or 0)
 	end
 	local character_item = node:item("choose_character")
 	if character_item then
@@ -1911,3 +1702,6 @@ dofile(ModPath .. "hooks/narrative/restart_guard.lua")
 dofile(ModPath .. "hooks/narrative/contract_access.lua")
 
 dofile(ModPath .. "hooks/difficulties/menu.lua")
+
+-- Scope historic row presentation to the U2 edit-game-settings rows only.
+dofile(ModPath .. "hooks/menu/lobby_rows.lua")

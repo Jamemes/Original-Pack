@@ -70,16 +70,77 @@ function hud:hide(id)self._hidden=id end
 function hud:make_fine_text(p)p._w=#tostring(p._text)*8;p._h=24 end
 function hud:add_updator(id,fn)self.upd=fn end
 function hud:remove_updator(id)self.upd=nil end
--- Mirrors native 250.1 TAB-entry manager functions.
-function hud:show_stats_screen()
- self._hud_statsscreen:show();self._showing_stats_screen=true
- self:add_updator("_hud_statsscreen",callback(self._hud_statsscreen,self._hud_statsscreen,"update"))
+-- Actual native 250.1 HUDManagerPD2 lifecycle (pinned f5715bdb).
+HUDManager=hud
+function hud:alive(id)return self:exists(id)end
+function HUDManager:_additional_layout()
+	self:_setup_stats_screen()
 end
-function hud:hide_stats_screen()
- self._showing_stats_screen=false
- self._hud_statsscreen:hide()
- self:remove_updator("_hud_statsscreen")
+
+function HUDManager:_setup_stats_screen()
+	if not self:alive(self.STATS_SCREEN_FULLSCREEN) then
+		return
+	end
+
+	local stats_screen_class = HUDStatsScreen
+
+	if managers.skirmish:is_skirmish() then
+		stats_screen_class = HUDStatsScreenSkirmish
+	end
+
+	self._hud_statsscreen = stats_screen_class:new()
 end
+
+function HUDManager:show_stats_screen()
+	local safe = self.STATS_SCREEN_SAFERECT
+	local full = self.STATS_SCREEN_FULLSCREEN
+
+	if not self:exists(safe) then
+		self:load_hud(full, false, true, false, {})
+		self:load_hud(safe, false, true, true, {})
+	end
+
+	self._hud_statsscreen:show()
+
+	self._showing_stats_screen = true
+
+	self:add_updator("_hud_statsscreen", callback(self._hud_statsscreen, self._hud_statsscreen, "update"))
+end
+
+function HUDManager:update_stat_screen()
+	if not self._hud_statsscreen then
+		return
+	end
+
+	self._hud_statsscreen:update()
+end
+
+function HUDManager:hide_stats_screen()
+	self._showing_stats_screen = false
+
+	if self._hud_statsscreen then
+		self._hud_statsscreen:hide()
+	end
+
+	self:remove_updator("_hud_statsscreen")
+end
+
+function HUDManager:showing_stats_screen()
+	return self._showing_stats_screen
+end
+
+function HUDManager:loot_value_updated()
+	if self._hud_statsscreen then
+		self._hud_statsscreen:loot_value_updated()
+	end
+end
+
+function HUDManager:on_ext_inventory_changed()
+	if self._hud_statsscreen then
+		self._hud_statsscreen:on_ext_inventory_changed()
+	end
+end
+
 local level=42
 local secured=2
 local bonus=4
@@ -104,10 +165,33 @@ tweak_data={hud_stats={objectives_title_size=28,objectives_font="font",loot_titl
  menu={pd2_medium_font="font",pd2_small_font="font",pd2_small_font_size=20},hud={medium_font="font",active_objective_title_font_size=24},
  hud_icons={get_icon_data=function()return"bag",{0,0,20,17}end},screen_colors={text={},risk={}}}
 Global={mission_manager={}}
-HUDStatsScreen={init=function(self)self.native=true end,show=function(self)self.native_show=true end}
+HUDStatsScreen={super={init=function(self,p,flags)assert(flags.use_given);self._panel=p end},init=function(self)self.native=true end,show=function(self)self.native_show=true end}
 function HUDStatsScreen:new()local o=setmetatable({},{__index=self});o:init();return o end
-dofile("hooks/hud_u2/hudstatsscreen.lua")
-hud._hud_statsscreen=HUDStatsScreen:new()
+-- Read actual manifest; simulate normalized SuperBLT require dispatch.
+local m=assert(io.open("mod.txt","r"));local manifest=m:read("*a");m:close()
+local hooks={}
+for object in manifest:gmatch("{[^{}]+}") do
+ local id=object:match('"hook_id"%s*:%s*"([^"]+)"')
+ local path=object:match('"script_path"%s*:%s*"([^"]+)"')
+ if id and path then hooks[id]=path end
+end
+local function source_hook(required)
+ local path=hooks[required:lower()]
+ if path then dofile(path) end
+end
+ModPath=""
+local log_count=0
+function log(message) assert(message=="[OriginalPack U2] classic TAB stats screen initialized");log_count=log_count+1 end
+assert(hooks["lib/managers/hud/newhudstatsscreen"]=="hooks/hud_u2/hudstatsscreen.lua")
+assert(hooks["lib/managers/hudmanagerpd2"]=="hooks/hud_u2/hudmanagerpd2.lua")
+source_hook("lib/managers/hud/NewHudStatsScreen")
+assert(HUDStatsScreen._u2_classic_tab_installed)
+local installed=HUDStatsScreen.init
+source_hook("lib/managers/HUDManagerPD2")
+assert(HUDStatsScreen.init==installed,"manager must not wrap the source twice")
+hud:_additional_layout()
+assert(hud._hud_statsscreen._u2_classic_tab and hud._hud_statsscreen._panel==full)
+hud._hud_statsscreen:recreate_left();hud._hud_statsscreen:recreate_right()
 local left,right=full:child("left_panel"),full:child("right_panel")
 assert(left:w()==400 and right:w()==400 and not full:child("bottom_panel"))
 assert(left:child("rect_bg") and right:child("rect_bg") and not right:child("ext_inventory_panel"))
@@ -122,13 +206,13 @@ assert(right:child("day_wrapper_panel"):child("day_payout")._text:find("10000",1
 local loot=left:child("loot_wrapper_panel")
 assert(not loot:child("mission_bags_payout") and #loot:child("mission_bags_panel"):children()==3)
 assert(#loot:child("bonus_bags_panel"):children()==4)
-bonus=10;hud._hud_statsscreen:loot_value_updated()
+bonus=10;hud:loot_value_updated()
 assert(loot:child("bonus_bags_panel"):child("bag_amount")._text==" x10")
 managers.loot.get_mandatory_bags_data=function()return {amount=30} end
-hud._hud_statsscreen:loot_value_updated()
+hud:loot_value_updated()
 assert(#loot:child("mission_bags_panel"):children()==4)
 hud.upd()
-hud._hud_statsscreen:on_ext_inventory_changed()
+hud:on_ext_inventory_changed()
 hud:hide_stats_screen()
 assert(not hud._showing_stats_screen and not hud.upd)
 assert(left:x()==-400 and right:x()==1200 and player_ui:child("objectives_panel"):alpha()==1)
@@ -136,5 +220,15 @@ level=100;managers.experience.next_level_data=function()return nil end
 hud:show_stats_screen()
 assert(profile:child("at_max_level_text"))
 hud:hide_stats_screen()
-modern=true;local special=HUDStatsScreen:new();special:show();assert(special.native and special.native_show)
+hud:_additional_layout();assert(log_count==1)
+modern=true
+HUDStatsScreenSkirmish=HUDStatsScreen
+hud:_additional_layout();hud:show_stats_screen()
+local special=hud._hud_statsscreen;assert(special.native and special.native_show)
+-- If the source hook was missed, HUDManagerPD2 restores dispatch before setup.
+modern=false
+HUDStatsScreen={init=function(self)self.native=true end,show=function(self)self.native_show=true end,new=HUDStatsScreen.new}
+source_hook("lib/managers/HUDManagerPD2")
+hud:_additional_layout();hud:show_stats_screen()
+assert(hud._hud_statsscreen._u2_classic_tab and full:child("left_panel") and log_count==2)
 print("PASS: U2 TAB actual init/show/hide, panels, loot/XP/day, wrapped job, callbacks and special mode fallback")
