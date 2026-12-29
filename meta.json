@@ -4,5 +4,11 @@
         "version": "1.4.1.6.4",
         "patchnotes_url": "https://github.com/Jamemes/Original-Pack/commits/legacy",
         "download_url": "https://github.com/Jamemes/Original-Pack/archive/refs/heads/legacy.zip"
+    },
+    {
+        "ident": "og_pack_update_2",
+        "version": "0.1.22-dev",
+        "patchnotes_url": "https://github.com/Jamemes/Original-Pack/blob/Update_2/RELEASE_NOTES.md",
+        "download_url": "https://github.com/Jamemes/Original-Pack/archive/refs/heads/Update_2.zip"
     }
 ]
