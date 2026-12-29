@@ -13,12 +13,37 @@ The source branch already contains the Update 2 gameplay/UI port, its own `mod.t
 
 ## Isolated profile and matchmaking
 
-- Progress save slot: `99`
-- Backup save slot: `99`
+- Progress save slot: `90`
+- Backup save slot: `90`
 - Standard current-game progress slot: `98` (left unchanged)
 - Matchmaking interest key: `payday2_original_pack_update_2`
 
 The separate key is applied to both `NetworkMatchMaking` and `NetworkMatchMakingSTEAM`. It separates lobbies using this mod from unmodified clients; it does not make the modern network protocol compatible with original Update 2 clients.
+
+### Slot allocation / migration
+
+Slot 90 is within the native PC range (0–99); settings, autosave, and vanilla progress slots remain unchanged. The mod now uses `save090.sav` for both progress and the native local backup. Earlier versions used `save099.sav`, also used by Classic Skill Trees. This release does **not** copy, delete, rename, merge, or automatically import the old slot. Before launching the mod, check both save locations for an existing `save090.sav`; back it up and verify its provenance before loading. If you intend to transfer this mod's own previous save, close the game, back up both save locations, verify the old slot's provenance, and copy only when slot 90 is absent; do not overwrite an existing slot 90. Automatic native VR-beta migration is disabled for this isolated mod so an unrelated slot 96 profile is not offered for import.
+
+Public source audit (29 December 2026; progress / backup):
+
+| Project | Fixed slots | Source |
+| --- | --- | --- |
+| Restoration Mod (gold/dev/dev-legacy) | Windows 77/77; other 76/78 | [Lua](https://github.com/payday-restoration/restoration-mod/blob/0a22f65385ef3ad2ec227490cc13802f91fdfd1d/lua/sc/managers/savefilemanager.lua) |
+| Eclipse | 21 | [Lua](https://github.com/nikitawastaken/Eclipse-Difficulty/blob/288973ef3932d3b7351066f348841ccc8b05bc13/lua/savefilemanager.lua) |
+| Total Crackdown | Windows 66 | [Lua](https://github.com/Crackdown-PD2/crackdown-overhaul/blob/1c19eff71184381e345a9acd15985ba4cafce24f/lua/lib/managers/savefilemanager.lua) |
+| Classic Heisting Reborn | 26; True-ish U24 mode 38 | [Lua](https://github.com/gorgbus/Classic-Heisting-Reborn/blob/cc4b1fbbd0b3ddc2fbfa7e7b89457f3f23c87328/Classic%20Heisting/managers/savefilemanager.lua), [mode](https://github.com/gorgbus/Classic-Heisting-Reborn/blob/cc4b1fbbd0b3ddc2fbfa7e7b89457f3f23c87328/Classic%20Heisting/managers/menumanager.lua) |
+| Original Pack legacy | 24 / alternate 69 | [Lua](https://github.com/Jamemes/Original-Pack/blob/e1af4dcae23bb1a5db1eca8548f4864447d30439/lua/core/savefilemanager.lua), [alternate](https://github.com/Jamemes/Original-Pack/blob/e1af4dcae23bb1a5db1eca8548f4864447d30439/lua/core/localizationmanager.lua) |
+| Classic Skill Trees Pre-U100 | 99 | [Lua](https://github.com/Jamemes/Classic-Skill-Trees-Pre-U100/blob/4eeb37b30b7c9bd314738fd7585102a8f2009f2d/savefilemanager.lua) |
+| NQR | 50 | [Lua](https://github.com/DR01D-Qs/NRI_NQR/blob/afb4a36592f861adb8e01d829c72f0a1c811d6e2/lua/nqr_savefilemanager.lua) |
+| Criminal Dawn | 41 | [Lua](https://github.com/CATEM1NAL/PD2-Criminal-Dawn/blob/b80ba3e7b03f00c6ab0759636c375a6c86520b82/Criminal%20Dawn/lua/overrides/savefile.lua) |
+| Thievenfall | 44 | [Lua](https://github.com/CATEM1NAL/PD2-Thievenfall/blob/eaf74668eff284e8e1d368fbc58794895595d77c/Thievenfall/lua/managers/savefile.lua) |
+| PD2HEAT | Windows 40; other 41/42 | [Lua](https://github.com/species-nova/PD2HEAT/blob/0bcc59c025ac64ed6bf0f97c706ac7b2966385d2/lua/sc/managers/savefilemanager.lua) |
+| PAYDAY Roguelike | 29 | [Lua](https://github.com/0lafe/payday_roguelike/blob/226e7a9d139993ed35a4d4735024663074a67449/lua/managers/savefilemanager.lua) |
+| MarcusPy's 2013 Update 2 Overhaul | Progress 2 | [Lua](https://github.com/MarcusPy/PAYDAY-2-2013-Update-2-Overhaul/blob/e7043840ce0531b6e59b84e9d1bfb62e6cecd80c/required%20mods/%5Bu2%5D%20Overhaul/Savefile_Fix.lua) |
+| Tactical Inventory (P2TI) | Windows 86 | [Lua](https://github.com/uadbvsrh/P2TI/blob/695c8a6ee4a3330b7d470782dc69f41682510eaa/lua/save_slot.lua) |
+
+No fixed slot 90 allocation was found in the indexed public Lua source audit. There is no authoritative global registry guaranteeing an unused slot for all mods; private, unindexed, newer or user-configurable mods are not covered. E.g. [SaveFileManager](https://github.com/D11D0-z/pd2-mods/blob/9c5dd65807ab5aa0da75e52eb6b11e5fd845331e/SaveFileManager/mod.lua) allows users to choose their own slots. Avoid running multiple save-routing mods together and back up existing saves before installation.
+
 
 ## Installation
 

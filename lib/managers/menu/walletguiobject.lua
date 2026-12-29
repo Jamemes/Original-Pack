@@ -177,3 +177,24 @@ function WalletGuiObject.hide_wallet()
 	end
 	WalletGuiObject.set_objects_visible(names, false)
 end
+
+-- The chat is a separate safe workspace and may have been constructed before
+-- this wallet. Reposition it when rows appear/disappear, move, or are removed.
+local function refresh_menu_chat_position()
+	local component = managers and managers.menu_component
+	local chat = component and component._game_chat_gui
+	if chat and chat._u2_reposition_for_wallet then
+		chat:_u2_reposition_for_wallet()
+	end
+end
+
+for _, name in ipairs({"refresh_blur", "move_wallet", "set_wallet_pos", "remove_wallet", "close_wallet"}) do
+	local native = WalletGuiObject[name]
+	if native then
+		WalletGuiObject[name] = function(...)
+			local result = native(...)
+			refresh_menu_chat_position()
+			return result
+		end
+	end
+end

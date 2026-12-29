@@ -152,13 +152,77 @@ function ChatGui:set_max_lines(max_lines)
 	self:_layout_output_panel()
 end
 
+-- U2 starts 70 safe-rect units above the bottom. Modern wallet icons can
+-- make the original three rows taller than that, so keep the requested
+-- position as the anchor and clear only the visible wallet's actual bounds.
+local native_chat_set_leftbottom = ChatGui.set_leftbottom
+local wallet_names = {
+	"wallet_money_icon", "wallet_money_text",
+	"wallet_level_icon", "wallet_level_text",
+	"wallet_skillpoint_icon", "wallet_skillpoint_text"
+}
+
+local function visible_in_hierarchy(panel)
+	while alive(panel) do
+		if not panel:visible() then return false end
+		panel = panel:parent()
+	end
+	return true
+end
+
+function ChatGui:_u2_reposition_for_wallet()
+	local panel = self._panel
+	if not alive(panel) or not alive(panel:parent()) then return end
+	local parent = panel:parent()
+	local left = self._u2_requested_left or 0
+	local bottom = self._u2_requested_bottom or 70
+	local wallet = Global and Global.wallet_panel
+
+	if alive(wallet) and visible_in_hierarchy(wallet) then
+		local chat_left = parent:world_left() + left
+		local chat_right = chat_left + panel:w()
+		local desired_bottom = parent:world_bottom() - bottom
+		local desired_top = desired_bottom - panel:h()
+		local clear_top = desired_bottom
+		for _, name in ipairs(wallet_names) do
+			local row = wallet:child(name)
+			if alive(row) and row:visible() and row:w() > 0 and row:h() > 0
+				and row:world_right() > chat_left and row:world_left() < chat_right
+				and row:world_bottom() > desired_top then
+				clear_top = math.min(clear_top, row:world_top() - 4)
+			end
+		end
+		bottom = math.max(bottom, parent:world_bottom() - clear_top)
+	end
+	native_chat_set_leftbottom(self, left, bottom)
+end
+
+function ChatGui:set_leftbottom(left, bottom)
+	self._u2_requested_left = left
+	self._u2_requested_bottom = bottom
+	self:_u2_reposition_for_wallet()
+end
+
 function ChatGui:set_params(params)
-	if params.max_lines then
-		self:set_max_lines(params.max_lines)
+	-- 250.1 passes named presets for all menu contexts. U2 reused one
+	-- chat position across them, rather than the modern 50/0 offsets.
+	-- Keep explicit table offsets while treating preset names as relayouts.
+	if type(params) == "table" then
+		if params.max_lines then
+			self:set_max_lines(params.max_lines)
+		end
+		if params.left and params.bottom then
+			self:set_leftbottom(params.left, params.bottom)
+		end
 	end
-	if params.left and params.bottom then
-		self:set_leftbottom(params.left, params.bottom)
-	end
+	self:_u2_reposition_for_wallet()
+end
+
+local native_chat_show = ChatGui.show
+function ChatGui:show(...)
+	local result = native_chat_show(self, ...)
+	self:_u2_reposition_for_wallet()
+	return result
 end
 
 function ChatGui:hide()

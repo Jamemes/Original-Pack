@@ -2,7 +2,7 @@
   "name": "Original Pack: Update 2",
   "description": "PAYDAY 2 Update 2 recreation for modern PAYDAY 2; isolated progress slot and matchmaking pool.",
   "author": "James",
-  "version": "0.1.18-dev",
+  "version": "0.1.19-dev",
   "priority": "-11",
   "color": "0 1 1",
   "hooks": [
@@ -352,7 +352,7 @@
     },
     {
       "hook_id": "lib/utils/dev/editor/worlddefinition",
-      "script_path": "hooks/no_cloakers/worlddefinition.lua"
+      "script_path": "hooks/lighting_u2/init_worlddefinition.lua"
     },
     {
       "hook_id": "lib/managers/hud/hudstageendscreen",
