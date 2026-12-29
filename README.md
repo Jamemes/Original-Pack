@@ -81,3 +81,7 @@ Queued special-objective groups can lose their mission element when reassigned t
 - Only Normal, Hard, Very Hard and Overkill (native IDs 2–5) are offered in regular difficulty selection and matchmaking. No native difficulty definitions or IDs are removed; `hooks/difficulties/policy.lua` is the single availability list. Death Wish is ID 7 and remains available in code for future bonus-difficulty development. Its own final bonus economics/balance can be configured separately later.
 
 Validation: `texlua tests/economy_u2.lua`, `texlua tests/shop_u2.lua`, `texlua tests/team_ai_u2.lua`, and `texlua tests/difficulties_u2.lua` alongside the earlier regression suites. Tests use mocked game interfaces and historical source-derived fixtures; an actual 250.1 game session is still required to verify runtime UI, AI and payout flow.
+
+## Briefing and random Crime.NET contract hotfix (0.1.8-dev)
+
+The modern whisper-mode listener refreshes the classic briefing text inside its scroll panel. Replacement and append now target that object, with safe scroll reflow and closed-panel handling. Preplanning is not required. Random Crime.NET difficulties are also checked at cached preset, activation, explicit spawn and GUI display boundaries so stale rows cannot exceed the configured policy. Active marker IDs and timers are preserved. Tests: `texlua tests/briefing_u2.lua`, `texlua tests/crimenet_presets_u2.lua`.

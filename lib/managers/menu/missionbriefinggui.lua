@@ -226,12 +226,40 @@ function DescriptionItem:init(panel, text, i, saved_descriptions)
 	end
 end
 
+-- Modern whisper/drop-in callbacks can refresh the classic briefing after init.
+-- The text belongs to the nested scroll panel (not the tab's root panel).
+local function u2_briefing_text(self)
+	local panel = self._scroll_panel
+	if not alive(panel) then return end
+	local text = panel:child("description_text")
+	if alive(text) then return text end
+end
+
 function DescriptionItem:add_description_text(text)
-	self._panel:child("description_text"):set_text(self._panel:child("description_text"):text() .. "\n" .. text)
+	local desc = u2_briefing_text(self)
+	if desc then self:set_description_text(desc:text() .. "\n" .. (text or "")) end
 end
 
 function DescriptionItem:set_description_text(text)
-	self._panel:child("description_text"):set_text(text)
+	local desc = u2_briefing_text(self)
+	if not desc then return end
+	local panel = self._scroll_panel
+	desc:set_text(text or "")
+	local _, _, _, height = desc:text_rect()
+	desc:set_h(height)
+	desc:set_top(math.clamp(desc:top(), math.min(0, panel:h() - height), 0))
+	self._scrolling = height > panel:h()
+	if not self._scrolling then self._scroll_speed = nil end
+	if self._scrolling and not self._scroll_box then
+		self._scroll_box = BoxGuiObject:new(panel, {sides = {0, 0, 0, 0}})
+	end
+	local top = self._scrolling and desc:top() < 0
+	local bottom = self._scrolling and desc:bottom() > panel:h()
+	if self._scroll_box and (top ~= self._show_scroll_line_top or bottom ~= self._show_scroll_line_bottom) then
+		self._scroll_box:create_sides(panel, {sides = {0, 0, top and 2 or 0, bottom and 2 or 0}})
+	end
+	self._show_scroll_line_top = top
+	self._show_scroll_line_bottom = bottom
 end
 
 function DescriptionItem:update(t, dt)

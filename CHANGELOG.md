@@ -67,3 +67,9 @@
 - Restore classic crew health, bleedout, regeneration, hurt, movement, firing and weapon profiles. Use the original default crew loadouts with modern asset references; disable later crew abilities, skills and flashbangs while retaining native networking and save/load interfaces.
 - Restrict selectable/hosted/searched/joined difficulties to Normal, Hard, Very Hard and Overkill; leave native difficulty definitions and IDs intact. A single policy table controls availability, including possible future Death Wish support.
 - Add standalone economy, crew, shop and difficulty regression checks; retain all previous tests. Live game validation remains pending.
+
+## 0.1.8-dev - Briefing and Crime.NET safety hotfix
+
+- Fix the reported `DescriptionItem:set_description_text` nil access on the modern whisper-mode callback: use the actual nested description scroll panel for replacement and append, recalculate text height and scrollbar borders, and ignore already-destroyed or uninitialized tab panels.
+- Enforce the existing difficulty policy at generated, cached, forced, activated and rendered random Crime.NET contracts. Keep active preset indices/timers stable and refresh stale visible markers; reject unsupported server difficulties. Death Wish remains independently configurable for the future.
+- Add briefing and random-contract boundary regressions; live game validation pending.
