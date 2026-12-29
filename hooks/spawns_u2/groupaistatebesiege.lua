@@ -370,7 +370,46 @@ function GroupAIStateBesiege:_upd_assault_task()
 	self:_assign_enemy_groups_to_assault(task_data.phase)
 end
 
+-- Mission SO groups deliberately queue objective=false: the actual SO is
+-- chosen for each unit at spawn time. Group objectives can be reassigned to
+-- normal assault/retire duties while the queue is still pending. In that case
+-- the native spawner would index group.objective.element even though it is gone.
+local function repair_pending_objective(self, spawn_task)
+	if spawn_task.objective then return true end
+	local group = spawn_task.group
+	local grp_objective = group and group.objective
+	if grp_objective and grp_objective.element and grp_objective.element.get_random_SO then
+		return true
+	end
+	if grp_objective and not grp_objective.element and grp_objective.area
+		and (grp_objective.nav_seg or grp_objective.area.pos_nav_seg) then
+		local objective = self._create_objective_from_group_objective(grp_objective)
+		if objective and objective.type and objective.area then
+			spawn_task.objective = objective
+			return true
+		end
+	end
+
+	-- No usable SO or area objective remains. Finish the abandoned queue
+	-- without creating orphan units or removing an unrelated spawn task.
+	for _, spawn_info in pairs(spawn_task.units_remaining or {}) do
+		spawn_info.amount = 0
+	end
+	if group then
+		group.has_spawned = true
+		if group.size <= 0 then self._groups[group.id] = nil end
+	end
+	for i, pending in ipairs(self._spawning_groups) do
+		if pending == spawn_task then
+			table.remove(self._spawning_groups, i)
+			break
+		end
+	end
+	return false
+end
+
 function GroupAIStateBesiege:_perform_group_spawning(spawn_task, force, use_last)
+	if not repair_pending_objective(self, spawn_task) then return end
 	if not is_legacy(spawn_task.spawn_group_type) then return native_perform(self, spawn_task, force, use_last) end
 	local nr_units_spawned = 0
 	local produce_data = {

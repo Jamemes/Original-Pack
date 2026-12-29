@@ -94,7 +94,24 @@ GroupAIStateBesiege._spawn_in_group=function(self,g,id,obj,task)
  spawned=self._groupai_tweak_data.special_unit_spawn_limits.tank;g.spawn_pts[1].delay_t=100;return true
 end
 GroupAIStateBesiege._upd_assault_task=function()error("unexpected native assault")end
-GroupAIStateBesiege._perform_group_spawning=function()end
+GroupAIStateBesiege._create_objective_from_group_objective=function(g)
+ return {type="defend_area",area=g.area,nav_seg=g.nav_seg or g.area.pos_nav_seg,grp_objective=g}
+end
+GroupAIStateBesiege.clone_objective=function(g)
+ local copy={};for k,v in pairs(g)do copy[k]=v end;return copy
+end
+-- Model the native 250.1 objective-selection contract, including its
+-- unguarded element lookup. Test invokes the same queued-dispatch entry point.
+GroupAIStateBesiege._perform_group_spawning=function(self,task)
+ local objective
+ if task.objective then objective=self.clone_objective(task.objective)
+ else objective=task.group.objective.element:get_random_SO(self._test_unit) end
+ self._test_native_objective=objective
+end
+GroupAIStateBesiege._upd_group_spawning=function(self,use_last)
+ local task=self._spawning_groups[use_last and #self._spawning_groups or 1]
+ if task then self:_perform_group_spawning(task,nil,use_last) end
+end
 GroupAIStateBesiege._check_spawn_phalanx=function()phalanx=true end
 GroupAIStateBesiege._check_spawn_timed_groups=function()timed=true end
 assert((loadstring or load)(runtime_code))()
@@ -142,7 +159,7 @@ test("missing optional category and unknown faction cannot crash an ambient spaw
  tweak_data={levels={get_ai_group_type=function()return "unknown" end}}
  local spawned_name
  managers={modifiers={modify_value=function(_,_,name)spawned_name=name;return name end}}
- local group={id=42,size=0};m._groups[group.id]=group
+ local group={id=42,size=0,objective={type="assault_area",area={pos_nav_seg=1}}};m._groups[group.id]=group
  local mission_element={enabled=function()return true end,produce=function()return nil end}
  local task={spawn_group_type="u2_CS_swats",spawn_group={spawn_pts={{accessibility="any",mission_element=mission_element,delay_t=0}}},group=group,
  units_remaining={missing_category={amount=1,spawn_entry={}},u2_CS_swat_MP5={amount=1,spawn_entry={}}}}
@@ -151,5 +168,53 @@ test("missing optional category and unknown faction cannot crash an ambient spaw
  m:_perform_group_spawning(task,false,false)
  eq(task.units_remaining.missing_category.amount,0);eq(task.units_remaining.u2_CS_swat_MP5.amount,0)
  eq(spawned_name,"units/payday2/characters/ene_swat_1/ene_swat_1")
+end)
+local function queued(id,group_type,objective)
+ local m=mgr(ai);m._t=2;m._groups={};m._spawning_groups={}
+ local group={id=id,size=0,objective=objective};m._groups[id]=group
+ local brain={set_spawn_entry=function()end,is_available_for_assignment=function()return true end,
+  set_objective=function(_,o)m._test_assigned=o end}
+ local unit={key=function()return 7 end,brain=function()return brain end,set_slot=function()m._test_removed=true end}
+ m._test_unit=unit;m._police={[7]={}}
+ m.set_enemy_assigned=function(_,area,key)eq(key,7)end
+ m._add_group_member=function(_,g)g.size=g.size+1 end
+ local element={enabled=function()return true end,produce=function()return unit end}
+ local task={objective=false,spawn_group_type=group_type,spawn_group={spawn_pts={{accessibility="any",mission_element=element,delay_t=0,interval=1}}},
+  group=group,units_remaining={u2_CS_swat_MP5={amount=1,spawn_entry={}}}}
+ m._spawning_groups[1]=task
+ tweak_data={levels={get_ai_group_type=function()return "america" end}}
+ managers={modifiers={modify_value=function(_,_,name)return name end}}
+ return m,task
+end
+test("native queued SO reassigned to retire gets current area objective",function()
+ local old={element={get_random_SO=function()error("stale SO used")end}}
+ local m,task=queued(43,"scripted_custom",old)
+ local retire={type="retire",area={pos_nav_seg=31}};task.group.objective=retire
+ m:_upd_group_spawning()
+ eq(m._test_native_objective.grp_objective,retire);eq(m._test_native_objective.nav_seg,31)
+end)
+test("legacy queued SO reassigned to assault spawns unit with current objective",function()
+ local m,task=queued(44,"u2_CS_swats",{element={get_random_SO=function()error("stale SO used")end}})
+ local assault={type="assault_area",area={pos_nav_seg=12}};task.group.objective=assault
+ m:_upd_group_spawning()
+ eq(m._test_assigned.grp_objective,assault);eq(task.group.has_spawned,true);eq(#m._spawning_groups,0)
+end)
+test("mission-authored SO objective remains per-unit for native and U2",function()
+ for _,kind in ipairs({"scripted_custom","u2_CS_swats"})do
+  local calls=0
+  local objective={type="act",area={pos_nav_seg=9}}
+  local group_objective={element={get_random_SO=function(_,unit)assert(unit);calls=calls+1;return objective end}}
+  local m,task=queued(45,kind,group_objective)
+  m:_upd_group_spawning()
+  eq(calls,1);eq(task.objective,false)
+  eq(m._test_native_objective or m._test_assigned,objective)
+ end
+end)
+test("unrecoverable objective cancels only the selected queue item",function()
+ local m,task=queued(46,"scripted_custom",{})
+ local other={};table.insert(m._spawning_groups,1,other)
+ m:_upd_group_spawning(true)
+ eq(#m._spawning_groups,1);eq(m._spawning_groups[1],other)
+ eq(task.group.has_spawned,true);eq(m._groups[46],nil);eq(m._test_native_objective,nil)
 end)
 print(count.." U2 spawn and wave regression checks passed")

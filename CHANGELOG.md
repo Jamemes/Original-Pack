@@ -51,3 +51,9 @@
 - Restore U2 ambient enemy group composition, special unit limits, force/pools, assault timings and retreat behavior. Preserve native forced/scripted spawns, modern level/faction assets and dedicated special-mode waves.
 - Refresh classic group data and character balance after difficulty reinitialization; guard missing spawn categories/units.
 - Add standalone XP, description, combat and wave tests; replace superseded partial XP tests. Live game validation remains pending.
+
+## 0.1.6-dev - Assault spawn objective hotfix
+
+- Fix the reported nil `element` crash when a queued mission special-objective group is reassigned to assault/retire before all its units spawn.
+- Regenerate the current native area objective when the old SO element is gone; preserve per-unit mission SO selection and abandon only an unrecoverable queued group.
+- Extend spawn regression checks to native and classic queues. All 16 wave checks pass; live game validation remains pending.
