@@ -8,18 +8,15 @@ end)
 -- and asset cleanup. Replace only the later prop/pose selection; the main
 -- character preview and Henchmen poses use their own native paths.
 function MenuSceneManager:set_lobby_character_out_fit(i, outfit_string, rank)
-	local outfit = managers.blackmarket:unpack_outfit_from_string(outfit_string)
-	local character = outfit.character
-
-	if managers.network:session() then
-		if not managers.network:session():peer(i) then
-			return
-		end
-
-		character = managers.network:session():peer(i):character_id()
+	local session = managers.network:session()
+	local peer = session and session:peer(i)
+	local local_peer = session and session:local_peer()
+	if not peer or not local_peer then
+		return
 	end
 
-	self:change_lobby_character(i, character)
+	local outfit = managers.blackmarket:unpack_outfit_from_string(outfit_string)
+	self:change_lobby_character(i, peer:character_id())
 
 	local unit = self._lobby_characters[i]
 	local mask_blueprint = managers.blackmarket:mask_blueprint_from_outfit_string(outfit_string)
@@ -30,14 +27,19 @@ function MenuSceneManager:set_lobby_character_out_fit(i, outfit_string, rank)
 	self:set_character_armor_skin(outfit.armor_skin or managers.blackmarket:equipped_armor_skin(), unit)
 	self:set_character_player_style(outfit.player_style or managers.blackmarket:equipped_player_style(), outfit.suit_variation or managers.blackmarket:get_suit_variation(), unit)
 	self:set_character_gloves(outfit.glove_id or managers.blackmarket:equipped_glove_id(), unit)
+	-- The native setup/change_lobby_character path sets husk1..4 once.
+	-- Don't restart idle_menu for every asynchronous outfit update.
+	-- Only clear the later weapon/card pose when an existing prop is
+	-- actually being removed (e.g. a scene reused by a conflicting mod).
+	local weapons = self._weapon_units[unit:key()]
+	local had_prop = weapons and (weapons.primary or weapons.secondary)
+		or self._card_units and self._card_units[unit:key()]
 	self:_delete_character_weapon(unit, "all")
+	if had_prop then
+		self:_init_character(unit, i)
+	end
 
-	-- Update 2 used a fixed empty-handed idle for each peer slot.
-	-- The modern native initializer still exposes the original husk1..4
-	-- state parameters; do not select a later weapon or Infamy-card pose.
-	self:_init_character(unit, i)
-
-	local is_me = i == managers.network:session():local_peer():id()
+	local is_me = i == local_peer:id()
 	local mvec = Vector3()
 	local math_up = math.UP
 	local pos = Vector3()

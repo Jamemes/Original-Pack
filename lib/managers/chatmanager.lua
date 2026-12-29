@@ -155,7 +155,10 @@ end
 -- U2 starts 70 safe-rect units above the bottom. Modern wallet icons can
 -- make the original three rows taller than that, so keep the requested
 -- position as the anchor and clear only the visible wallet's actual bounds.
-local native_chat_set_leftbottom = ChatGui.set_leftbottom
+-- Keep the true native implementations across SuperBLT re-requires.
+-- Recapturing an earlier wrapper makes set_leftbottom call itself forever.
+local native_chat_set_leftbottom = ChatGui._u2_native_set_leftbottom or ChatGui.set_leftbottom
+ChatGui._u2_native_set_leftbottom = native_chat_set_leftbottom
 local wallet_names = {
 	"wallet_money_icon", "wallet_money_text",
 	"wallet_level_icon", "wallet_level_text",
@@ -163,10 +166,20 @@ local wallet_names = {
 }
 
 local function visible_in_hierarchy(panel)
-	while alive(panel) do
+	-- A GUI workspace root may report itself (or an engine wrapper of
+	-- the same root) as its parent. Never assume a nil terminator.
+	local seen = {}
+	for _ = 1, 32 do
+		if not alive(panel) then return true end
 		if not panel:visible() then return false end
-		panel = panel:parent()
+		if seen[panel] then return true end
+		seen[panel] = true
+		local parent = panel:parent()
+		if parent == panel then return true end
+		panel = parent
 	end
+	-- Unusual root wrappers may have changing Lua identities. Prefer a
+	-- conservative wallet clearance instead of hanging on menu creation.
 	return true
 end
 
@@ -218,7 +231,8 @@ function ChatGui:set_params(params)
 	self:_u2_reposition_for_wallet()
 end
 
-local native_chat_show = ChatGui.show
+local native_chat_show = ChatGui._u2_native_show or ChatGui.show
+ChatGui._u2_native_show = native_chat_show
 function ChatGui:show(...)
 	local result = native_chat_show(self, ...)
 	self:_u2_reposition_for_wallet()

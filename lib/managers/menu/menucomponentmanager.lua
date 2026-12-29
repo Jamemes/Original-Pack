@@ -43,16 +43,19 @@ end
 
 -- Recheck after all components have been created/closed and when the native
 -- safe workspace has been relaid out for another resolution.
-for _, name in ipairs({"set_active_components", "resolution_changed"}) do
-	local native = MenuComponentManager[name]
-	if native then
-		MenuComponentManager[name] = function(self, ...)
-			local result = native(self, ...)
-			local chat = self._game_chat_gui
-			if chat and chat._u2_reposition_for_wallet then
-				chat:_u2_reposition_for_wallet()
+if not MenuComponentManager._u2_wallet_layout_hooks then
+	MenuComponentManager._u2_wallet_layout_hooks = true
+	for _, name in ipairs({"set_active_components", "resolution_changed"}) do
+		local native = MenuComponentManager[name]
+		if native then
+			MenuComponentManager[name] = function(self, ...)
+				local result = native(self, ...)
+				local chat = self._game_chat_gui
+				if chat and chat._u2_reposition_for_wallet then
+					chat:_u2_reposition_for_wallet()
+				end
+				return result
 			end
-			return result
 		end
 	end
 end

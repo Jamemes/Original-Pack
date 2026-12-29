@@ -235,15 +235,27 @@ end
 assert(stale_weapon.dead and stale_weapon.unlinked and unloaded.factory_primary)
 assert(stale_card.dead and stale_card.unlinked)
 eq(scene.weapon_calls,1);eq(scene.card_calls,1);eq(scene.prio_calls,2)
--- A peer refresh cannot switch back to choice-dependent weapon/card poses.
+-- A peer refresh cannot switch back to choice-dependent weapon/card poses,
+-- and must not restart the already-playing idle animation.
 outfit.primary.factory_id="new_factory"
 outfit.armor_skin,outfit.player_style,outfit.suit_variation,outfit.glove_id=nil,nil,nil,nil
-scene:set_lobby_character_out_fit(2,"packed",100)
+local before=#u2.redirects
+for _=1,8 do scene:set_lobby_character_out_fit(2,"packed",100) end
+eq(#u2.redirects,before,"repeated outfit refresh restarted idle_menu")
 eq(u2.poses[#u2.poses],"husk2")
 eq(u2.props.skin,"default_skin");eq(u2.props.style,"default_style");eq(u2.props.variation,"default_variation");eq(u2.props.glove,"default_glove")
 eq(scene.weapon_calls,1);eq(scene.card_calls,1);eq(scene.prio_calls,2)
 -- Native guard for a stale peer and stance/inventory/henchmen paths remain untouched.
 scene:set_lobby_character_out_fit(5,"packed",100)
+local saved_session=managers.network.session
+managers.network.session=function()return nil end
+scene:set_lobby_character_out_fit(2,"packed",100)
+managers.network.session=saved_session
+local saved_local_peer=session.local_peer
+session.local_peer=function()return nil end
+scene:set_lobby_character_out_fit(2,"packed",100)
+session.local_peer=saved_local_peer
+eq(#u2.redirects,before,"stale session/peer restarted idle_menu")
 eq(MenuSceneManager._select_character_pose,old_inventory)
 eq(MenuSceneManager._select_henchmen_pose,old_henchmen)
 eq(MenuSceneManager.set_lobby_character_stance,old_stance)

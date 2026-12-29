@@ -90,6 +90,16 @@ local function wallet_child(name)
 	return alive(child) and child or nil
 end
 
+-- The chat is a separate safe workspace and may have been constructed before
+-- this wallet. Reposition it when rows appear/disappear, move, or are removed.
+local function refresh_menu_chat_position()
+	local component = managers and managers.menu_component
+	local chat = component and component._game_chat_gui
+	if chat and chat._u2_reposition_for_wallet then
+		chat:_u2_reposition_for_wallet()
+	end
+end
+
 function WalletGuiObject.refresh_blur()
 	local panel = Global.wallet_panel
 	local blur = wallet_child("bg_blur")
@@ -118,6 +128,7 @@ function WalletGuiObject.refresh_blur()
 	blur:set_leftbottom(left, bottom)
 	blur:set_w(right > left and right - left + 2 or 0)
 	blur:set_h(math.max(0, bottom - top))
+	refresh_menu_chat_position()
 end
 
 function WalletGuiObject.refresh()
@@ -178,23 +189,18 @@ function WalletGuiObject.hide_wallet()
 	WalletGuiObject.set_objects_visible(names, false)
 end
 
--- The chat is a separate safe workspace and may have been constructed before
--- this wallet. Reposition it when rows appear/disappear, move, or are removed.
-local function refresh_menu_chat_position()
-	local component = managers and managers.menu_component
-	local chat = component and component._game_chat_gui
-	if chat and chat._u2_reposition_for_wallet then
-		chat:_u2_reposition_for_wallet()
-	end
-end
-
-for _, name in ipairs({"refresh_blur", "move_wallet", "set_wallet_pos", "remove_wallet", "close_wallet"}) do
-	local native = WalletGuiObject[name]
-	if native then
-		WalletGuiObject[name] = function(...)
-			local result = native(...)
-			refresh_menu_chat_position()
-			return result
+-- Do not stack wrappers on reload. refresh_blur is overridden above,
+-- so its position notification is called directly at the end.
+if not WalletGuiObject._u2_wallet_layout_hooks then
+	WalletGuiObject._u2_wallet_layout_hooks = true
+	for _, name in ipairs({"move_wallet", "set_wallet_pos", "remove_wallet", "close_wallet"}) do
+		local native = WalletGuiObject[name]
+		if native then
+			WalletGuiObject[name] = function(...)
+				local result = native(...)
+				refresh_menu_chat_position()
+				return result
+			end
 		end
 	end
 end

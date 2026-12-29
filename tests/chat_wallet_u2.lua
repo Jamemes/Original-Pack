@@ -400,4 +400,62 @@ check("wallet removal/close returns chat to baseline and creation order is safe"
 	component:_create_lobby_chat_gui()
 	assert(bottom()==95 and chat()._panel:x()==4)
 end)
+check("a self-parenting or cyclic Diesel GUI root never hangs lobby creation",function()
+	-- The engine may return the root itself from parent() instead of nil.
+	-- The mock keeps its geometry separate from this binding behavior.
+	component:pre_set_game_chat_leftbottom(0,70)
+	local native_parent=wallet_root.parent
+	local calls=0
+	function wallet_root:parent()
+		calls=calls+1;assert(calls<=100,"unbounded wallet parent traversal")
+		return self
+	end
+	WalletGuiObject.set_wallet(wallet_root)
+	component:_create_lobby_chat_gui()
+	assert(bottom()==82 and calls<=100);clear()
+
+	-- Some binding wrappers return another object (even a fresh wrapper
+	-- every time) for the same root. Bound all traversal independently of
+	-- Lua identity or cycle detection.
+	local alternate=object()
+	function alternate:parent() return wallet_root end
+	function wallet_root:parent()
+		calls=calls+1;assert(calls<=100,"unbounded wallet parent traversal")
+		return alternate
+	end
+	calls=0
+	component:_create_lobby_chat_gui()
+	assert(bottom()==82 and calls<=100);clear()
+	local depth=0
+	local function fresh_root()
+		depth=depth+1;assert(depth<=100,"unbounded wallet parent traversal")
+		return {visible=function()return true end,parent=fresh_root}
+	end
+	wallet_root.parent=fresh_root
+	component:_create_lobby_chat_gui()
+	assert(bottom()==82 and depth<=100);clear()
+	wallet_root.parent=native_parent
+end)
+check("re-requiring hooks does not recurse through the old position wrapper",function()
+	local native_set=ChatGui._u2_native_set_leftbottom
+	local native_show=ChatGui._u2_native_show
+	local move=WalletGuiObject.move_wallet
+	local activate=MenuComponentManager.set_active_components
+	for _=1,3 do
+		dofile("lib/managers/chatmanager.lua")
+		dofile("lib/managers/menu/walletguiobject.lua")
+		dofile("lib/managers/menu/menucomponentmanager.lua")
+	end
+	function ChatGui:_create_input_panel()end
+	function ChatGui:_layout_input_panel()end
+	function ChatGui:_layout_output_panel()end
+	assert(ChatGui._u2_native_set_leftbottom==native_set and ChatGui._u2_native_show==native_show)
+	assert(WalletGuiObject.move_wallet==move and MenuComponentManager.set_active_components==activate)
+	component._game_chat_gui=nil
+	component:_create_lobby_chat_gui()
+	assert(bottom()==82);clear()
+	WalletGuiObject.refresh()
+	component:set_active_components({},nil)
+	assert(bottom()==82);clear()
+end)
 print(count.." U2 menu chat/wallet geometry checks passed")

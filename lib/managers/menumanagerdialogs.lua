@@ -24,3 +24,13 @@ function MenuManager:show_confirm_respec_skilltree(params)
 
 	managers.system_menu:show(dialog_data)
 end
+
+-- Modern automatic new-safehouse invitations are only called by
+-- MenuMainState:at_enter. Choosing No has no callback; skip the prompt
+-- without starting a job or altering any modern safehouse unlock data.
+-- Do not suppress other questions, progression or system dialogs.
+function MenuManager:show_question_new_safehouse(params)
+end
+
+function MenuManager:show_question_new_safehouse_new_player(params)
+end
