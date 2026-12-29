@@ -560,7 +560,10 @@ function U2StatsScreen:_create_stats_screen_profile(profile_wrapper_panel)
 	})
 	bg_ring:set_bottom(profile_wrapper_panel:h())
 	exp_ring:set_bottom(profile_wrapper_panel:h())
-	local gain_xp = tonumber(managers.experience:get_xp_dissected(true, 0)) or 0
+	-- Modern and ported experience managers return total XP AND a breakdown.
+	-- Capture only the first value before tonumber (Lua's second argument is the radix).
+	local estimated_xp = managers.experience:get_xp_dissected(true, 0)
+	local gain_xp = tonumber(estimated_xp) or 0
 	local at_max_level = managers.experience:current_level() == managers.experience:level_cap()
 	local can_lvl_up = not at_max_level and gain_xp >= points - current_points
 	local progress = current_points / points

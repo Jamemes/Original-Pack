@@ -51,7 +51,17 @@ for _,method in ipairs({"setup_gui","reload","highlight_row_item","fade_row_item
   return true
  end
 end
-CoreMenuItemToggle={ItemToggle={_set_toggle_item_image=function(_,row)row.gui_icon:set_color("modern")end}}
+-- The live modern renderer tints a white tickbox with the row color.
+-- Test through reload, highlight and fade rather than invoking only the patch.
+CoreMenuItemToggle={ItemToggle={}}
+local toggle_class=CoreMenuItemToggle.ItemToggle
+function toggle_class:_set_toggle_item_image(row)
+ row.gui_icon:set_color(self:enabled() and (row.color or Color.white) or row.disabled_color)
+ row.gui_icon:set_alpha(self:enabled() and 1 or .75)
+end
+function toggle_class:reload(row,node)self:_set_toggle_item_image(row)end
+function toggle_class:highlight_row_item(node,row)row.highlighted=true;self:_set_toggle_item_image(row)end
+function toggle_class:fade_row_item(node,row)row.highlighted=nil;self:_set_toggle_item_image(row)end
 MenuNodeGui={_align_marker=function(self,row)self._marker_data.marker:set_center_y(row.gui_panel:center_y())end}
 dofile("menu.lua")
 local raw_hook=assert(Hooks.events["CoreMenuData.LoadDataMenu"]["Update_2.CoreMenuData.LoadDataMenu"])
@@ -124,7 +134,27 @@ test("historical selected-value centering/blue arrow opacity only changes tagged
  local plain=make_item(false);local p=row();plain:reload(p,node);eq(p.choice_text.align,nil);assert(p.choice_text_clone)
  r.item=tagged
  local gui={_marker_data={marker=widget()}};MenuNodeGui._align_marker(gui,r);eq(gui._marker_data.marker.y,98)
- local toggle=setmetatable({parameters=function()return {u2_lobby_option=true}end,enabled=function()return true end},{__index=CoreMenuItemToggle.ItemToggle})
- local tr={gui_icon=widget()};toggle:_set_toggle_item_image(tr);eq(tr.gui_icon.color,Color.white)
+end)
+test("both lobby tickboxes follow blue normal/highlight states; disabled and other toggles remain native",function()
+ local function make_toggle(raw,enabled)
+  return setmetatable({parameters=function()return raw end,enabled=function()return enabled end},{__index=toggle_class})
+ end
+ for _,name in ipairs({"toggle_drop_in","toggle_ai"})do
+  local tr={gui_icon=widget(),color=Color.white,disabled_color="disabled"}
+  local raw=find(lobby[1],name)
+  local toggle=make_toggle(raw,true)
+  toggle:reload(tr,{})
+  eq(tr.gui_icon.color,color);eq(tr.gui_icon.alpha,.5)
+  toggle:highlight_row_item({},tr)
+  eq(tr.gui_icon.color,color);eq(tr.gui_icon.alpha,1)
+  toggle:reload(tr,{})
+  eq(tr.gui_icon.color,color);eq(tr.gui_icon.alpha,1)
+  toggle:fade_row_item({},tr)
+  eq(tr.gui_icon.color,color);eq(tr.gui_icon.alpha,.5)
+  make_toggle(raw,false):reload(tr,{})
+  eq(tr.gui_icon.color,"disabled");eq(tr.gui_icon.alpha,.75)
+  make_toggle({},true):reload(tr,{})
+  eq(tr.gui_icon.color,Color.white);eq(tr.gui_icon.alpha,1)
+ end
 end)
 print(n.." U2 Lobby Settings regression checks passed")

@@ -47,17 +47,18 @@ if MenuItemMultiChoice then
 	end
 end
 
--- Historical tickbox uses its original white atlas; the modern class
--- applies the text color and hover opacity to the bitmap. Only the U2
--- settings rows are restored, leaving all other toggles native.
+-- The modern menu_tickbox atlas contains white RGB in both the normal
+-- and selected sprites, unlike the historical colored artwork assumed
+-- by U2's white tint. Recreate the blue normal/highlight states locally.
 local toggle = CoreMenuItemToggle and CoreMenuItemToggle.ItemToggle
 if toggle and toggle._set_toggle_item_image then
 	local native = toggle._set_toggle_item_image
 	function toggle:_set_toggle_item_image(row_item)
 		native(self, row_item)
-		if classic(self) and row_item.gui_icon and self:enabled() then
-			row_item.gui_icon:set_color(Color.white)
-			row_item.gui_icon:set_alpha(1)
+		local blue = tweak_data.screen_color_blue
+		if classic(self) and row_item and row_item.gui_icon and self:enabled() and blue then
+			row_item.gui_icon:set_color(blue)
+			row_item.gui_icon:set_alpha(row_item.highlighted and 1 or 0.5)
 		end
 	end
 end

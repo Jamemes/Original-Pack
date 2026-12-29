@@ -150,9 +150,9 @@ local size={width=1200,height=800,w=1200,h=800}
 local job_chain={{},{}}
 managers={hud=hud,gui_data={corner_safe_to_full=function(self,x,y)return x+30,y+30 end,
  full_scaled_size=function()return size end,scaled_size=function()return size end,corner_scaled_size=function()return size end},
- localization={text=function(self,id,macros)return id..(macros and (macros.MONEY or tostring(macros.DAY or macros.XP)) or"")end,to_upper_text=function(self,id,macros)return string.upper(id)end},
+ localization={text=function(self,id,macros)return id..(macros and (macros.MONEY or tostring(macros.DAY or macros.XP)) or"")end,to_upper_text=function(self,id,macros)return string.upper(id)..(macros and " "..tostring(macros.XP) or "")end},
  experience={cash_string=function(self,v)return tostring(v)end,next_level_data=function()return{points=1000,current_points=500}end,
- get_xp_dissected=function()return 300 end,current_level=function()return level end,level_cap=function()return 100 end},
+ get_xp_dissected=function()return 300, {total=300,stage_xp=300} end,current_level=function()return level end,level_cap=function()return 100 end},
  job={current_job_data=function()return{}end,current_job_stars=function()return 3 end,current_job_and_difficulty_stars=function()return 5 end,
  current_job_chain_data=function()return job_chain end,current_stage=function()return 2 end,current_stage_data=function()return{briefing_id="brief"}end,
  current_level_data=function()return{name_id="bank"}end,current_job_id=function()return"wrapped_job"end},
@@ -200,7 +200,8 @@ assert(profile and not full:child("bottom_panel"))
 hud:show_stats_screen()
 assert(hud._showing_stats_screen and left:x()==0 and right:x()==800)
 assert(player_ui:child("objectives_panel"):alpha()==0 and player_ui:child("teammates_panel"):alpha()==.5)
-assert(profile:child("level_text")._text=="42" and profile:child("gain_xp_text"))
+assert(profile:child("level_text")._text=="42" and profile:child("gain_xp_text")._text=="HUD_POTENTIAL_XP 300")
+assert(not profile:child("potential_level_up_text"))
 assert(right:child("day_wrapper_panel"):child("day_title")._text=="BANK")
 assert(right:child("day_wrapper_panel"):child("day_payout")._text:find("10000",1,true))
 local loot=left:child("loot_wrapper_panel")
@@ -216,6 +217,16 @@ hud:on_ext_inventory_changed()
 hud:hide_stats_screen()
 assert(not hud._showing_stats_screen and not hud.upd)
 assert(left:x()==-400 and right:x()==1200 and player_ui:child("objectives_panel"):alpha()==1)
+-- The live modern API returns two values (total and breakdown).
+-- Verify potential level-up and missing XP without changing the XP manager.
+managers.experience.get_xp_dissected=function()return 600,{total=600}end
+hud:show_stats_screen()
+assert(profile:child("gain_xp_text")._text=="HUD_POTENTIAL_XP 600" and profile:child("potential_level_up_text"))
+hud:hide_stats_screen()
+managers.experience.get_xp_dissected=function()return nil,{}end
+hud:show_stats_screen()
+assert(profile:child("gain_xp_text")._text=="HUD_POTENTIAL_XP 0")
+hud:hide_stats_screen()
 level=100;managers.experience.next_level_data=function()return nil end
 hud:show_stats_screen()
 assert(profile:child("at_max_level_text"))

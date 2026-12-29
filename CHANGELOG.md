@@ -149,3 +149,9 @@
 - Keep the modern loot_cards atlas untouched, including the weapon/armor skin cosmetic face at x=768, y=180. Preserve rewards, actual card categories, other face textures, asynchronous reveal and multiplayer behavior.
 - Register the custom texture once, with native card-back fallback and diagnostic log if the asset is unavailable. Extend the native create_peer and reveal regression to verify all twelve backs and cosmetic faces for immediate and delayed rewards.
 - Validation: all 43 Lua suites and 183 Lua syntax checks pass; the bundled texture is byte-for-byte identical to the supplied file. In-game texture rendering remains to be confirmed.
+
+## 0.1.17-dev - TAB experience crash and lobby tickbox tint
+
+- Fix the TAB statistics screen crash when `get_xp_dissected` returns both the XP total and its breakdown. Capture only the total before calling `tonumber`, preserving the classic estimated XP and level-up presentation.
+- Tint Update 2 lobby Drop-in and Team AI tickboxes blue, with half opacity when unselected and full opacity when highlighted. Preserve native disabled styles, texture rectangles and numeric callbacks; leave unrelated menu toggles unchanged.
+- Extend the actual TAB show/hide lifecycle regression with the two-value XP contract, level-up and missing-XP cases, and exercise lobby toggle reload/highlight/fade and disabled states.
