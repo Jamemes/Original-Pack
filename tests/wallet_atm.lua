@@ -1,0 +1,93 @@
+-- Mock actual legacy wallet and modern interaction entry points.
+local count=0
+local function test(name,fn) fn();count=count+1;print("PASS "..name) end
+math.round=function(v) return math.floor(v+0.5) end
+alive=function(o) return o~=nil and not o.destroyed end
+local function object(params,parent)
+	params=params or {}
+	local o={name=params.name,children={},_x=0,_y=0,_w=params.w or 16,_h=params.h or 16,_visible=true,_parent=parent}
+	function o:panel(p) local x=object(p,self);x._h=self._h;x._w=self._w;self.children[x.name]=x;return x end
+	function o:bitmap(p) local x=object(p,self);self.children[x.name]=x;return x end
+	function o:text(p) local x=object(p,self);x._text=p.text;self.children[x.name]=x;return x end
+	function o:child(n) return self.children[n] end
+	function o:h() return self._h end
+	function o:w() return self._w end
+	function o:y() return self._y end
+	function o:top() return self._y end
+	function o:right() return self._x+self._w end
+	function o:center_y() return self._y+self._h/2 end
+	function o:leftbottom() return self._x,self._y+self._h end
+	function o:set_leftbottom(x,y) self._x=x;self._y=y-self._h end
+	function o:set_left(x) self._x=x end
+	function o:set_center_y(y) self._y=y-self._h/2 end
+	function o:set_y(y) self._y=y end
+	function o:set_h(h) self._h=h end
+	function o:set_w(w) self._w=w end
+	function o:set_text(t) self._text=t end
+	function o:set_visible(v) self._visible=v end
+	function o:visible() return self._visible end
+	function o:parent() return self._parent end
+	function o:remove(x) self.children[x.name]=nil;x.destroyed=true end
+	return o
+end
+Global={}
+local cash, level, points="250",10,2
+managers={money={total_string_no_currency=function() return cash end},experience={current_level=function() return level end},skilltree={points=function() return points end}}
+tweak_data={menu={pd2_small_font_size=20,pd2_small_font="font"},screen_colors={text="white"}}
+WalletGuiObject={
+	remove_wallet=function() if alive(Global.wallet_panel) then Global.wallet_panel:parent():remove(Global.wallet_panel) end;Global.wallet_panel=nil end,
+	make_fine_text=function(o) o:set_w(#tostring(o._text)*8);return o:w(),o:h() end
+}
+assert(loadfile("lib/managers/menu/walletguiobject.lua"))()
+local p=object({h=100,w=500})
+test("actual old wallet creates only money, level, skillpoint rows",function()
+	WalletGuiObject.set_wallet(p)
+	local w=Global.wallet_panel
+	assert(w and w:child("wallet_money_text") and w:child("wallet_level_icon") and w:child("wallet_skillpoint_text"))
+	assert(not w:child("wallet_coins_icon") and not w:child("wallet_coins_text"))
+end)
+test("modern HUDStageEndScreen immediate hide_wallet no longer indexes missing coins",function()
+	WalletGuiObject.hide_wallet()
+	local w=Global.wallet_panel
+	for _,n in ipairs({"wallet_money_icon","wallet_money_text","wallet_level_icon","wallet_level_text","wallet_skillpoint_icon","wallet_skillpoint_text"}) do assert(not w:child(n):visible()) end
+	assert(w:child("bg_blur"):h()==0 and w:child("bg_blur"):w()==0)
+end)
+test("endscreen coin-specific visibility and blur ignore missing children",function()
+	WalletGuiObject.set_objects_visible({"wallet_coins_icon","wallet_coins_text"},true)
+	WalletGuiObject.set_object_visible("wallet_coins_text",true)
+	WalletGuiObject.refresh_blur()
+	assert(Global.wallet_panel:child("bg_blur"):w()==0)
+	WalletGuiObject.set_objects_visible({"wallet_money_text","wallet_money_icon"},true)
+	assert(Global.wallet_panel:child("wallet_money_text"):visible())
+	assert(Global.wallet_panel:child("bg_blur"):w()>0)
+end)
+test("refresh updates amounts without reopening hidden rows",function()
+	local w=Global.wallet_panel;cash="12345678";points=4;level=42
+	WalletGuiObject.refresh()
+	assert(w:child("wallet_money_text")._text==cash)
+	assert(w:child("wallet_level_text")._text=="42" and not w:child("wallet_level_text"):visible())
+	assert(w:child("wallet_skillpoint_text")._text=="4" and not w:child("wallet_skillpoint_text"):visible())
+end)
+test("already removed wallet and missing optional objects are safe",function()
+	WalletGuiObject.remove_wallet()
+	WalletGuiObject.hide_wallet();WalletGuiObject.refresh();WalletGuiObject.refresh_blur();WalletGuiObject.set_objects_visible({"wallet_money_icon"},true)
+	assert(not Global.wallet_panel)
+end)
+local selected,used,synced,consumed=0,0,0,0
+BaseInteractionExt={can_select=function(self) selected=selected+1;return "native select" end,can_interact=function(self) used=used+1;return true end}
+UseInteractionExt=setmetatable({sync_interacted=function(self) synced=synced+1;return "native sync" end,interact=function(self) if self:can_interact() then consumed=consumed+1;return true end end},{__index=BaseInteractionExt})
+assert(loadfile("hooks/interactions/disable_atm_ecm.lua"))()
+test("ECM ATM path blocked in selection, activation and synchronization before consumption",function()
+	local atm=setmetatable({tweak_data="requires_ecm_jammer_atm"},{__index=UseInteractionExt})
+	assert(atm:can_select()==false and atm:can_interact()==false)
+	assert(atm:interact()==nil and atm:sync_interacted()==nil)
+	assert(selected==0 and used==0 and synced==0 and consumed==0)
+end)
+test("ECM security doors, saw and normal ATM interactions remain native",function()
+	for _,id in ipairs({"requires_ecm_jammer","requires_ecm_jammer_double","atm_interaction","saw","bank_open_interaction"}) do
+		local item=setmetatable({tweak_data=id},{__index=UseInteractionExt})
+		assert(item:can_select()=="native select" and item:can_interact()==true and item:interact()==true and item:sync_interacted()=="native sync")
+	end
+	assert(consumed==5 and synced==5)
+end)
+print(count.." wallet/ATM regressions passed")

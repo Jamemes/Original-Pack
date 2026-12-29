@@ -35,3 +35,10 @@
 - Fixed wrapper mission counts, safe higher-JC payout lookups and real XP estimates in the original contract windows.
 - Blocked stale or locked self-hosted contract selection/purchase without blocking joining existing lobbies.
 - Added standalone detection, HUD, progression, contract access and Pro Job integration checks. Live game validation remains pending.
+
+## 0.1.4-dev - Results wallet and ATM hotfix
+
+- Fix the mission-end wallet crash when the old three-row wallet has no Continental Coins icon/text.
+- Make the modern wallet visibility, refresh and blur entry points compatible with missing objects without adding a modern wallet row.
+- Disable the ECM ATM interaction on select, use and synchronized completion; keep normal ECM door and saw interactions.
+- Add seven mocked wallet and interaction regression checks.

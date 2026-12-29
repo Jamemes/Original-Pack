@@ -70,47 +70,110 @@ function WalletGuiObject.set_wallet(panel, layer)
 	WalletGuiObject.set_object_visible("wallet_skillpoint_text", 0 < managers.skilltree:points())
 end
 
-function WalletGuiObject.refresh()
-	if Global.wallet_panel then
-		local money_icon = Global.wallet_panel:child("wallet_money_icon")
-		local level_icon = Global.wallet_panel:child("wallet_level_icon")
-		local skillpoint_icon = Global.wallet_panel:child("wallet_skillpoint_icon")
-		local money_text = Global.wallet_panel:child("wallet_money_text")
-		local level_text = Global.wallet_panel:child("wallet_level_text")
-		local skillpoint_text = Global.wallet_panel:child("wallet_skillpoint_text")
-		money_text:set_text(managers.money:total_string_no_currency())
-		WalletGuiObject.make_fine_text(money_text)
-		money_text:set_left(money_icon:right() + 2)
-		money_text:set_center_y(money_icon:center_y())
-		money_text:set_y(math.round(money_text:y()))
-		level_text:set_text(tostring(managers.experience:current_level()))
-		WalletGuiObject.make_fine_text(level_text)
-		level_text:set_left(level_icon:right() + 2)
-		level_text:set_center_y(level_icon:center_y())
-		level_text:set_y(math.round(level_text:y()))
-		skillpoint_text:set_text(tostring(managers.skilltree:points()))
-		WalletGuiObject.make_fine_text(skillpoint_text)
-		skillpoint_text:set_left(skillpoint_icon:right() + 2)
-		skillpoint_text:set_center_y(skillpoint_icon:center_y())
-		skillpoint_text:set_y(math.round(skillpoint_text:y()))
+-- Update 2 intentionally has no Continental Coins wallet objects.
+-- The native 250.1 endscreen also calls hide_wallet, set_objects_visible and
+-- refresh_blur; all those entry points must support the original three rows.
+local wallet_rows = {
+	{"wallet_money_icon", "wallet_money_text"},
+	{"wallet_level_icon", "wallet_level_text"},
+	{"wallet_skillpoint_icon", "wallet_skillpoint_text"}
+}
+local omitted = {wallet_coins_icon = true, wallet_coins_text = true}
+
+local function wallet_child(name)
+	local panel = Global.wallet_panel
+	if not alive(panel) then
+		return nil
 	end
+
+	local child = panel:child(name)
+	return alive(child) and child or nil
 end
 
-function WalletGuiObject.set_object_visible(object, visible)
+function WalletGuiObject.refresh_blur()
+	local panel = Global.wallet_panel
+	local blur = wallet_child("bg_blur")
+	if not blur then
+		return
+	end
+
+	local left = 2
+	local bottom = panel:h() - 2
+	local money_icon = wallet_child("wallet_money_icon")
+	if money_icon then
+		left, bottom = money_icon:leftbottom()
+	end
+
+	local top, right = bottom, left
+	for _, row in ipairs(wallet_rows) do
+		for _, name in ipairs(row) do
+			local object = wallet_child(name)
+			if object and object:visible() then
+				top = math.min(top, object:top())
+				right = math.max(right, object:right())
+			end
+		end
+	end
+
+	blur:set_leftbottom(left, bottom)
+	blur:set_w(right > left and right - left + 2 or 0)
+	blur:set_h(math.max(0, bottom - top))
+end
+
+function WalletGuiObject.refresh()
 	if not alive(Global.wallet_panel) then
 		return
 	end
-	Global.wallet_panel:child(object):set_visible(visible)
-	local bg_blur = Global.wallet_panel:child("bg_blur")
-	if Global.wallet_panel:child("wallet_skillpoint_icon"):visible() then
-		bg_blur:set_h(Global.wallet_panel:h() - Global.wallet_panel:child("wallet_skillpoint_icon"):top())
-	elseif Global.wallet_panel:child("wallet_level_icon"):visible() then
-		bg_blur:set_h(Global.wallet_panel:h() - Global.wallet_panel:child("wallet_level_icon"):top())
-	elseif Global.wallet_panel:child("wallet_money_icon"):visible() then
-		bg_blur:set_h(Global.wallet_panel:h() - Global.wallet_panel:child("wallet_money_icon"):top())
-	else
-		bg_blur:set_h(0)
+
+	local values = {
+		managers.money:total_string_no_currency(),
+		tostring(managers.experience:current_level()),
+		tostring(managers.skilltree:points())
+	}
+
+	for i, row in ipairs(wallet_rows) do
+		local icon, label = wallet_child(row[1]), wallet_child(row[2])
+		if icon and label then
+			label:set_text(values[i])
+			WalletGuiObject.make_fine_text(label)
+			label:set_left(icon:right() + 2)
+			label:set_center_y(icon:center_y())
+			label:set_y(math.round(label:y()))
+		end
 	end
-	bg_blur:set_leftbottom(Global.wallet_panel:child("wallet_money_icon"):leftbottom())
+
+	WalletGuiObject.refresh_blur()
 end
 
+function WalletGuiObject.set_objects_visible(objects, visible)
+	if not alive(Global.wallet_panel) then
+		return
+	end
+
+	for _, name in ipairs(objects or {}) do
+		local object = wallet_child(name)
+		if object then
+			-- Continental Coins were not part of the U2 wallet.
+			object:set_visible(not omitted[name] and visible or false)
+		end
+	end
+
+	WalletGuiObject.refresh_blur()
+end
+
+function WalletGuiObject.set_object_visible(object, visible)
+	WalletGuiObject.set_objects_visible({object}, visible)
+end
+
+function WalletGuiObject.hide_wallet()
+	if not alive(Global.wallet_panel) then
+		return
+	end
+
+	local names = {"wallet_coins_icon", "wallet_coins_text"}
+	for _, row in ipairs(wallet_rows) do
+		names[#names + 1] = row[1]
+		names[#names + 1] = row[2]
+	end
+	WalletGuiObject.set_objects_visible(names, false)
+end
