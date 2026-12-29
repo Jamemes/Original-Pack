@@ -4,6 +4,13 @@
 -- No mission objectives, job-specific modern/static XP, flat Pro bonus, heat, stealth, Infamy,
 -- Gage packages, limited-event multipliers or custody penalties contribute to the old contract award.
 
+-- TweakData digests money/experience scalars after init and difficulty changes.
+-- Decode individual values at the read boundary; do not mutate native tables.
+local function numeric(value)
+ if type(value) == "string" then return Application:digest_value(value, false) end
+ return value
+end
+
 local function xp_tweak()
 	return tweak_data.experience_manager
 end
@@ -18,12 +25,12 @@ end
 
 function ExperienceManager:get_stage_xp_by_stars(stars)
 	local values = xp_tweak().stage_completion
-	return values[limited_index(stars, #values)]
+	return numeric(values[limited_index(stars, #values)])
 end
 
 function ExperienceManager:get_job_xp_by_stars(stars)
 	local values = xp_tweak().job_completion
-	return values[limited_index(stars, #values)]
+	return numeric(values[limited_index(stars, #values)])
 end
 
 function ExperienceManager:get_contract_difficulty_multiplier(stars)
@@ -32,13 +39,13 @@ function ExperienceManager:get_contract_difficulty_multiplier(stars)
 		return 0
 	end
 	local values = xp_tweak().difficulty_multiplier
-	return values[limited_index(stars, #values)] or 0
+	return numeric(values[limited_index(stars, #values)]) or 0
 end
 
 local function day_multiplier(professional, day)
 	local xp = xp_tweak()
 	local values = professional and xp.pro_day_multiplier or xp.day_multiplier
-	return values[limited_index(day, #values)] or 1
+	return numeric(values[limited_index(day, #values)]) or 1
 end
 
 local function player_level(self, supplied_level)
@@ -73,10 +80,10 @@ local function adjusted_stage_and_job(self, job_stars, difficulty_stars, level_s
 	local xp = xp_tweak()
 	local risk = self:get_contract_difficulty_multiplier(difficulty_stars)
 	local total_stars = job_stars + difficulty_stars
-	if level_stars <= total_stars + xp.level_limit.low_cap_level then
+	if level_stars <= total_stars + numeric(xp.level_limit.low_cap_level) then
 		local multipliers = xp.level_limit.pc_difference_multipliers
 		local gap = limited_index(total_stars - level_stars, #multipliers)
-		local limit = multipliers[gap]
+		local limit = numeric(multipliers[gap])
 		local available_risk = math.max(difficulty_stars - gap, 0)
 		local available_mul = self:get_contract_difficulty_multiplier(available_risk)
 		local white_stars = level_stars - available_risk
@@ -129,11 +136,11 @@ function ExperienceManager:get_xp_by_params(params)
 	contract = contract + math.round(contract * self:get_contract_difficulty_multiplier(available_risk))
 	if all_stars > plr_stars then
 		local limit = xp.level_limit
-		if level <= limit.low_cap_level then
-			contract = math.round(math.min(contract + contract * limit.low_cap_multiplier, full))
+		if level <= numeric(limit.low_cap_level) then
+			contract = math.round(math.min(contract + contract * numeric(limit.low_cap_multiplier), full))
 		else
 			local gap = all_stars - plr_stars
-			local fraction = limit.pc_difference_multipliers[gap] or 0
+			local fraction = numeric(limit.pc_difference_multipliers[gap]) or 0
 			contract = math.round(math.min(contract + (full - contract) * fraction, full))
 		end
 	end
@@ -141,13 +148,13 @@ function ExperienceManager:get_xp_by_params(params)
 
 	local failed = 0
 	if not success then
-		contract = math.round(contract * xp.stage_failed_multiplier)
+		contract = math.round(contract * numeric(xp.stage_failed_multiplier))
 		failed = contract - before_failure
 	end
 	local crew = 0
 	if success then
 		local humans = math.clamp(integer(params.num_winners, 1), 1, #xp.alive_humans_multiplier)
-		crew = math.round(contract * (xp.alive_humans_multiplier[humans] or 1) - contract)
+		crew = math.round(contract * (numeric(xp.alive_humans_multiplier[humans]) or 1) - contract)
 	end
 	local skills = math.round(contract * skill_multiplier() - contract)
 	local days = math.round(contract * day_multiplier(params.professional, params.current_stage) - contract)

@@ -102,3 +102,7 @@ The recurring `element` nil assault crash could also happen during a synchronous
 ## Difficulty policy startup hotfix (0.1.10-dev)
 
 The game/BLT Lua loader may execute `dofile` without returning the chunk's values. All seven difficulty consumers now initialize the global policy by side effect and read the shared table explicitly. The tests simulate a cold menu boot and a loader that returns nil, preserving the Normal–Overkill cap and future Death Wish policy. The later native manager initialization errors in the supplied log followed the initial menu exception.
+
+## Digest-safe money, XP and Crime.NET rendering (0.1.11-dev)
+
+250.1's TweakData:digest_tweak_data encodes the money_manager and experience_manager numeric leaves as strings at initialization/difficulty changes. All custom historical money, shop and XP getters now decode each scalar using Application:digest_value(value, false) without modifying the original table. Native price/payout transactions and actual legacy Crime.NET marker arithmetic receive numbers again. The previous version reproduces both reported errors under the same mock digest. `texlua tests/crimenet_render_u2.lua` executes the 250.1 native preset generation/update and actual classic marker creation using mocked panel and manager services at five representative levels and three filters. The original reward and shop tests also run on opaque encoded leaves. Actual game rendering/network execution remain unverified.

@@ -3,6 +3,28 @@
 -- Mock engine/tweak data only; the reference is the old ExperienceManager and MissionEndState math.
 math.clamp=function(v,min,max) return math.max(min,math.min(max,v)) end
 math.round=function(v) return math.floor(v+0.5) end
+-- Simulate the engine's opaque scalar digest, preserving exact numbers.
+local digest_values, digest_count = {}, 0
+Application = Application or {}
+function Application:digest_value(value, encode)
+ if encode then
+  digest_count = digest_count + 1
+  local token = "encoded:" .. digest_count
+  digest_values[token] = value
+  return token
+ end
+ return assert(digest_values[value], "invalid digest token: " .. tostring(value))
+end
+local function digest_copy(t)
+ if type(t) == "number" then return Application:digest_value(t, true) end
+ if type(t) ~= "table" then return t end
+ local out = {}
+ for k,v in pairs(t) do out[k] = digest_copy(v) end
+ return setmetatable(out, getmetatable(t))
+end
+local function read_number(v)
+ return type(v) == "string" and Application:digest_value(v, false) or v
+end
 local js,risk,lvl,day,pro,active,last,crew,skill=1,0,0,1,false,true,false,1,1
 ExperienceManager={}
 MissionEndState={}
@@ -12,7 +34,7 @@ function tweak_data:get_value(...)
 	for i=1,select("#",...) do
 		v=v and v[select(i,...)]
 	end
-	return v
+	return read_number(v)
 end
 managers={job={
 	has_active_job=function() return active end,
@@ -27,7 +49,7 @@ managers={job={
 	upgrade_value=function(self,cat,id,default) return skill==1 and 1 or id=="xp_multiplier" and 1.1 or 1.05 end,
 	team_upgrade_value=function(self,cat,id,default) return skill==1 and 1 or 1.1 end
 }}
-Application={production_build=function() return true end}
+Application.production_build=function() return true end
 function ExperienceManager:current_level() return lvl end
 local f=assert(io.open("lib/tweak_data/tweakdata.lua","rb"))
 local source=f:read("*a")
@@ -35,6 +57,8 @@ f:close()
 assert((loadstring or load)(source))
 local marker=assert(source:find("-- Original Update 2 per-star stage/job experience",1,true))
 assert((loadstring or load)(source:sub(marker)))()
+-- Native TweakData digests after difficulty setup.
+tweak_data.experience_manager=digest_copy(tweak_data.experience_manager)
 
 function ExperienceManager:level_to_stars()
 	local player_stars = math.max(math.ceil(self:current_level() / 10), 1)

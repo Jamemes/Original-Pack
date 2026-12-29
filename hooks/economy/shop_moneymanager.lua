@@ -584,6 +584,13 @@ local historical_globals = {
     preorder=true, overkill=true
 }
 
+-- TweakData digests money/experience scalars after init and difficulty changes.
+-- Decode individual values at the read boundary; do not mutate native tables.
+local function numeric(value)
+ if type(value) == "string" then return Application:digest_value(value, false) end
+ return value
+end
+
 local function money_data()
     return tweak_data.money_manager or {}
 end
@@ -591,8 +598,9 @@ end
 local function global_multiplier(global_value)
     local gv = global_value or "normal"
     local old = money_data().global_value_multipliers or {}
-    if historical_globals[gv] and type(old[gv]) == "number" then
-        return old[gv]
+    local value = numeric(old[gv])
+    if historical_globals[gv] and type(value) == "number" then
+        return value
     end
     -- Later mask/DLC types are still usable in this recreation. Keep their
     -- native classification (not the old six-value table's nonexistent key).
@@ -602,7 +610,7 @@ local function global_multiplier(global_value)
 end
 
 local function bonus_multiplier(global_value)
-    return (money_data().global_value_bonus_multiplier or {})[global_value] or 0
+    return numeric((money_data().global_value_bonus_multiplier or {})[global_value]) or 0
 end
 
 local function buy_multiplier()
@@ -619,7 +627,7 @@ end
 local function historical_weapon_price(weapon_id)
     local level = legacy_weapon_levels[weapon_id]
     local costs = money_data().weapon_cost
-    if level and costs then return costs[level] or costs[1] end
+    if level and costs then return numeric(costs[level] or costs[1]) end
 end
 
 local original_weapon_pc = MoneyManager._get_weapon_pc
@@ -648,7 +656,7 @@ end
 local function historical_part_cost(part_id)
     local data = legacy_parts[part_id]
     local costs = money_data().modify_weapon_cost
-    if data and costs then return costs[data.value] or costs[1] end
+    if data and costs then return numeric(costs[data.value] or costs[1]) end
 end
 
 local original_modify_price = MoneyManager.get_weapon_modify_price
@@ -667,13 +675,13 @@ function MoneyManager:get_weapon_part_sell_value(part_id, global_value)
         local base = 1000
         local costs = money_data().modify_weapon_cost or {}
         if data.sell_pc then
-            base = costs[math.ceil(data.sell_pc / 10)] or base
+            base = numeric(costs[math.ceil(data.sell_pc / 10)]) or base
         end
         local lookup = tweak_data.weapon.stats.value
         local index = math.clamp(data.value, 1, #lookup)
         local value = lookup[index] or index
         -- U2 part resale intentionally did not apply a global-value surcharge.
-        return math.round(base * value * (money_data().sell_weapon_multiplier or 0.25)
+        return math.round(base * value * (numeric(money_data().sell_weapon_multiplier) or 0.25)
             * managers.player:upgrade_value("player", "sell_cost_multiplier", 1))
     end
     return original_part_sell(self, part_id, global_value)
@@ -714,7 +722,7 @@ local function raw_mask_item_price(category, id, global_value)
     local lookup = money_data().masks and money_data().masks[price_categories[category]]
     if not lookup then return nil end
     local index = math.clamp(math.ceil(value), 1, 10)
-    return (lookup[index] or lookup[1] or 0) * global_multiplier(global_value)
+    return (numeric(lookup[index] or lookup[1]) or 0) * global_multiplier(global_value)
 end
 
 local original_mask_part_price = MoneyManager.get_mask_part_price
@@ -784,7 +792,7 @@ function MoneyManager:get_mask_sell_value(mask_id, global_value, blueprint)
     for gv, amount in pairs(bonuses or {}) do
         sell_value = sell_value + sell_value * bonus_multiplier(gv) * math.max(amount - 1, 0)
     end
-    return math.round(sell_value * (money_data().sell_mask_multiplier or 0.25)
+    return math.round(sell_value * (numeric(money_data().sell_mask_multiplier) or 0.25)
         * managers.player:upgrade_value("player", "sell_cost_multiplier", 1))
 end
 

@@ -1,10 +1,18 @@
 -- U2 payout rules, using 250.1 method signatures, save/telemetry and mission award path.
+-- TweakData digests money/experience scalars after init and difficulty changes.
+-- Decode individual values at the read boundary; do not mutate native tables.
+local function numeric(value)
+ if type(value) == "string" then return Application:digest_value(value, false) end
+ return value
+end
+
 local function td() return tweak_data.money_manager end
 local function round(v) return math.round(v) end
-local function entry(t,i) return t[math.max(1, math.min(#t, math.ceil(i or 1)))] or 0 end
+local function entry(t,i) return numeric(t[math.max(1, math.min(#t, math.ceil(i or 1)))]) or 0 end
 local function player_stars() return math.max(1, math.ceil(managers.experience:current_level()/10)) end
 local function difficulty(stars)
- return td().difficulty_multiplier[math.max(0, math.ceil(stars or 0)) + 1] or td().difficulty_multiplier[#td().difficulty_multiplier] or 0
+ local values = td().difficulty_multiplier
+ return numeric(values[math.max(0, math.ceil(stars or 0)) + 1] or values[#values]) or 0
 end
 local function calc(params, risk)
  local t = td()
@@ -27,9 +35,9 @@ local function calc(params, risk)
  if player < job+risk then
   local b=values(job,risk)
   local gap=math.ceil(job+risk-player)
-  local mult=t.level_limit.pc_difference_multipliers[gap] or 0
+  local mult=numeric(t.level_limit.pc_difference_multipliers[gap]) or 0
   -- U2 low-cap branch is unreachable for normal levels (configured at -1).
-  if managers.experience:current_level() <= t.level_limit.low_cap_level then mult=t.level_limit.low_cap_multiplier end
+  if managers.experience:current_level() <= numeric(t.level_limit.low_cap_level) then mult=numeric(t.level_limit.low_cap_multiplier) end
   local total_a,total_b=0,0
   for i=1,5 do total_a=total_a+a[i]; total_b=total_b+b[i] end
   local unlimited = round((entry(t.stage_completion,job) + (last and (entry(t.job_completion,job)+(bags+vehicles)*entry(t.bag_value_multiplier,job)) or 0))*(1+difficulty(risk))) + raw_small
@@ -40,9 +48,9 @@ local function calc(params, risk)
   a[1]=a[1]+total-sum
  end
  local before=0 for i=1,5 do before=before+a[i] end
- local crew=round(before*(t.alive_humans_multiplier[params.num_winners or 1] or 1))-before
- a[1]=a[1]+t.flat_stage_completion
- if last then a[2]=a[2]+t.flat_job_completion end
+ local crew=round(before*(numeric(t.alive_humans_multiplier[params.num_winners or 1]) or 1))-before
+ a[1]=a[1]+numeric(t.flat_stage_completion)
+ if last then a[2]=a[2]+numeric(t.flat_job_completion) end
  a[6]=crew
  local total=0 for i=1,6 do total=total+a[i] end
  a[7]=total

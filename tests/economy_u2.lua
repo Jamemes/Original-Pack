@@ -5,6 +5,28 @@ math.pow=math.pow or function(a,b) return a^b end
 MoneyTweakData={init=function() end}
 Hooks={PostHook=function(_,cls,key,id,fn) local old=cls[key];cls[key]=function(self,...) old(self,...);fn(self,...) end end}
 dofile("hooks/economy/moneytweakdata.lua")
+-- Simulate the engine's opaque scalar digest, preserving exact numbers.
+local digest_values, digest_count = {}, 0
+Application = Application or {}
+function Application:digest_value(value, encode)
+ if encode then
+  digest_count = digest_count + 1
+  local token = "encoded:" .. digest_count
+  digest_values[token] = value
+  return token
+ end
+ return assert(digest_values[value], "invalid digest token: " .. tostring(value))
+end
+local function digest_copy(t)
+ if type(t) == "number" then return Application:digest_value(t, true) end
+ if type(t) ~= "table" then return t end
+ local out = {}
+ for k,v in pairs(t) do out[k] = digest_copy(v) end
+ return setmetatable(out, getmetatable(t))
+end
+local function read_number(v)
+ return type(v) == "string" and Application:digest_value(v, false) or v
+end
 local t={difficulty_multiplier={4,9,12,20,35,40,45},difficulty_multiplier_payout={1,2,5,10,11,13,14},bag_values={prototype=10000,money=1500},small_loot={new_loot=40}}
 MoneyTweakData.init(t)
 assert(t.offshore_rate==250000/5040000 and t.difficulty_multiplier[1]==0 and t.difficulty_multiplier[4]==8)
@@ -14,8 +36,8 @@ MoneyManager={}
 dofile("hooks/economy/moneymanager.lua")
 local obj=setmetatable({},{__index=MoneyManager})
 local level,job,risk,last,bags,small
-tweak_data={money_manager=t,get_value=function(self,...)
- local v=self for i,k in ipairs({...}) do v=v[k]; if not v then return end end return v end}
+tweak_data={money_manager=digest_copy(t),get_value=function(self,...)
+ local v=self for i,k in ipairs({...}) do v=v[k]; if not v then return end end return read_number(v) end}
 managers={money=obj,experience={current_level=function() return level end,level_to_stars=function() return math.max(1,math.ceil(level/10)) end},job={
  has_active_job=function() return true end,current_job_and_difficulty_stars=function() return job+risk end,current_job_stars=function() return job end,on_last_stage=function() return last end},
  loot={get_secured_bonus_bags_value=function() return bags end,get_real_total_small_loot_value=function() return small end}}
@@ -143,12 +165,17 @@ for lv=0,100,5 do level=lv
  n=n+1
  end end end end end end
 end
-print("Passed "..n.." U2 payout comparisons")
+print("Passed "..n.." U2 payout comparisons with opaque digested values")
 
 assert(obj:get_cost_of_premium_contract("late_job",5)==0)
 assert(obj:can_afford_buy_premium_contract("late_job",5))
 obj:on_buy_premium_contract("late_job",5)
 assert(obj:get_job_payout_by_stars(10)==t.job_completion[7])
+assert(obj:get_job_bag_value()==t.bag_value_multiplier[math.min(job+risk,#t.bag_value_multiplier)])
+-- Difficulty initialization can also leave raw numbers until the next digest.
+tweak_data.money_manager=t
+assert(obj:get_job_payout_by_stars(10)==t.job_completion[7])
+assert(obj:get_contract_difficulty_multiplier(3)==8)
 local cleared,paid,interrupt=0,0,false
 managers.crime_spree={is_active=function() return false end}
 managers.job.interupt_stage=function() return interrupt end

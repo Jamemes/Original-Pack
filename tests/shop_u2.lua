@@ -15,6 +15,28 @@ math.round=function(n) return math.floor(n+0.5) end
 math.clamp=function(v,lo,hi) return math.max(lo,math.min(v,hi)) end
 math.pow=math.pow or function(a,b) return a^b end
 Application={production_build=function() return false end,error=function() end,debug=function() end,stack_dump=function() end}
+-- Simulate the engine's opaque scalar digest, preserving exact numbers.
+local digest_values, digest_count = {}, 0
+Application = Application or {}
+function Application:digest_value(value, encode)
+ if encode then
+  digest_count = digest_count + 1
+  local token = "encoded:" .. digest_count
+  digest_values[token] = value
+  return token
+ end
+ return assert(digest_values[value], "invalid digest token: " .. tostring(value))
+end
+local function digest_copy(t)
+ if type(t) == "number" then return Application:digest_value(t, true) end
+ if type(t) ~= "table" then return t end
+ local out = {}
+ for k,v in pairs(t) do out[k] = digest_copy(v) end
+ return setmetatable(out, getmetatable(t))
+end
+local function read_number(v)
+ return type(v) == "string" and Application:digest_value(v, false) or v
+end
 function Idstring(s) return {key=function() return s end} end
 inspect=tostring
 TelemetryConst={economy_origin=setmetatable({}, {__index=function(_,k) return k..":" end})}
@@ -596,8 +618,8 @@ for id,data in pairs(legacy_parts) do
  factory.parts[id]={stats={value=data.value},pc=data.sell_pc}
  bm.weapon_mods[id]={value=data.value,pc=data.sell_pc}
 end
-local td={money_manager=money,blackmarket=bm,weapon={factory=factory,stats={value={1,2,3,4,5,6,7,8,9,10}}},upgrades={level_tree={},weapon_cost_multiplier={assault_rifle=2}},lootdrop={global_values={normal={value_multiplier=1},infamous={value_multiplier=5},future_dlc={value_multiplier=1.5}}}}
-function td:get_value(...) local v=self for _,key in ipairs({...}) do v=type(v)=="table" and v[key] or nil end return v end
+local td={money_manager=digest_copy(money),blackmarket=bm,weapon={factory=factory,stats={value={1,2,3,4,5,6,7,8,9,10}}},upgrades={level_tree={},weapon_cost_multiplier={assault_rifle=2}},lootdrop={global_values={normal={value_multiplier=1},infamous={value_multiplier=5},future_dlc={value_multiplier=1.5}}}}
+function td:get_value(...) local v=self for _,key in ipairs({...}) do v=type(v)=="table" and v[key] or nil end return read_number(v) end
 local levels={amcar=1,glock_17=1,saw=1,ak74=1,colt_1911=2,mac10=2,new_m4=4,new_raging_bull=6,b92fs=6,r870=8,aug=8,new_mp5=13,serbu=13,akm=16,g36=16,olympic=19,mp9=19,new_m14=26,saiga=26,akmsu=29,glock_18c=29,ak5=33,p90=36,deagle=36,m16=39,huntsman=39}
 for id,lvl in pairs(levels) do
  td.weapon[id]={categories={"assault_rifle"}}
@@ -1197,6 +1219,7 @@ function new:_deduct_from_total(n,event) self.last_deduct=n;self.last_event=even
 function new:_add_to_total(n,opts,event) self.last_credit=n;self.last_event=event end
 local count=0
 local function eq(a,b,what) count=count+1;assert(a==b,tostring(what)..": "..tostring(a).." vs "..tostring(b)) end
+eq(new:get_weapon_slot_sell_value("primaries",1),old:get_weapon_slot_sell_value("primaries",1),"native inventory slot sale value after digest")
 -- Direct U2 vs port comparisons for every historical firearm and attachment,
 -- all inventory categories and full prices with differing skill multipliers.
 for id in pairs(levels) do
@@ -1264,4 +1287,7 @@ eq(bmgr.sale,nil,"old remove no sale")
 bmgr:on_sell_weapon_part("part","infamous")
 eq(bmgr.sale[1],"part","native sale item")
 eq(bmgr.sale[2],"infamous","native sale global value")
-print("PASS "..count.." direct old/current price, transaction, compatibility comparisons")
+-- Also support raw values before the game encodes them on init.
+tweak_data.money_manager=money
+eq(new:get_weapon_price("new_m4"),money.weapon_cost[4],"raw weapon value before digest")
+print("PASS "..count.." direct old/current price, transaction, compatibility comparisons with opaque digested values")

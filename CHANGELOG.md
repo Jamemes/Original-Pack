@@ -92,3 +92,10 @@
 - Fix the reported `multichoice.lua:19` nil policy crash during menu initialization when the game loader executes a Lua chunk without forwarding its return value.
 - Initialize the shared policy globally and read it explicitly in all seven difficulty hooks; preserve the original difficulty IDs, Overkill cap, preset enforcement, matchmaking and future Death Wish configuration.
 - Exercise a cold menu boot and Crime.NET with a mocked void-return `dofile` loader. Live game validation remains pending.
+
+## 0.1.11-dev - Digest-safe economy and Crime.NET rendering
+
+- Fix both reported runtime failures: classic Crime.NET marker creation (`money_job_stars`) and Black Market weapon slot resale (`base_value`) received encoded tweak-data strings instead of numbers.
+- Decode monetary scalars at every historical payout, purchase, modification, refund, crafting and sale read boundary. Keep native digested tables and raw pre-digest initialization supported; do not change historical prices or loot probabilities.
+- Handle the same native digest representation in the Update 2 XP calculation, including difficulty, level, day, failure and crew values. Objective XP remains disabled.
+- Reproduce both exact reported arithmetic failures using the previous code with a simulated opaque digest. Add an end-to-end regression exercising native Crime.NET generation/update and the actual legacy marker GUI for five player levels and three filters; test actual native weapon slot resale and shop transactions. The 70,560 payout and 150,528 XP reference cases and 1,260 Black Market comparisons pass using encoded data. Live game validation remains pending.
