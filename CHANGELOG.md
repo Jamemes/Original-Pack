@@ -142,3 +142,10 @@
 - Keep the native downed-teammate countdown: the pinned Update 2 and 250.1 implementations use the same condition icon, geometry, countdown font, color and red flash thresholds, and the same `guis/textures/hud_icons` atlas coordinates. Restoring differing binary artwork requires the original Update 2 atlas rather than arbitrary code changes.
 - Log `[OriginalPack U2] classic TAB stats screen initialized` once when the classic HUD successfully initializes, to distinguish runtime loading from isolated tests.
 - Validation: 43 standalone Lua suites, 183 Lua syntax checks and 91 unique valid source hooks. No live Windows game or original binary texture render verification.
+
+## 0.1.16-dev - Original card back, native skin faces preserved
+
+- Bundle the user-supplied original Update 2 512x512 DXT5 loot card atlas, unchanged, under a distinct texture ID. Use its original 128x180 top-left rectangle only when creating the card back and backing glow.
+- Keep the modern loot_cards atlas untouched, including the weapon/armor skin cosmetic face at x=768, y=180. Preserve rewards, actual card categories, other face textures, asynchronous reveal and multiplayer behavior.
+- Register the custom texture once, with native card-back fallback and diagnostic log if the asset is unavailable. Extend the native create_peer and reveal regression to verify all twelve backs and cosmetic faces for immediate and delayed rewards.
+- Validation: all 43 Lua suites and 183 Lua syntax checks pass; the bundled texture is byte-for-byte identical to the supplied file. In-game texture rendering remains to be confirmed.
