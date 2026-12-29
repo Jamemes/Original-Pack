@@ -718,6 +718,9 @@ end
 function CrimeNetGui:add_preset_job(preset_id)
 	self:remove_job(preset_id)
 	local preset = managers.crimenet:preset(preset_id)
+	if not preset then
+		return
+	end
 	local gui_data = self:_create_job_gui(preset, "preset")
 	gui_data.preset_id = preset_id
 	self._jobs[preset_id] = gui_data
@@ -726,10 +729,11 @@ end
 function CrimeNetGui:_create_job_gui(data, type, fixed_x, fixed_y, fixed_location)
 	local level_id = data.level_id
 	local level_data = tweak_data.levels[level_id]
-	local narrative_data = data.job_id and tweak_data.narrative.jobs[data.job_id]
+	local narrative = tweak_data.narrative
+	local narrative_data = data.job_id and narrative:job_data(data.job_id)
 	local is_server = type == "server"
 	local is_professional = narrative_data and narrative_data.professional
-	local got_job = data.job_id and true or false
+	local got_job = narrative_data and true or false
 	local x = fixed_x
 	local y = fixed_y
 	local location = fixed_location
@@ -761,11 +765,12 @@ function CrimeNetGui:_create_job_gui(data, type, fixed_x, fixed_y, fixed_locatio
 		blend_mode = "add",
 		layer = 0
 	})
-	if data.job_id then
+	if narrative_data then
 		local x = 0
 		local y = 0
-		local job_stars = math.ceil(tweak_data.narrative.jobs[data.job_id].jc / 10)
-		local difficulty_stars = data.difficulty_id - 2
+		local job_stars = math.clamp(math.ceil((tonumber(narrative_data.jc) or 10) / 10), 1, 10)
+		local difficulty_id = math.clamp(tonumber(data.difficulty_id) or 2, 2, #tweak_data.difficulties)
+		local difficulty_stars = difficulty_id - 2
 		local job_and_difficulty_stars = job_stars + difficulty_stars
 		for i = 1, 10 do
 			stars_panel:bitmap({
@@ -780,8 +785,8 @@ function CrimeNetGui:_create_job_gui(data, type, fixed_x, fixed_y, fixed_locatio
 			num_stars = num_stars + 1
 		end
 		local money_multiplier = managers.money:get_contract_difficulty_multiplier(difficulty_stars)
-		local money_stage_stars = managers.money:get_stage_payout_by_stars(job_stars)
-		local money_job_stars = managers.money:get_job_payout_by_stars(job_stars)
+		local money_stage_stars = managers.money:get_stage_payout_by_stars(job_stars, true) or 0
+		local money_job_stars = managers.money:get_job_payout_by_stars(job_stars, true) or 0
 		local plvl = managers.experience:current_level()
 		local player_stars = math.max(math.ceil(plvl / 10), 1)
 		local money_manager = tweak_data.money_manager.level_limit
@@ -796,23 +801,29 @@ function CrimeNetGui:_create_job_gui(data, type, fixed_x, fixed_y, fixed_locatio
 			local cash_stage = money_stage_stars + money_stage_stars * money_multiplier
 			local diff_stage = cash_stage - cash_plr_stage_stars
 			local new_cash_stage = cash_plr_stage_stars + diff_stage * level_limit_mul
-			money_stage_stars = money_stage_stars * (new_cash_stage / cash_stage)
+			if cash_stage > 0 then
+				money_stage_stars = money_stage_stars * (new_cash_stage / cash_stage)
+			end
 			local cash_plr_job_stars = managers.money:get_job_payout_by_stars(white_player_stars, true)
 			cash_plr_job_stars = cash_plr_job_stars + cash_plr_job_stars * plr_money_multiplier
 			local cash_job = money_job_stars + money_job_stars * money_multiplier
 			local diff_job = cash_job - cash_plr_job_stars
 			local new_cash_job = cash_plr_job_stars + diff_job * level_limit_mul
-			money_job_stars = money_job_stars * (new_cash_job / cash_job)
+			if cash_job > 0 then
+				money_job_stars = money_job_stars * (new_cash_job / cash_job)
+			end
 		end
-		job_num = #tweak_data.narrative.jobs[data.job_id].chain
-		job_cash = managers.experience:cash_string(math.round(money_job_stars + tweak_data:get_value("money_manager", "flat_job_completion") + money_job_stars * money_multiplier + (money_stage_stars + tweak_data:get_value("money_manager", "flat_stage_completion") + money_stage_stars * money_multiplier) * #tweak_data.narrative.jobs[data.job_id].chain))
-		local difficulty_string = managers.localization:to_upper_text(tweak_data.difficulty_name_ids[tweak_data.difficulties[data.difficulty_id]])
+		local chain = narrative:u2_display_job_chain(data.job_id)
+		job_num = #chain
+		job_cash = managers.experience:cash_string(math.round(money_job_stars + tweak_data:get_value("money_manager", "flat_job_completion") + money_job_stars * money_multiplier + (money_stage_stars + tweak_data:get_value("money_manager", "flat_stage_completion") + money_stage_stars * money_multiplier) * job_num))
+		local difficulty_string = managers.localization:to_upper_text(tweak_data.difficulty_name_ids[tweak_data.difficulties[difficulty_id]])
 		difficulty_name:set_text(difficulty_string)
 		difficulty_name:set_color(0 < difficulty_stars and tweak_data.screen_colors.risk or tweak_data.screen_colors.text)
 	end
 	local host_string = data.host_name or is_professional and managers.localization:to_upper_text("cn_menu_pro_job") or " "
-	local job_string = data.job_id and managers.localization:to_upper_text(tweak_data.narrative.jobs[data.job_id].name_id) or data.level_name or "NO JOB"
-	local contact_string = utf8.to_upper(data.job_id and managers.localization:text(tweak_data.narrative.contacts[tweak_data.narrative.jobs[data.job_id].contact].name_id)) or "BAIN"
+	local job_string = narrative_data and narrative_data.name_id and managers.localization:to_upper_text(narrative_data.name_id) or data.level_name or "NO JOB"
+	local contact_data = narrative_data and narrative.contacts[narrative_data.contact]
+	local contact_string = contact_data and contact_data.name_id and managers.localization:to_upper_text(contact_data.name_id) or "BAIN"
 	contact_string = contact_string .. ": "
 	local info_string = managers.localization:to_upper_text("cn_menu_contract_short_" .. (1 < job_num and "plural" or "singular"), {days = job_num, money = job_cash})
 	info_string = info_string .. (data.state_name and " / " .. data.state_name or "")
@@ -1074,6 +1085,7 @@ function CrimeNetGui:_create_job_gui(data, type, fixed_x, fixed_y, fixed_locatio
 	local job = {
 		room_id = data.room_id,
 		job_id = data.job_id,
+		professional = is_professional or false,
 		level_id = level_id,
 		level_data = level_data,
 		marker_panel = marker_panel,
@@ -1310,11 +1322,16 @@ end
 function CrimeNetGui:check_job_pressed(x, y)
 	for id, job in pairs(self._jobs) do
 		if job.mouse_over == 1 then
+			if not job.server and job.job_id and tweak_data.narrative:is_job_locked(job.job_id) then
+				managers.menu_component:post_event("menu_error")
+				return true
+			end
 			job.expanded = not job.expanded
 			local data = {
 				difficulty = job.difficulty,
 				difficulty_id = job.difficulty_id,
 				job_id = job.job_id,
+				professional = job.professional or false,
 				level_id = job.level_id,
 				id = id,
 				room_id = job.room_id,
@@ -1386,11 +1403,14 @@ function CrimeNetGui:start_job()
 	for id, job in pairs(self._jobs) do
 		if job.expanded then
 			if job.preset_id then
+				if job.job_id and tweak_data.narrative:is_job_locked(job.job_id) then
+					managers.menu_component:post_event("menu_error")
+					return true
+				end
 				MenuCallbackHandler:start_job(job)
 				self:remove_job(job.preset_id)
 				return true
 			else
-				print("Is a server, don't want to join", id, job.side_panel:child("host_name"):text() == "WWWWWWWWWWWW\194\181QQW")
 				managers.network.matchmake:join_server_with_check(id)
 				return
 			end
@@ -1793,4 +1813,17 @@ function CrimeNetGui:close()
 		self._ps3_invites_controller:destroy()
 		self._ps3_invites_controller = nil
 	end
+end
+
+-- Both online and offline CrimeNet call start(). Rebuild cached preset rows after level changes
+-- (including prestige/reset), so the newly unlocked or re-locked contracts match the broker.
+local original_pack_u2_crimenet_start = CrimeNetManager.start
+function CrimeNetManager:start(...)
+	local experience = managers and managers.experience
+	local level = experience and experience:current_level()
+	if self._u2_preset_level ~= level then
+		self._presets = nil
+		self._u2_preset_level = level
+	end
+	return original_pack_u2_crimenet_start(self, ...)
 end

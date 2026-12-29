@@ -25,3 +25,13 @@
 - Reinstated the old Visibility label, gear/armor calculation, lookup, detection multipliers, suspicion skills, camouflage and interaction bonus, including remote player load handling. Kept the modern network protocol.
 - Left mask drops and character icons unchanged.
 - Added standalone regression checks; actual game and network tests remain pending.
+
+## 0.1.3-dev - Classic detection and contract progression
+
+- Restored the historical camera cone/range, notice interpolation and suspicion timing; NPC notice and suspicion use the original distance curve, occlusion handling and law/gangster thresholds with modern engine interfaces.
+- Restored Update 2's two-state observer waypoints and central detection meter timing with existing HUD assets and modern synchronization.
+- Restored the old JC/star curve and launch-era contract metadata; added progressive level gates to the complete modern regular contract catalog without deleting any existing job indices, DLC data or mission resources.
+- Reactivated the eight original selectable Pro Jobs, appended four missing pro variants, kept modern Big Oil wrappers, enforced native Pro Job failure and restart behavior, and restored additive old day bonuses on the modern XP base.
+- Fixed wrapper mission counts, safe higher-JC payout lookups and real XP estimates in the original contract windows.
+- Blocked stale or locked self-hosted contract selection/purchase without blocking joining existing lobbies.
+- Added standalone detection, HUD, progression, contract access and Pro Job integration checks. Live game validation remains pending.

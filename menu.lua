@@ -1802,3 +1802,7 @@ function LobbyOptionInitiator:modify_node(node)
 	end
 	return node
 end
+
+-- Native Pro Job callbacks are guarded even if a stale menu is open.
+dofile(ModPath .. "hooks/narrative/restart_guard.lua")
+dofile(ModPath .. "hooks/narrative/contract_access.lua")

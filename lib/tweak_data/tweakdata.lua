@@ -2483,3 +2483,19 @@ do
 	tweak_data.player.suspicion.range_mul = 1
 	tweak_data.player.suspicion.buildup_mul = 1
 end
+
+-- Update 2 contract-day progression; the experience hook applies these
+-- bonuses to the awarded total. Do not stack the later flat 20% pro bonus.
+tweak_data.experience_manager.day_multiplier = {1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6}
+tweak_data.experience_manager.pro_day_multiplier = {1, 1.5, 2, 2.5, 3, 3.5, 4}
+tweak_data.experience_manager.pro_job_multiplier = 1
+
+-- Keep any longer modern contract/mission chain safe. The native game
+-- accesses the tables directly even if a job has more than seven stages.
+local u2_day_fallback = {__index = function(t, key)
+	if type(key) == "number" and key >= 8 then
+		return rawget(t, 7)
+	end
+end}
+setmetatable(tweak_data.experience_manager.day_multiplier, u2_day_fallback)
+setmetatable(tweak_data.experience_manager.pro_day_multiplier, u2_day_fallback)

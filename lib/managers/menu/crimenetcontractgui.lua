@@ -93,7 +93,8 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 		}
 	})
 	job_data.job_id = job_data.job_id or "ukrainian_job"
-	local narrative = tweak_data.narrative.jobs[job_data.job_id]
+	local narrative = tweak_data.narrative:job_data(job_data.job_id)
+	local stage_count = math.max(1, #tweak_data.narrative:u2_display_job_chain(job_data.job_id))
 	local text_w = width - 360
 	local font_size = tweak_data.menu.pd2_small_font_size
 	local font = tweak_data.menu.pd2_small_font
@@ -197,7 +198,7 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 		menu_risk_id = "menu_risk_swat"
 	elseif job_data.difficulty == "overkill" then
 		menu_risk_id = "menu_risk_fbi"
-	elseif job_data.difficulty == "overkill_145" then
+	elseif (tonumber(job_data.difficulty_id) or 2) >= 5 then
 		menu_risk_id = "menu_risk_special"
 	end
 	local risk_text = self._contract_panel:text({
@@ -268,8 +269,8 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 	sx = math.max(sx, cash_title:w()) + 24
 	local plvl = managers.experience:current_level()
 	local player_stars = math.max(math.ceil(plvl / 10), 1)
-	local job_stars = math.ceil(narrative.jc / 10)
-	local difficulty_stars = job_data.difficulty_id - 2
+	local job_stars = math.max(1, math.ceil((tonumber(narrative.jc) or 0) / 10))
+	local difficulty_stars = math.max(0, (tonumber(job_data.difficulty_id) or 2) - 2)
 	local job_and_difficulty_stars = job_stars + difficulty_stars
 	local rsx = risk_title:right() + 12
 	for i, name in ipairs({
@@ -334,30 +335,7 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 		star:set_center_y(math.round(cy))
 	end
 	local cy = experience_title:center_y()
-	local xp_stage_stars = managers.experience:get_stage_xp_by_stars(job_stars)
-	local xp_job_stars = managers.experience:get_job_xp_by_stars(job_stars)
-	local xp_multiplier = managers.experience:get_contract_difficulty_multiplier(difficulty_stars)
-	local xp_multiplier = managers.experience:get_contract_difficulty_multiplier(difficulty_stars)
-	local experience_manager = tweak_data.experience_manager.level_limit
-	if player_stars <= job_and_difficulty_stars + tweak_data:get_value("experience_manager", "level_limit", "low_cap_level") then
-		local diff_stars = math.clamp(job_and_difficulty_stars - player_stars, 1, #experience_manager.pc_difference_multipliers)
-		local level_limit_mul = tweak_data:get_value("experience_manager", "level_limit", "pc_difference_multipliers", diff_stars)
-		local plr_difficulty_stars = math.max(difficulty_stars - diff_stars, 0)
-		local plr_xp_multiplier = managers.experience:get_contract_difficulty_multiplier(plr_difficulty_stars) or 0
-		local white_player_stars = player_stars - plr_difficulty_stars
-		local xp_plr_stage_stars = managers.experience:get_stage_xp_by_stars(white_player_stars)
-		xp_plr_stage_stars = xp_plr_stage_stars + xp_plr_stage_stars * plr_xp_multiplier
-		local xp_stage = xp_stage_stars + xp_stage_stars * xp_multiplier
-		local diff_stage = xp_stage - xp_plr_stage_stars
-		local new_xp_stage = xp_plr_stage_stars + diff_stage * level_limit_mul
-		xp_stage_stars = xp_stage_stars * (new_xp_stage / xp_stage)
-		local xp_plr_job_stars = managers.experience:get_job_xp_by_stars(white_player_stars)
-		xp_plr_job_stars = xp_plr_job_stars + xp_plr_job_stars * plr_xp_multiplier
-		local xp_job = xp_job_stars + xp_job_stars * xp_multiplier
-		local diff_job = xp_job - xp_plr_job_stars
-		local new_xp_job = xp_plr_job_stars + diff_job * level_limit_mul
-		xp_job_stars = xp_job_stars * (new_xp_job / xp_job)
-	end
+	local base_xp, risk_xp = managers.experience:u2_contract_preview_xp(job_data.job_id, narrative, job_stars, difficulty_stars, stage_count)
 	local job_xp = self._contract_panel:text({
 		font = font,
 		font_size = font_size,
@@ -378,13 +356,13 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 	add_xp:set_x(math.round(job_xp:right()))
 	add_xp:set_center_y(math.round(cy))
 	local money_stage_stars = 0
-	local money_multiplier = managers.money:get_contract_difficulty_multiplier(difficulty_stars)
+	local money_multiplier = managers.money:get_contract_difficulty_multiplier(difficulty_stars) or 0
 	local cy = stage_cash_title:center_y()
-	money_stage_stars = managers.money:get_stage_payout_by_stars(job_stars)
+	money_stage_stars = (managers.money:get_stage_payout_by_stars(job_stars, true) or 0)
 	local stage_cash = self._contract_panel:text({
 		font = font,
 		font_size = font_size,
-		text = tostring(#narrative.chain) .. " x " .. managers.experience:cash_string(0),
+		text = tostring(stage_count) .. " x " .. managers.experience:cash_string(0),
 		color = tweak_data.screen_colors.text
 	})
 	self:make_fine_text(stage_cash)
@@ -396,12 +374,12 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 		text = "",
 		color = risk_color
 	})
-	stage_add_cash:set_text(" +" .. tostring(#narrative.chain) .. " x " .. managers.experience:cash_string(math.round(0)))
+	stage_add_cash:set_text(" +" .. tostring(stage_count) .. " x " .. managers.experience:cash_string(math.round(0)))
 	self:make_fine_text(stage_add_cash)
 	stage_add_cash:set_x(math.round(stage_cash:right()))
 	stage_add_cash:set_center_y(math.round(cy))
 	cy = cash_title:center_y()
-	local money_job_stars = managers.money:get_job_payout_by_stars(job_stars)
+	local money_job_stars = (managers.money:get_job_payout_by_stars(job_stars, true) or 0)
 	local money_manager = tweak_data.money_manager.level_limit
 	if player_stars <= job_and_difficulty_stars + tweak_data:get_value("money_manager", "level_limit", "low_cap_level") then
 		local diff_stars = math.clamp(job_and_difficulty_stars - player_stars, 1, #money_manager.pc_difference_multipliers)
@@ -409,18 +387,18 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 		local plr_difficulty_stars = math.max(difficulty_stars - diff_stars, 0)
 		local plr_money_multiplier = managers.money:get_contract_difficulty_multiplier(plr_difficulty_stars) or 0
 		local white_player_stars = player_stars - plr_difficulty_stars
-		local cash_plr_stage_stars = managers.money:get_stage_payout_by_stars(white_player_stars, true)
+		local cash_plr_stage_stars = (managers.money:get_stage_payout_by_stars(white_player_stars, true) or 0)
 		cash_plr_stage_stars = cash_plr_stage_stars + cash_plr_stage_stars * plr_money_multiplier
 		local cash_stage = money_stage_stars + money_stage_stars * money_multiplier
 		local diff_stage = cash_stage - cash_plr_stage_stars
 		local new_cash_stage = cash_plr_stage_stars + diff_stage * level_limit_mul
-		money_stage_stars = money_stage_stars * (new_cash_stage / cash_stage)
-		local cash_plr_job_stars = managers.money:get_job_payout_by_stars(white_player_stars, true)
+		money_stage_stars = cash_stage ~= 0 and money_stage_stars * (new_cash_stage / cash_stage) or 0
+		local cash_plr_job_stars = (managers.money:get_job_payout_by_stars(white_player_stars, true) or 0)
 		cash_plr_job_stars = cash_plr_job_stars + cash_plr_job_stars * plr_money_multiplier
 		local cash_job = money_job_stars + money_job_stars * money_multiplier
 		local diff_job = cash_job - cash_plr_job_stars
 		local new_cash_job = cash_plr_job_stars + diff_job * level_limit_mul
-		money_job_stars = money_job_stars * (new_cash_job / cash_job)
+		money_job_stars = cash_job ~= 0 and money_job_stars * (new_cash_job / cash_job) or 0
 	end
 	local job_cash = self._contract_panel:text({
 		font = font,
@@ -441,7 +419,7 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 	self:make_fine_text(add_cash)
 	add_cash:set_x(math.round(job_cash:right()))
 	add_cash:set_center_y(math.round(cy))
-	local payday_money = math.round(money_job_stars + tweak_data:get_value("money_manager", "flat_job_completion") + money_job_stars * money_multiplier + (money_stage_stars + tweak_data:get_value("money_manager", "flat_stage_completion") + money_stage_stars * money_multiplier) * #narrative.chain)
+	local payday_money = math.round(money_job_stars + (tweak_data:get_value("money_manager", "flat_job_completion") or 0) + money_job_stars * money_multiplier + (money_stage_stars + (tweak_data:get_value("money_manager", "flat_stage_completion") or 0) + money_stage_stars * money_multiplier) * stage_count)
 	local payday_text = self._contract_panel:text({
 		font = tweak_data.menu.pd2_large_font,
 		font_size = tweak_data.menu.pd2_large_font_size,
@@ -505,21 +483,14 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 		})
 		self._briefing_len_panel:set_position(contact_text:left(), contact_text:bottom() + 10)
 	end
-	local days_multiplier = 0
-	for i = 1, #narrative.chain do
-		local day_mul = narrative.professional and tweak_data:get_value("experience_manager", "pro_day_multiplier", i) or tweak_data:get_value("experience_manager", "day_multiplier", i)
-		days_multiplier = days_multiplier + (day_mul - 1)
-	end
-	days_multiplier = 1 + days_multiplier / #narrative.chain
-	local last_day_mul = narrative.professional and tweak_data:get_value("experience_manager", "pro_day_multiplier", #narrative.chain) or tweak_data:get_value("experience_manager", "day_multiplier", #narrative.chain)
 	self._data = {}
-	self._data.job_cash = money_job_stars + tweak_data:get_value("money_manager", "flat_job_completion")
+	self._data.job_cash = money_job_stars + (tweak_data:get_value("money_manager", "flat_job_completion") or 0)
 	self._data.add_job_cash = money_job_stars * money_multiplier
-	self._data.stage_cash = money_stage_stars + tweak_data:get_value("money_manager", "flat_stage_completion")
+	self._data.stage_cash = money_stage_stars + (tweak_data:get_value("money_manager", "flat_stage_completion") or 0)
 	self._data.add_stage_cash = money_stage_stars * money_multiplier
-	self._data.experience = xp_job_stars * last_day_mul + xp_stage_stars + xp_stage_stars * (#narrative.chain - 1) * days_multiplier
-	self._data.add_experience = self._data.experience * xp_multiplier
-	self._data.num_stages_string = tostring(#narrative.chain) .. " x "
+	self._data.experience = base_xp
+	self._data.add_experience = risk_xp
+	self._data.num_stages_string = tostring(stage_count) .. " x "
 	self._data.payday_money = payday_money
 	self._data.counted_payday_money = 0
 	self._data.stars = {
@@ -660,8 +631,12 @@ function CrimeNetContractGui:count_difficulty_stars(t, dt)
 	self:make_fine_text(gui_job_add_cash)
 	gui_panel:child("star" .. self._current_job_star + self._current_difficulty_star):set_alpha(1)
 	gui_panel:child("star" .. self._current_job_star + self._current_difficulty_star):set_color(tweak_data.screen_colors.risk)
-	gui_panel:child(self._data.gui_objects.risks[self._current_difficulty_star + 1]):set_alpha(1)
-	gui_panel:child(self._data.gui_objects.risks[self._current_difficulty_star + 1]):set_color(tweak_data.screen_colors.risk)
+	local risk_name = self._data.gui_objects.risks[self._current_difficulty_star + 1]
+	local risk_icon = risk_name and gui_panel:child(risk_name)
+	if alive(risk_icon) then
+		risk_icon:set_alpha(1)
+		risk_icon:set_color(tweak_data.screen_colors.risk)
+	end
 	managers.menu_component:post_event("count_1_finished")
 	self._counting_sound = false
 	self._wait_t = t + 0.5
