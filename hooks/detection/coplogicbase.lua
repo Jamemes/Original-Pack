@@ -514,3 +514,21 @@ function CopLogicBase.upd_suspicion_decay(data)
         return native_suspicion_decay(data)
     end
 end
+
+
+-- U2 footstep alerts are blocked by walls. The 250.1 decompiled branch
+-- references an unavailable 'data' local in this static method; it was
+-- never exercised while the modern player stopped emitting footstep alerts.
+-- Use the original World raycast only for the restored alert type.
+local native_alert_obstructed = CopLogicBase._chk_alert_obstructed
+function CopLogicBase._chk_alert_obstructed(my_listen_pos, alert_data)
+	if alert_data[1] ~= "footstep" then
+		return native_alert_obstructed(my_listen_pos, alert_data)
+	end
+	if not alert_data[2] or not alert_data[3] then
+		return false
+	end
+	local ray = World:raycast("ray", my_listen_pos, alert_data[2], "slot_mask",
+		managers.slot:get_mask("AI_visibility"), "ray_type", "ai_vision", "report")
+	return ray and true or false
+end

@@ -2,7 +2,7 @@
   "name": "Original Pack: Update 2",
   "description": "PAYDAY 2 Update 2 recreation for modern PAYDAY 2; isolated progress slot and matchmaking pool.",
   "author": "James",
-  "version": "0.1.17-dev",
+  "version": "0.1.18-dev",
   "priority": "-11",
   "color": "0 1 1",
   "hooks": [
@@ -369,6 +369,22 @@
     {
       "hook_id": "lib/managers/hud/hudlootscreen",
       "script_path": "hooks/hud_u2/hudlootscreen.lua"
+    },
+    {
+      "hook_id": "lib/units/props/carrydata",
+      "script_path": "hooks/team_ai/no_bag_catch.lua"
+    },
+    {
+      "hook_id": "lib/units/enemies/cop/copmovement",
+      "script_path": "hooks/team_ai/no_bag_movement.lua"
+    },
+    {
+      "hook_id": "lib/managers/mission/elementspawnenemygroup",
+      "script_path": "hooks/no_cloakers/elementspawnenemygroup.lua"
+    },
+    {
+      "hook_id": "lib/managers/mission/elementenemyprefered",
+      "script_path": "hooks/no_cloakers/elementenemyprefered.lua"
     }
   ]
 }

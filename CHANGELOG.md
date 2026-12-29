@@ -155,3 +155,11 @@
 - Fix the TAB statistics screen crash when `get_xp_dissected` returns both the XP total and its breakdown. Capture only the total before calling `tonumber`, preserving the classic estimated XP and level-up presentation.
 - Tint Update 2 lobby Drop-in and Team AI tickboxes blue, with half opacity when unselected and full opacity when highlighted. Preserve native disabled styles, texture rectangles and numeric callbacks; leave unrelated menu toggles unchanged.
 - Extend the actual TAB show/hide lifecycle regression with the two-value XP contract, level-up and missing-XP cases, and exercise lobby toggle reload/highlight/fade and disabled states.
+
+## 0.1.18-dev - Classic sprint alerts, team AI bags and enemy entry points
+
+- Restore Update 2's sprint footstep event with its original movement thresholds, 450-unit full-input radius, head-height origin, civilian/enemy access filter and pre-assault gating. Preserve current movement synchronization and the native immediate civilian/guard alert callbacks. Restore the historical wall obstruction check for footsteps without altering other alert types.
+- Disable the later team AI bag-catching/pickup behavior on host and clients, including direct and replicated bag links and AI carry state. Keep player bag interactions, enemy loot theft, physics, expiry and cleanup native.
+- Block the ten confirmed modern vent, manhole, hatch and crawl-out enemy spawn redirects. Exclude those points from mixed/empty ambient, direct, forced and preferred spawn lists before group scheduling; retain ordinary points and native mission outputs. Keep existing no-Cloaker and guarded group-spawn logic intact.
+- Regression tests exercise native movement, alert propagation and civilian/guard response; bag catch and network link entrypoints; and direct, ordered, random, preferred and queued group spawns. Map-specific unlabelled spawn points and live game rendering remain unverified.
+- Validation: 46 standalone Lua suites, 191 syntax checks, 95 unique manifest hooks, and valid static dofile references.

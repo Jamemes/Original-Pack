@@ -269,4 +269,31 @@ test("modern spawn scheduling keeps native two-pass per-type ceiling",function()
  m:_upd_group_spawning()
  eq(calls,2);eq(task.units_remaining.CS_swat_MP5.amount,1);eq(#m._spawning_groups,1)
 end)
+test("vent/hatch point is skipped before produce, next eligible point completes actual group queue",function()
+ ModPath="./"
+ local idstrings={}
+function Idstring(s)
+ if type(s)=="table" then return s end
+ if not idstrings[s] then idstrings[s]={key=function()return s end} end
+ return idstrings[s]
+end
+ CopActionAct={_act_redirects={enemy_spawn={"e_sp_clk_up_manhole"}}}
+ ElementSpawnEnemyDummy={
+  init=function()end, value=function()end, enabled=function(self)return self._values.enabled end,
+  produce=function()error("blocked spawn reached native produce")end,on_executed=function()end
+ }
+ dofile("hooks/no_cloakers/elementspawnenemydummy.lua")
+ local bad=setmetatable({_values={enabled=true,spawn_action=1}},{__index=ElementSpawnEnemyDummy})
+ for _,kind in ipairs({"scripted_custom","u2_CS_swats"})do
+  local m,task=queued(51,kind,{type="assault_area",area={pos_nav_seg=1}})
+  table.insert(task.spawn_group.spawn_pts,1,{accessibility="any",mission_element=bad,delay_t=0,interval=1})
+  m:_upd_group_spawning()
+  assert(m._test_assigned)
+  eq(task.group.has_spawned,true);eq(#m._spawning_groups,0)
+ end
+ local m,task=queued(52,"u2_CS_swats",{type="assault_area",area={pos_nav_seg=1}})
+ task.spawn_group.spawn_pts[1].mission_element=bad
+ m:_upd_group_spawning()
+ eq(m._test_assigned,nil);eq(task.group.has_spawned,true);eq(m._groups[52],nil);eq(#m._spawning_groups,0)
+end)
 print(count.." U2 spawn and wave regression checks passed")
