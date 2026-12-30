@@ -1,0 +1,63 @@
+-- Keep native type definitions/IDs for old mission data, but block new and
+-- stale reservations, including the host RPC and delayed spawn execution.
+local grenade_id = "grenade_crate"
+local function clean_rebuy(self)
+	local assets = self._rebuy_assets and self._rebuy_assets.assets
+	if assets then
+		for i = #assets, 1, -1 do
+			if assets[i].type == grenade_id then table.remove(assets, i) end
+		end
+	end
+end
+
+local can_reserve = PrePlanningManager.can_reserve_mission_element
+function PrePlanningManager:can_reserve_mission_element(id, ...)
+	if id == grenade_id then return false, 3 end
+	return can_reserve(self, id, ...)
+end
+
+local is_disabled = PrePlanningManager.is_type_disabled
+function PrePlanningManager:is_type_disabled(id, ...)
+	if id == grenade_id then return true end
+	return is_disabled(self, id, ...)
+end
+
+for _, name in ipairs({"reserve_mission_element", "_server_reserve_mission_element", "client_reserve_mission_element", "execute"}) do
+	local original = PrePlanningManager[name]
+	PrePlanningManager[name] = function(self, id, ...)
+		if id == grenade_id then return end
+		return original(self, id, ...)
+	end
+end
+
+for _, name in ipairs({"get_can_rebuy_assets", "reserve_rebuy_mission_elements"}) do
+	local original = PrePlanningManager[name]
+	PrePlanningManager[name] = function(self, ...)
+		clean_rebuy(self)
+		return original(self, ...)
+	end
+end
+
+local sync_load = PrePlanningManager.sync_load
+function PrePlanningManager:sync_load(data, ...)
+	local state = data and data.PrePlanningManager
+	if state then
+		for id, entry in pairs(state.reserved_mission_elements or {}) do
+			if entry.pack and entry.pack[1] == grenade_id then
+				state.reserved_mission_elements[id] = nil
+			end
+		end
+		-- The native finished plan is a pair of tables indexed by location.
+		-- Remove legacy grenade map markers, preserving every other entry.
+		for _, group in ipairs(state.finished_preplan or {}) do
+			for location, entries in pairs(group) do
+				if type(location) == "number" and type(entries) == "table" then
+					for id, asset_type in pairs(entries) do
+						if asset_type == grenade_id then entries[id] = nil end
+					end
+				end
+			end
+		end
+	end
+	return sync_load(self, data, ...)
+end

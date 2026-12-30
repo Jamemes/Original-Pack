@@ -38,3 +38,6 @@ stamina.REGENERATE_TIME = 1
 stamina.MIN_STAMINA_THRESHOLD = 4
 stamina.JUMP_STAMINA_DRAIN = 2
 tweak_data.player.damage.REGENERATE_TIME = SystemInfo:platform() == Idstring("WIN32") and 2.7 or 2
+
+-- U2 default player interval was 0.35 seconds (250.1 defaults to 0.45).
+tweak_data.player.damage.MIN_DAMAGE_INTERVAL = 0.35

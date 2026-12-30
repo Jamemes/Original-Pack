@@ -213,3 +213,11 @@
 - Compare Update 2 and 250.1's call timing scripts. The civilian alert delay, call attempt/retry timing, police action delay, lost-visibility threshold and post-call loud transition are unchanged. Both versions delegate the actual call completion to an animation event. Leave gameplay timing unchanged rather than guessing a value without the original animation/state-machine assets or measured game logs.
 - Add an optional dedicated texture ID for the original U2 blackscreen skull artwork, with native fallback if the texture is absent or registration fails. Only the black mission introduction uses it; other difficulty icons remain native. The original texture file still needs to be supplied.
 - Extend the blackscreen regression for absent, failed and successfully registered original texture data. Test build only; published auto-updates are unchanged.
+
+## 0.1.26-dev - TEST ONLY: classic player dodge and bullet hit intervals
+
+- Verify U2's independent passive (5%/15%) and sprint (25%) dodge rolls and retain the armor-independent behavior already present in the mod. Dodge is evaluated before hit interval filtering and does not update the interval.
+- Restore the U2 0.35-second player damage interval (250.1 defaults to 0.45), strict comparison against the previous damage, and recording of actual armor plus health lost only after damage is applied. Suppression-rejected hits no longer start an interval; native bleedout processing already records actual loss.
+- Preserve the modern engine's damage eligibility, mission invulnerability, networking and explicit armor-piercing/suppression-bypass compatibility. No artificial dodge multiplier or guaranteed dodge streak is added.
+- Add entry-point regression tests for rapid bullet sequences, dodge roll order, interval boundaries, armor breaks, suppression and bleedout. Live game validation remains pending.
+- Remove the Gage grenade case from all normal mission asset purchases and preplanning locations. Prevent direct/client/server reservations and stale rebuy/sync entries, retaining the native definitions, shared placement points, other purchased assets, and mission-scripted equipment.

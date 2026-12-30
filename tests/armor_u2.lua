@@ -46,6 +46,7 @@ near(pm:body_armor_regen_multiplier(),.85*.75*.9)
 near(pm:stamina_multiplier(),2*1.5*1.3)
 eq(tweak_data.player.movement_state.stamina.STAMINA_INIT,20)
 near(tweak_data.player.damage.REGENERATE_TIME,2.7)
+near(tweak_data.player.damage.MIN_DAMAGE_INTERVAL,0.35)
 player._tweak_data_name="heavy"
 near(PlayerCarry._get_max_walk_speed(player,0),350*1.25*.76*1.2*.75)
 print("PASS: old armor tiers, movement states, network speed deduplication, independent dodge rolls, skill multipliers, stamina, regeneration and carry speed")

@@ -1,3 +1,10 @@
+-- Update 2 checked actual damage from the previous accepted hit, not the modern
+-- raw incoming amount plus a tolerance. Keep the original strict comparison.
+function PlayerDamage:_chk_dmg_too_soon(damage)
+	local next_allowed_dmg_t = type(self._next_allowed_dmg_t) == "number" and self._next_allowed_dmg_t or Application:digest_value(self._next_allowed_dmg_t, false)
+	return damage <= self._last_received_dmg and next_allowed_dmg_t > managers.player:player_timer():time()
+end
+
 function PlayerDamage:damage_bullet(attack_data)
 	if not self:_chk_can_take_dmg() then
 		return
@@ -12,6 +19,8 @@ function PlayerDamage:damage_bullet(attack_data)
 		pos = mvector3.copy(self._unit:movement():m_head_pos())
 	}
 
+	-- Roll before damage reduction, suppression and the hit interval, as in U2.
+	-- A dodge never advances the interval or records an incoming damage amount.
 	if managers.player:u2_roll_dodge(self._unit:movement():running()) then
 		if 0 < attack_data.damage then
 			self:_send_damage_drama(attack_data, attack_data.damage)
@@ -72,10 +81,6 @@ function PlayerDamage:damage_bullet(attack_data)
 		return
 	end
 
-	self._last_received_dmg = attack_data.damage
-	self._next_allowed_dmg_t = Application:digest_value(pm:player_timer():time() + self._dmg_interval, true)
-
-
 	if attack_data.attacker_unit:base()._tweak_table == "tank" then
 		managers.achievment:set_script_data("dodge_this_fail", true)
 	end
@@ -133,6 +138,12 @@ function PlayerDamage:damage_bullet(attack_data)
 	end
 
 	health_subtracted = health_subtracted + self:_calc_health_damage(attack_data)
+
+	-- U2 records the actual armor + health loss after the hit is processed.
+	-- A suppression-rejected hit does not start a new interval. Bleedout
+	-- remains handled by the native _bleed_out_damage, which already does this.
+	self._next_allowed_dmg_t = Application:digest_value(pm:player_timer():time() + self._dmg_interval, true)
+	self._last_received_dmg = health_subtracted
 
 	if not self._bleed_out and health_subtracted > 0 then
 		self:_send_damage_drama(attack_data, health_subtracted)
