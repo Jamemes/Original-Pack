@@ -2,7 +2,7 @@
   "name": "Original Pack: Update 2",
   "description": "PAYDAY 2 Update 2 recreation for modern PAYDAY 2; isolated progress slot and matchmaking pool. TEST BUILD - automatic updates disabled until approved for release.",
   "author": "James",
-  "version": "0.1.29-dev",
+  "version": "0.1.30-dev",
   "priority": "-11",
   "color": "0 1 1",
   "hooks": [
@@ -259,6 +259,10 @@
       "script_path": "hooks/team_ai/hostnetworksession.lua"
     },
     {
+      "hook_id": "lib/network/base/clientnetworksession",
+      "script_path": "hooks/team_ai/clientnetworksession.lua"
+    },
+    {
       "hook_id": "lib/managers/criminalsmanager",
       "script_path": "hooks/team_ai/criminalsmanager.lua"
     },
@@ -324,7 +328,7 @@
     },
     {
       "hook_id": "lib/network/handlers/unitnetworkhandler",
-      "script_path": "hooks/stealth_u2/hostage_network.lua"
+      "script_path": "hooks/team_ai/init_unitnetworkhandler.lua"
     },
     {
       "hook_id": "lib/units/weapons/grenades/quickflashgrenade",

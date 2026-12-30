@@ -35,13 +35,33 @@ local function sanitize(self)
 end
 
 for _, name in ipairs({"verify_dlc_items", "_verify_preferred_characters", "get_preferred_character",
- "get_preferred_character_string", "get_preferred_characters_list",
+ "get_preferred_characters_list",
  "num_preferred_characters", "outfit_string"}) do
  local native = BlackMarketManager[name]
  BlackMarketManager[name] = function(self, ...)
   sanitize(self)
   return native(self, ...)
  end
+end
+
+-- Native client sends this string to the host. If only Dallas is listed
+-- and occupied, a pre-fix host chooses at random from ALL modern characters.
+-- Advertise all four valid choices in preference order, without filling
+-- extra saved/UI preference slots. This also works with the old allocator.
+function BlackMarketManager:get_preferred_character_string()
+ sanitize(self)
+ local names, seen = {}, {}
+ local preferred = self._global and self._global._preferred_characters or {}
+ for _, name in ipairs(preferred) do
+  if is_original(name) and not seen[name] then
+   names[#names+1] = name
+   seen[name] = true
+  end
+ end
+ for _, name in ipairs(CriminalsManager.u2_original_character_names()) do
+  if not seen[name] then names[#names+1] = name end
+ end
+ return table.concat(names, " ")
 end
 
 local native_set = BlackMarketManager.set_preferred_character

@@ -242,3 +242,11 @@
 - Bundle the supplied original Update 2 risk skull texture, unchanged (64×64 DXT5 DDS), under the dedicated blackscreen texture ID. Retain the existing classic gold tint, layout, and native fallback.
 - Verify the included DDS header and actual asset path in the blackscreen regression. Other difficulty icons and the public updater remain unchanged.
 - Live Diesel 3 rendering remains to be verified.
+
+## 0.1.30-dev - TEST ONLY: original four playable characters, including clients
+
+- Restrict the native playable-character enumeration and automatic free-character selection to Dallas, Wolf, Chains and launch-era Hoxton. Keep native registry/asset definitions for compatibility with modern heists.
+- Advertise all four original IDs in the client's join preference string, preserving the user's actual saved preferences first. Older hosts no longer fall back to a later character when the preferred original is occupied.
+- Validate host-authoritative client join replies and subsequent peer handshakes; reject assignments outside the four-character roster or duplicate human identities using native failure/disconnect handling. Reject later-character unit synchronization from an incompatible host. Never locally rename a network character.
+- Add host allocation logs and regressions for older hosts, occupied Dallas, lobby/drop-in join replies, later or duplicate characters, and native unit synchronization.
+- Use this build on both host and clients for a consistent roster. The public release and updater are unchanged. Live multiplayer validation remains pending.

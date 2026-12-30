@@ -36,6 +36,17 @@ function CriminalsManager.u2_original_character_names()
  return names
 end
 
+-- This is the native playable selection API used by the Black Market,
+-- lobby allocator, peer-index helpers and menu-scene character previews.
+-- Keep tweak_data and the full internal registry for modern map references.
+function CriminalsManager.character_names()
+ return CriminalsManager.u2_original_character_names()
+end
+
+function CriminalsManager.get_num_characters()
+ return #u2_ai_names
+end
+
 function CriminalsManager.u2_is_original_character(name)
  return u2_ai_allowed[name] == true
 end
@@ -72,6 +83,11 @@ function CriminalsManager:u2_free_ai_character()
   if u2_available_ai(self, name) then available[#available+1] = name end
  end
  if #available > 0 then return available[math.random(#available)] end
+end
+
+-- Also cover native callers that bypass get_team_ai_character.
+function CriminalsManager:get_free_character_name()
+ return self:u2_free_ai_character()
 end
 
 -- Native get_team_ai_character also reads previous-stage Global.team_ai
