@@ -2,7 +2,7 @@
   "name": "Original Pack: Update 2",
   "description": "PAYDAY 2 Update 2 recreation for modern PAYDAY 2; isolated progress slot and matchmaking pool. TEST BUILD - automatic updates disabled until approved for release.",
   "author": "James",
-  "version": "0.1.33-dev",
+  "version": "0.1.34-dev",
   "priority": "-11",
   "color": "0 1 1",
   "hooks": [
@@ -285,6 +285,10 @@
     {
       "hook_id": "lib/network/matchmaking/networkmatchmakingepic",
       "script_path": "hooks/difficulties/matchmakingepic.lua"
+    },
+    {
+      "hook_id": "lib/managers/hud/hudchat",
+      "script_path": "hooks/hud_u2/hudchat.lua"
     },
     {
       "hook_id": "lib/managers/hud/hudteammate",

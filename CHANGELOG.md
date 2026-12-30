@@ -276,3 +276,10 @@
 - Restore the U2 suspicious-reaction branch for non-cool gangsters during casing on Rats day 2, in host-side whisper mode only. Accept the corresponding valid observer suspicion progress in the native local/husk synchronization path; retain all other reaction, verified-target and HUD restrictions.
 - Document the original Rats/Big Oil world and mission resource directories required for authentic map geometry, van placement and environmental lighting. Those serialized assets are not in the supplied Lua sources; do not attempt an unverified 32-bit to 64-bit resource overwrite.
 - All changes are test-only. Actual multiplayer HUD, NPC reactions, and map assets still need in-game verification.
+
+## 0.1.34-dev - TEST ONLY: original in-game chat
+
+- Restore Update 2's small shadow font for the SAY caption and received messages, and small no-shadow font for typed input, using the original scaled 14px menu size rather than the modern 20px PD2 chat font.
+- Restore the left-aligned 300px chat output, measured message heights, 10-row display and original gradient; remove later scroll decorations and badges. Keep native chat history scrolling, peer colors, fading, input/IME, channel registration, and networking.
+- Menu ChatGui already uses the original Update 2 20px PD2 font and layout, including wallet clearance. Leave it unchanged.
+- Add a regression for native input/message entrypoints, typography, line stacking, color ranges and repeat hook loading. Test build only; public metadata unchanged.
