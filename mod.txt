@@ -1,6 +1,6 @@
 {
   "name": "Original Pack: Update 2",
-  "description": "PAYDAY 2 Update 2 recreation for modern PAYDAY 2; isolated progress slot and matchmaking pool.",
+  "description": "PAYDAY 2 Update 2 recreation for modern PAYDAY 2; isolated progress slot and matchmaking pool. TEST BUILD - automatic updates disabled until approved for release.",
   "author": "James",
   "version": "0.1.23-dev",
   "priority": "-11",
@@ -409,14 +409,6 @@
     {
       "hook_id": "lib/units/equipment/sentry_gun/sentrygundamage",
       "script_path": "hooks/map_cleanup/sentrygundamage.lua"
-    }
-  ],
-  "updates": [
-    {
-      "identifier": "og_pack_update_2",
-      "host": {
-        "meta": "https://raw.githubusercontent.com/Jamemes/Original-Pack/legacy_meta/meta.json"
-      }
     }
   ]
 }

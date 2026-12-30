@@ -7,8 +7,13 @@ This working branch is based directly on the repository's `Update_2` branch, not
 - Base branch: `Update_2`
 - Base commit: `c16b8caa39b8d931fd4d4c723053f1ad22b9fa8f`
 - Compatibility audit target: PAYDAY 2 LuaJIT Complete `250.1`, commit `f5715bdb25303d18d08fe1d1a5e0f0d8b959fde6`
-- Release and auto-update branch: `Update_2`
-- Development branch: `Update_2-250.1-Recreation`
+- Release branch: `Update_2`
+- Development/testing branch: `Update_2-250.1-Recreation`
+- Public auto-update metadata: `legacy_meta/meta.json`
+
+**Release policy:** Changes remain in the development branch until James explicitly approves publication. The test manifest has no automatic updater. For each approved release restore the update identifier `og_pack_update_2` and publish the tested version to `Update_2`; set the public metadata download URL and patchnotes URL to the exact approved commit SHA, never an unpinned branch archive. The legacy entry is independent and must remain unchanged.
+
+Current approved download: [0.1.22-dev](https://github.com/Jamemes/Original-Pack/archive/1b4694dc32b7ca0ce9cd27896fe88561d9f339b1.zip).
 - [Player-facing changelog](RELEASE_NOTES.md)
 
 The source branch already contains the Update 2 gameplay/UI port, its own `mod.txt`, the integrated BlackMarket GUI, the old skill tree, Crime.net/contract/briefing interfaces, card-drop mask logic, equipment restrictions, and a compatibility report. Keep these files as the baseline; do not overlay the earlier experimental bootstrap/legacy UI dispatcher.
@@ -50,7 +55,7 @@ No fixed slot 90 allocation was found in the indexed public Lua source audit. Th
 ## Installation
 
 1. Remove older experimental folders named `PAYDAY2_Update2_Recreation` from `PAYDAY 2/mods/`.
-2. Download this branch as a ZIP and extract its contents as one folder under `PAYDAY 2/mods/`.
+2. For normal play download the pinned approved release above. Use a commit-pinned test archive only when explicitly testing. Extract its contents as one folder under `PAYDAY 2/mods/`.
 3. Confirm that the extracted folder contains `mod.txt` at its root.
 4. Start the game and check `mods/logs` / `mods/log.txt` for the matchmaking-key diagnostics.
 
