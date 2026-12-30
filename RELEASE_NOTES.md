@@ -1,4 +1,4 @@
-# Original Pack: Update 2 — v0.1.22-dev
+# Original Pack: Update 2 — v0.1.23-dev
 
 Experience the early days of PAYDAY 2 again, without having to install the original 2013 game. Original Pack recreates the gameplay, balance, progression and interface of Update 2 on modern PAYDAY 2 (targeted at Update 250.1), while keeping the current game’s heists and multiplayer infrastructure wherever possible.
 
@@ -7,7 +7,7 @@ Experience the early days of PAYDAY 2 again, without having to install the origi
 - Brings back the original 26-weapon arsenal, with classic weapon and attachment statistics, damage, accuracy, recoil, ammunition capacity, pickup rates, fire rates and shotgun falloff.
 - Restricts the available weapons and attachments to the Update 2 selection. Later weapons and incompatible attachments are excluded from the available arsenal and weapon-mod card rewards.
 - Restores the original fixed weapon fire modes; manual fire-mode switching is disabled. Modern throwables are disabled, and fists are the only selectable melee weapon.
-- Restores the original five deployables: Ammo Bag, Doctor Bag, ECM Jammer, Sentry Gun and Trip Mine. ECM jammers can no longer open ATMs, and ammunition pickups no longer replenish cable ties.
+- Restores the original five deployables: Ammo Bag, Doctor Bag, ECM Jammer, Sentry Gun and Trip Mine. ECM jammers can no longer open ATMs or display their ATM icon, and ammunition pickups no longer replenish cable ties.
 - Brings back the original Mastermind, Enforcer, Technician and Ghost skill trees with 84 classic skills, six tiers, original Basic/Aced costs and unlock requirements.
 - Restores classic armor protection, movement penalties, stamina, dodge and bag-carrying rules. Armor slows movement according to its original values without imposing a separate dodge penalty.
 
@@ -29,6 +29,8 @@ Experience the early days of PAYDAY 2 again, without having to install the origi
 - Restores three-step guard surrender in stealth: hands up, kneel, then cuffs. Living surrendered guards do not trigger a pager; dead guards retain the usual pager behavior.
 - Removes the ability to order tied hostages to follow or move.
 - Restores classic enemy combat balance, assault waves, special-unit limits and retreat behavior for the original enemy types. Known later Cloaker variants are replaced with ordinary enemies, and known vent/manhole/hatch enemy spawns are blocked. Modern scripted enemies and mission sequences remain available where required.
+- Removes the later automatic SWAT, ceiling and crate turrets, retaining special objective turrets and player sentries.
+- Removes anniversary statues, Enter the Gungeon collectibles, Gage packages, and Arbiter keys and cases from heists; regular contract items remain.
 - Restores classic police flashbang behavior, the blinding effect, tinnitus and directional hit feedback.
 - Team AI is limited to two bots from the original Dallas, Wolf, Chains and Hoxton crew. Restores classic AI health, regeneration and combat balance; bots no longer catch or carry bags, use modern flashbangs or provide later crew abilities. Four-player human co-op remains available.
 

@@ -29,3 +29,49 @@ function UseInteractionExt:sync_interacted(...)
 	end
 	return native_sync_interacted(self, ...)
 end
+
+-- Selection checks alone do not hide the world-space ECM icon.
+-- In 250.1 BaseInteractionExt:set_active(true) registers the unit and writes
+-- contour_opacity=1 even when can_select() is false. Force the disabled ATM
+-- interaction inactive so native cleanup unregisters it and makes it invisible.
+local native_set_active = BaseInteractionExt.set_active
+function BaseInteractionExt:set_active(active, sync, ...)
+	if is_atm_ecm(self) then
+		active = false
+	end
+	return native_set_active(self, active, sync, ...)
+end
+
+-- Native set_tweak_data can replace the interaction while it is active,
+-- including mission changes and network synchronization. Clear this one
+-- interaction immediately, without disabling the underlying ATM or its saw.
+local native_set_tweak_data = BaseInteractionExt.set_tweak_data
+function BaseInteractionExt:set_tweak_data(id, ...)
+	if id ~= "requires_ecm_jammer_atm" then
+		return native_set_tweak_data(self, id, ...)
+	end
+	native_set_tweak_data(self, id, ...)
+	if self._active then
+		self:remove_interact()
+		self:set_active(false)
+	end
+end
+
+-- Keep the separate ECM interaction's icon transparent even if a sequence
+-- explicitly refreshes or selects its contour. Normal ATM and door icons
+-- still use the game's own material colors and opacity.
+local native_set_contour = BaseInteractionExt.set_contour
+function BaseInteractionExt:set_contour(color, opacity, ...)
+	if is_atm_ecm(self) then
+		color, opacity = "standard_color", 0
+	end
+	return native_set_contour(self, color, opacity, ...)
+end
+
+local native_update_show_interact = BaseInteractionExt.update_show_interact
+function BaseInteractionExt:update_show_interact(...)
+	if is_atm_ecm(self) then
+		return
+	end
+	return native_update_show_interact(self, ...)
+end

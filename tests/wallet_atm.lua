@@ -74,7 +74,29 @@ test("already removed wallet and missing optional objects are safe",function()
 	assert(not Global.wallet_panel)
 end)
 local selected,used,synced,consumed=0,0,0,0
-BaseInteractionExt={can_select=function(self) selected=selected+1;return "native select" end,can_interact=function(self) used=used+1;return true end}
+-- Model the actual 250.1 BaseInteractionExt material/activation contract:
+-- native can_select is independent of active state; set_active writes
+-- contour_opacity from the current active state and handles registration.
+BaseInteractionExt={
+	can_select=function(self) selected=selected+1;return "native select" end,
+	can_interact=function(self) used=used+1;return true end,
+	set_active=function(self,active,sync)
+		self.registered = active
+		self._active = active
+		self.last_synced = sync and active
+		self:set_contour("standard_color")
+	end,
+	set_tweak_data=function(self,id)
+		self.tweak_data = id
+		self._tweak_data = {id=id}
+	end,
+	set_contour=function(self,color,opacity)
+		self.color=color
+		self.opacity=opacity or self._active and 1 or 0
+	end,
+	remove_interact=function(self) self.prompt_removed=true end,
+	update_show_interact=function(self) self.prompt_shown=true end
+}
 UseInteractionExt=setmetatable({sync_interacted=function(self) synced=synced+1;return "native sync" end,interact=function(self) if self:can_interact() then consumed=consumed+1;return true end end},{__index=BaseInteractionExt})
 assert(loadfile("hooks/interactions/disable_atm_ecm.lua"))()
 test("ECM ATM path blocked in selection, activation and synchronization before consumption",function()
@@ -89,5 +111,37 @@ test("ECM security doors, saw and normal ATM interactions remain native",functio
 		assert(item:can_select()=="native select" and item:can_interact()==true and item:interact()==true and item:sync_interacted()=="native sync")
 	end
 	assert(consumed==5 and synced==5)
+end)
+test("ATM ECM interaction cannot register or illuminate its world icon at mission activation",function()
+	local atm=setmetatable({tweak_data="requires_ecm_jammer_atm"},{__index=UseInteractionExt})
+	atm:set_active(true,true)
+	assert(atm._active==false and atm.registered==false and atm.last_synced==false and atm.opacity==0)
+	atm:set_contour("selected_color",1)
+	assert(atm.color=="standard_color" and atm.opacity==0)
+	atm:update_show_interact()
+	assert(not atm.prompt_shown)
+end)
+test("active interaction changed to ECM is removed and hidden, then normal ATM can reactivate",function()
+	local atm=setmetatable({tweak_data="atm_interaction"},{__index=UseInteractionExt})
+	atm:set_active(true,true)
+	assert(atm.registered and atm.opacity==1)
+	atm:set_tweak_data("requires_ecm_jammer_atm")
+	assert(not atm.registered and not atm._active and atm.opacity==0 and atm.prompt_removed)
+	atm:set_active(true) -- drop-in/network or mission reactivation
+	assert(not atm._active and atm.opacity==0)
+	atm:set_tweak_data("atm_interaction")
+	atm:set_active(true)
+	atm:set_contour("selected_color",0.5)
+	atm:update_show_interact()
+	assert(atm._active and atm.registered and atm.opacity==0.5 and atm.color=="selected_color" and atm.prompt_shown)
+end)
+test("ECM security doors and saw retain native contours and HUD",function()
+	for _,id in ipairs({"requires_ecm_jammer", "requires_ecm_jammer_double", "saw", "bank_open_interaction"}) do
+		local item=setmetatable({tweak_data=id},{__index=UseInteractionExt})
+		item:set_active(true,true)
+		item:set_contour("selected_color",0.75)
+		item:update_show_interact()
+		assert(item._active and item.last_synced and item.opacity==0.75 and item.color=="selected_color" and item.prompt_shown)
+	end
 end)
 print(count.." wallet/ATM regressions passed")
