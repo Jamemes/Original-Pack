@@ -200,3 +200,10 @@
 - Suppress SWAT, ceiling and crate automatic turret modules using the native disable and parent mission callbacks before they can fire; hide their models, including drop-in restoration. Keep ordinary vans, player sentries and dedicated objective AA/manned turrets.
 - Disable the ATM-specific ECM interaction's actual activation, contour and HUD prompt as well as its selection and use. Ordinary ATM/saw interactions and ECM security doors remain available.
 - Validation: 52 standalone Lua suites, 206 Lua syntax checks and the exact 250.1 ATM activation/contour regression passed. Actual per-map visuals, scripted turret sequences and multiplayer remain to be tested.
+
+## 0.1.24-dev - TEST ONLY: ATM model icon
+
+- Hide the exact ATM jammer child unit's `g_icon` and `g_icon_lod1` geometry independently from the native interaction contour (which was insufficient on its own). Keep the parent ATM, saw icon, ordinary interactions and the mission unit/sequence links intact.
+- Reapply the geometry hide at interaction initialization, activation, tweak-data changes and contour refresh. Add regression cases for both LODs, missing objects and unrelated doors.
+- The development build has no automatic-update entry and must not be promoted until explicitly approved. The public release remains pinned to 0.1.22-dev.
+- Validation: 52 standalone Lua test suites, including 12 wallet/ATM regressions; actual ATM model rendering must be checked in-game.

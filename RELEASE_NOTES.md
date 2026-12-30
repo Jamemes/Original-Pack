@@ -1,4 +1,4 @@
-# Original Pack: Update 2 — v0.1.23-dev
+# Original Pack: Update 2 — v0.1.24-dev (TEST ONLY)
 
 Experience the early days of PAYDAY 2 again, without having to install the original 2013 game. Original Pack recreates the gameplay, balance, progression and interface of Update 2 on modern PAYDAY 2 (targeted at Update 250.1), while keeping the current game’s heists and multiplayer infrastructure wherever possible.
 
@@ -7,7 +7,7 @@ Experience the early days of PAYDAY 2 again, without having to install the origi
 - Brings back the original 26-weapon arsenal, with classic weapon and attachment statistics, damage, accuracy, recoil, ammunition capacity, pickup rates, fire rates and shotgun falloff.
 - Restricts the available weapons and attachments to the Update 2 selection. Later weapons and incompatible attachments are excluded from the available arsenal and weapon-mod card rewards.
 - Restores the original fixed weapon fire modes; manual fire-mode switching is disabled. Modern throwables are disabled, and fists are the only selectable melee weapon.
-- Restores the original five deployables: Ammo Bag, Doctor Bag, ECM Jammer, Sentry Gun and Trip Mine. ECM jammers can no longer open ATMs or display their ATM icon, and ammunition pickups no longer replenish cable ties.
+- Restores the original five deployables: Ammo Bag, Doctor Bag, ECM Jammer, Sentry Gun and Trip Mine. ECM jammers can no longer open ATMs; the separate ECM marker model geometry is hidden in this test build, and ammunition pickups no longer replenish cable ties.
 - Brings back the original Mastermind, Enforcer, Technician and Ghost skill trees with 84 classic skills, six tiers, original Basic/Aced costs and unlock requirements.
 - Restores classic armor protection, movement penalties, stamina, dodge and bag-carrying rules. Armor slows movement according to its original values without imposing a separate dodge penalty.
 

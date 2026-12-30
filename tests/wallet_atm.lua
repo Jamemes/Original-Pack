@@ -77,7 +77,13 @@ local selected,used,synced,consumed=0,0,0,0
 -- Model the actual 250.1 BaseInteractionExt material/activation contract:
 -- native can_select is independent of active state; set_active writes
 -- contour_opacity from the current active state and handles registration.
+Idstring=function(value) return value end
 BaseInteractionExt={
+	init=function(self,unit)
+		self._unit=unit
+		self:set_tweak_data(self.tweak_data)
+		self:set_active(true)
+	end,
 	can_select=function(self) selected=selected+1;return "native select" end,
 	can_interact=function(self) used=used+1;return true end,
 	set_active=function(self,active,sync)
@@ -143,5 +149,50 @@ test("ECM security doors and saw retain native contours and HUD",function()
 		item:update_show_interact()
 		assert(item._active and item.last_synced and item.opacity==0.75 and item.color=="selected_color" and item.prompt_shown)
 	end
+end)
+-- In the Diesel asset name list the central ECM icon lives in a separate
+-- gen_prop_bank_atm_jammer unit. Its g_icon and g_icon_lod1 are independent
+-- geometry, while the parent's g_icon_saw meshes remain visible.
+local ATM_PATH="units/payday2/props/gen_prop_bank_atm_standing/"
+local function model(path, names)
+	local unit={objects={}}
+	for _,name in ipairs(names) do
+		unit.objects[name]={visible=true,set_visibility=function(self,visible) self.visible=visible end}
+	end
+	function unit:name() return path end
+	function unit:get_object(name) return self.objects[name] end
+	return unit
+end
+test("actual ECM child model icon and low LOD hidden, saw and device geometry retained",function()
+	local atm=model(ATM_PATH.."gen_prop_bank_atm_standing", {"g_icon_saw","g_icon_saw_lod1","g_body"})
+	local jammer=model(ATM_PATH.."gen_prop_bank_atm_jammer", {"g_icon","g_icon_lod1","g_ecm"})
+	local normal=setmetatable({tweak_data="atm_interaction"},{__index=UseInteractionExt})
+	normal:init(atm)
+	local child=setmetatable({tweak_data="requires_ecm_jammer_atm"},{__index=UseInteractionExt})
+	child:init(jammer)
+	assert(not child._active and not jammer.objects.g_icon.visible and not jammer.objects.g_icon_lod1.visible)
+	assert(jammer.objects.g_ecm.visible and normal._active)
+	for _,o in pairs(atm.objects) do assert(o.visible) end
+	-- An animation or game sequence can reset visibility before updating the
+	-- corresponding interaction; all subsequent interaction paths re-hide it.
+	jammer.objects.g_icon.visible=true
+	child:set_active(true)
+	assert(not jammer.objects.g_icon.visible)
+	jammer.objects.g_icon_lod1.visible=true
+	child:set_tweak_data("requires_ecm_jammer_atm")
+	assert(not jammer.objects.g_icon_lod1.visible)
+	jammer.objects.g_icon.visible=true
+	child:set_contour("selected_color",1)
+	assert(not jammer.objects.g_icon.visible)
+end)
+test("mesh hide is restricted to exact asset name; foreign g_icon objects untouched",function()
+	local foreign=model("units/test/mock_door", {"g_icon","g_icon_lod1"})
+	local item=setmetatable({tweak_data="requires_ecm_jammer"},{__index=UseInteractionExt})
+	item:init(foreign)
+	assert(foreign.objects.g_icon.visible and foreign.objects.g_icon_lod1.visible)
+	local missing_lod=model(ATM_PATH.."gen_prop_bank_atm_jammer", {"g_icon"})
+	local child=setmetatable({tweak_data="requires_ecm_jammer_atm"},{__index=UseInteractionExt})
+	child:init(missing_lod)
+	assert(not missing_lod.objects.g_icon.visible)
 end)
 print(count.." wallet/ATM regressions passed")
