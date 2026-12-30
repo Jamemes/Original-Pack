@@ -2,7 +2,7 @@
   "name": "Original Pack: Update 2",
   "description": "PAYDAY 2 Update 2 recreation for modern PAYDAY 2; isolated progress slot and matchmaking pool.",
   "author": "James",
-  "version": "0.1.23-dev",
+  "version": "0.1.22-dev",
   "priority": "-11",
   "color": "0 1 1",
   "hooks": [
@@ -389,26 +389,6 @@
     {
       "hook_id": "lib/managers/featuremanager",
       "script_path": "hooks/menu/startup_features.lua"
-    },
-    {
-      "hook_id": "lib/managers/sequencemanager",
-      "script_path": "hooks/map_cleanup/sequencemanager.lua"
-    },
-    {
-      "hook_id": "lib/tweak_data/gageassignmenttweakdata",
-      "script_path": "hooks/map_cleanup/gageassignmenttweakdata.lua"
-    },
-    {
-      "hook_id": "lib/managers/gageassignmentmanager",
-      "script_path": "hooks/map_cleanup/gageassignmentmanager.lua"
-    },
-    {
-      "hook_id": "lib/units/equipment/sentry_gun/sentrygunbase",
-      "script_path": "hooks/map_cleanup/sentrygunbase.lua"
-    },
-    {
-      "hook_id": "lib/units/equipment/sentry_gun/sentrygundamage",
-      "script_path": "hooks/map_cleanup/sentrygundamage.lua"
     }
   ],
   "updates": [
