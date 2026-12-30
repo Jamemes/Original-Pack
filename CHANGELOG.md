@@ -236,3 +236,9 @@
 - Prevent automatic AI selection from using a pending human's already-reserved identity. Keep the two-bot cap and explicit native custody/peer-replacement paths.
 - Filter older saved preferences, equipped character flags, and character cycling to the original crew without changing native character definitions, IDs, masks or the network protocol.
 - Add mocked host lobby/drop-in, old save and pending-player regression checks. Live multiplayer validation remains pending.
+
+## 0.1.29-dev - TEST ONLY: original blackscreen skull artwork
+
+- Bundle the supplied original Update 2 risk skull texture, unchanged (64×64 DXT5 DDS), under the dedicated blackscreen texture ID. Retain the existing classic gold tint, layout, and native fallback.
+- Verify the included DDS header and actual asset path in the blackscreen regression. Other difficulty icons and the public updater remain unchanged.
+- Live Diesel 3 rendering remains to be verified.

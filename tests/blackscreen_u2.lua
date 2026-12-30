@@ -6,6 +6,14 @@ local registrations, retrieves = 0, 0
 ModPath = "./"
 Idstring = function(s) return s end
 local custom_path = "guis/textures/pd2/originalpack_u2_blackscreen_risk"
+local bundled_path = "./assets/"..custom_path..".texture"
+-- Validate the actual included DDS, not just the registration mock.
+local bundled = assert(original_io_open(bundled_path, "rb"))
+local bytes = bundled:read("*a")
+bundled:close()
+assert(#bytes==4224 and bytes:sub(1,4)=="DDS ")
+assert(bytes:sub(13,20)==string.char(64,0,0,0,64,0,0,0))
+assert(bytes:sub(85,88)=="DXT5")
 DB = {
  has = function(_, typ, id) assert(typ=="texture" and id==custom_path); return db_present end,
  create_entry = function(_, typ, id, file)
@@ -20,7 +28,7 @@ TextureCache = { retrieve=function(_, id, mode)
 end }
 io.open = function(path, mode)
  if path=="./assets/"..custom_path..".texture" and mode=="rb" then
-  if installed then return {close=function()end} end
+  if installed then return original_io_open(path, mode) end
   return nil
  end
  return original_io_open(path, mode)
