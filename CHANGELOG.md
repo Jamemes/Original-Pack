@@ -283,3 +283,8 @@
 - Restore the left-aligned 300px chat output, measured message heights, 10-row display and original gradient; remove later scroll decorations and badges. Keep native chat history scrolling, peer colors, fading, input/IME, channel registration, and networking.
 - Menu ChatGui already uses the original Update 2 20px PD2 font and layout, including wallet clearance. Leave it unchanged.
 - Add a regression for native input/message entrypoints, typography, line stacking, color ranges and repeat hook loading. Test build only; public metadata unchanged.
+
+## 0.1.35-dev - TEST ONLY: classic non-seasonal menu scene
+
+- Skip modern perpetual-event menu decoration creation, including Christmas tree, snow, gifts, confetti and other event-only scene units/effects. Retain native cleanup on every menu refresh and keep the normal background, character previews and event gameplay managers untouched.
+- Addresses the reported white Christmas tree immediately before a menu crash; the exact crash cause and native launch remain unverified pending the crash log.

@@ -213,3 +213,7 @@ On Rats day 2, the original suspicious reaction no longer requires a cool gangst
 ## Original in-game chat (0.1.34-dev, test)
 
 The historical HUDChat used `fonts/font_small_shadow_mf` for the SAY label and received messages, `fonts/font_small_noshadow_mf` for typed input, and the scaled `menu.small_font_size` (nominal 14). The modern game uses the 20px PD2 font for both. The recreation now restores the original fonts, left alignment, measured message stacking and unobtrusive output while retaining native chat input, history and networking. The original menu/lobby ChatGui genuinely used the 20px PD2 font, so its existing classic layout and wallet clearance are preserved.
+
+## Non-seasonal classic menu (0.1.35-dev, test)
+
+The modern menu's `setup_event_units` can spawn the Christmas tree, snow, gifts and effects as soon as the main menu loads or an event refreshes. Update 2 did not have this seasonal scene system. The recreation now calls only the native event cleanup and skips those decorations; the normal menu background and character previews remain intact. If the reported startup crash persists, provide a fresh PAYDAY 2 crash.txt and BLT log. The seasonal hook is not a confirmed diagnosis of the native crash.

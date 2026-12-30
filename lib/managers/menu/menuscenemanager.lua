@@ -3,6 +3,16 @@ Hooks:PostHook(MenuSceneManager, "_setup_bg", "Update_2.MenuSceneManager._setup_
 	self._menu_logo = World:spawn_unit(Idstring("units/menu/menu_scene/menu_logo"), Vector3(200, 0, -200), Rotation(180, 0, 0))
 end)
 
+-- Update 2 predates the perpetual-event menu decorations. The modern
+-- first-menu/event-refresh entry point spawns the seasonal tree, snow,
+-- gifts and effects (and can disable the default money effect). Keep the
+-- native cleanup path, but do not create any of those later assets.
+if type(MenuSceneManager.setup_event_units) == "function" then
+	function MenuSceneManager:setup_event_units()
+		self:remove_event_units()
+	end
+end
+
 -- Classic lobby presentation (Update 2, 2090684d).
 -- Keep the native 250.1 outfit/character replication, cosmetics, positioning
 -- and asset cleanup. Replace only the later prop/pose selection; the main
