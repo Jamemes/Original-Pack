@@ -225,3 +225,7 @@ For the reported `BLTAbstractDataStore::set_asynchronous_completion_callback cal
 ## Preplanning-only assets in the classic briefing (0.1.37-dev, test)
 
 Some modern stages have no entries in MissionAssetsManager because their assets are registered as mission elements in PrePlanningManager. The ASSETS tab now shows a compact preview of those registered enabled types and opens the native planning screen using its existing shared texture lifecycle. The map remains responsible for purchase cost, budget, player votes and position choice. Ordinary assets continue to use the classic asset list and purchase system; no map resources are changed.
+
+## Classic police hostage cap (0.1.38-dev, test)
+
+Update 2's CopLogicIdle.on_intimidated gates new police surrender on `police_hostage_count() < 1` before checking the aggressor's skill. The recreation restores that exact police-only, team-wide cap at the native GroupAIStateBase predicate. The modern surrender state accounts for a hostage immediately, so its slot is reserved while the animation proceeds and released through normal death, escape, trade or conversion. Civilians and existing converted cops do not consume the slot. Native network synchronization and skill checks are unchanged.

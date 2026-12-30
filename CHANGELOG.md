@@ -300,3 +300,8 @@
 - On modern Preplanning-only stages with no visible legacy MissionAssets entries, show the actual enabled Preplanning types and an entry button in the classic ASSETS tab. Use native map reservation/voting instead of manufacturing incompatible legacy purchase IDs.
 - Share map texture loading, readiness, mouse/confirm input and cleanup with the existing PREPLANNING tab. Keep standard mission assets and purchases unchanged on maps with them.
 - Respect disabled types, including grenade crate, and retain native planning prices and placement restrictions.
+
+## 0.1.38-dev - TEST ONLY: original police hostage limit
+
+- Restore Update 2's team-wide `police_hostage_count() < 1` gate through the modern GroupAIStateBase admission predicate. Domination skill ownership does not increase the cap, and civilian hostages and converted cops do not occupy it.
+- Preserve native surrender, release, conversion and network bookkeeping. Modern code counts surrendered cops from the start of intimidation rather than only after cuffs; this prevents multiple concurrent police captures.
