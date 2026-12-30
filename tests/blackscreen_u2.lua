@@ -1,5 +1,30 @@
 -- Run from mod root: texlua tests/blackscreen_u2.lua
 local host, spree, active, stars = true, false, true, 0
+local original_io_open = io.open
+local installed, db_present, fail_register = false, false, false
+local registrations, retrieves = 0, 0
+ModPath = "./"
+Idstring = function(s) return s end
+local custom_path = "guis/textures/pd2/originalpack_u2_blackscreen_risk"
+DB = {
+ has = function(_, typ, id) assert(typ=="texture" and id==custom_path); return db_present end,
+ create_entry = function(_, typ, id, file)
+  assert(typ=="texture" and id==custom_path and file=="./assets/"..custom_path..".texture")
+  registrations=registrations+1
+  if fail_register then error("test DB failure") end
+  db_present=true
+ end
+}
+TextureCache = { retrieve=function(_, id, mode)
+ assert(id==custom_path and mode=="NORMAL"); retrieves=retrieves+1; return true
+end }
+io.open = function(path, mode)
+ if path=="./assets/"..custom_path..".texture" and mode=="rb" then
+  if installed then return {close=function()end} end
+  return nil
+ end
+ return original_io_open(path, mode)
+end
 math.round = function(v)return math.floor(v+0.5)end
 utf8 = utf8 or {}; utf8.to_upper = string.upper
 Network = {is_server=function()return host end}
@@ -69,6 +94,19 @@ for n=0,3 do
   assert(panel.children[2]:bottom()==risk:top() and panel.children[2]:center_x()==risk:center_x())
  end
 end
+-- No extract supplied: keep current native art and never try to register.
+assert(registrations==0 and retrieves==0)
+-- File supplied but DB registration fails: retain native art rather than a missing texture.
+installed=true;fail_register=true;stars=3;hud:set_job_data()
+assert(registrations==1 and retrieves==0)
+assert(parent:child("job_panel").children[1].children[1].opts.texture=="guis/textures/pd2/risklevel_blackscreen")
+-- Original extracted file available: custom DB entry only, once, and use for all skulls.
+fail_register=false;stars=2;hud:set_job_data()
+assert(registrations==2 and retrieves==1)
+for _,b in ipairs(parent:child("job_panel").children[1].children) do assert(b.opts.texture==custom_path) end
+stars=3;hud:set_job_data();assert(registrations==2 and retrieves==1)
+for _,b in ipairs(parent:child("job_panel").children[1].children) do assert(b.opts.texture==custom_path) end
+io.open=original_io_open
 active=false;hud:set_job_data();assert(not parent:child("job_panel"))
 hud:set_loading_text_status(0);assert(not parent:child("loading_text").visible and not parent:child("skip_text").visible)
 hud:set_loading_text_status("wait_for_peers");assert(not parent:child("skip_text").visible)
@@ -80,4 +118,4 @@ dofile("hooks/hud_u2/ingamewaitingforplayers.lua")
 local state=setmetatable({},{__index=IngameWaitingForPlayersState})
 spree=false;state:_create_blackscreen_loading_icon();assert(not state.icon)
 spree=true;state:_create_blackscreen_loading_icon();assert(state.icon)
-print("PASS U2 pre-mission screen: no Normal label, 1–3 classic gold skulls, correct layout, skip readiness, no modern loading icon/percentage, native special modes")
+print("PASS U2 pre-mission screen: optional original skull asset, native fallback, no Normal label, 1–3 classic gold skulls, correct layout, skip readiness, no modern loading icon/percentage, native special modes")

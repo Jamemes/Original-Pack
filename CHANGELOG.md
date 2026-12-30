@@ -207,3 +207,9 @@
 - Reapply the geometry hide at interaction initialization, activation, tweak-data changes and contour refresh. Add regression cases for both LODs, missing objects and unrelated doors.
 - The development build has no automatic-update entry and must not be promoted until explicitly approved. The public release remains pinned to 0.1.22-dev.
 - Validation: 52 standalone Lua test suites, including 12 wallet/ATM regressions; actual ATM model rendering must be checked in-game.
+
+## 0.1.25-dev - TEST ONLY: optional original blackscreen skull texture
+
+- Compare Update 2 and 250.1's call timing scripts. The civilian alert delay, call attempt/retry timing, police action delay, lost-visibility threshold and post-call loud transition are unchanged. Both versions delegate the actual call completion to an animation event. Leave gameplay timing unchanged rather than guessing a value without the original animation/state-machine assets or measured game logs.
+- Add an optional dedicated texture ID for the original U2 blackscreen skull artwork, with native fallback if the texture is absent or registration fails. Only the black mission introduction uses it; other difficulty icons remain native. The original texture file still needs to be supplied.
+- Extend the blackscreen regression for absent, failed and successfully registered original texture data. Test build only; published auto-updates are unchanged.

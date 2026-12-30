@@ -1,4 +1,4 @@
-# Original Pack: Update 2 — v0.1.24-dev (TEST ONLY)
+# Original Pack: Update 2 — v0.1.25-dev (TEST ONLY)
 
 Experience the early days of PAYDAY 2 again, without having to install the original 2013 game. Original Pack recreates the gameplay, balance, progression and interface of Update 2 on modern PAYDAY 2 (targeted at Update 250.1), while keeping the current game’s heists and multiplayer infrastructure wherever possible.
 
