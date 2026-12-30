@@ -267,3 +267,12 @@
 - Keep the original 512×512 atlas as the reproducible merge source; missing/disabled merged art falls back to the game's native atlas. Create disable_classic_cardback.txt in the mod root and restart to test the native fallback.
 - Add regressions for remote versus hosting locks, original native join error codes, both matchmaking attribute shapes, scoped cleanup, DDS block preservation and five Wren registration scenarios.
 - Live multiplayer rejoin and rendering still need testing. The public release and updater are unchanged.
+
+## 0.1.33-dev - TEST ONLY: classic teammate HUD and disabled later challenges
+
+- Hide the grenade panel whenever the native HUDManager restores gear after mask-on, respawn or drop-in. Keep native weapon/deployable/cable-tie visibility and grenade synchronization; hide the separate throwable widget in the waiting-for-player HUD.
+- Restore Update 2's floating human name label format NAME [LEVEL], with no Infamy icon; retain native action, interaction, bag and cheater labels. The original briefing/card-drop level parentheses remain unchanged.
+- Disable post-Update 2 challenge, daily/trophy, Tango/Arbiter, generic DLC Side Jobs and community event progress, reward claims and challenge-specific notifications. Keep ordinary platform achievements, existing saved claims, mission-state queries, safehouse coin income and normal heist rewards.
+- Restore the U2 suspicious-reaction branch for non-cool gangsters during casing on Rats day 2, in host-side whisper mode only. Accept the corresponding valid observer suspicion progress in the native local/husk synchronization path; retain all other reaction, verified-target and HUD restrictions.
+- Document the original Rats/Big Oil world and mission resource directories required for authentic map geometry, van placement and environmental lighting. Those serialized assets are not in the supplied Lua sources; do not attempt an unverified 32-bit to 64-bit resource overwrite.
+- All changes are test-only. Actual multiplayer HUD, NPC reactions, and map assets still need in-game verification.

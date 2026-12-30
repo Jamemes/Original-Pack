@@ -10,6 +10,21 @@ local function u2_is_gangster_mask_off(data, settings)
         and settings.id == "pl_mask_off_foe_combatant"
 end
 
+-- Rats day 2: U2's idle logic handled suspicious reactions even when the
+-- gangster was not cool. Keep this exception local to casing attention on
+-- alex_2; do not change masks, forced attention, or other maps' reactions.
+function CopLogicBase.u2_is_rats2_casing_suspicion(data, target)
+    local level_id = Global and Global.game_settings and Global.game_settings.level_id
+    local att = data and data.attention_obj
+    return level_id == "alex_2" and Network:is_server()
+        and managers.groupai:state():whisper_mode()
+        and att and not data.cool and not att.forced
+        and att.settings and u2_is_gangster_mask_off(data, att.settings)
+        and att.reaction == AIAttentionObject.REACT_SUSPICIOUS
+        and (att.is_local_player or att.is_husk_player) and alive(att.unit)
+        and (not target or att.unit == target)
+end
+
 local function u2_uncover_range(data, settings)
     return u2_is_gangster_mask_off(data, settings) and 90 or settings.uncover_range
 end

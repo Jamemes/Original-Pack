@@ -2,7 +2,7 @@
   "name": "Original Pack: Update 2",
   "description": "PAYDAY 2 Update 2 recreation for modern PAYDAY 2; isolated progress slot and matchmaking pool. TEST BUILD - automatic updates disabled until approved for release.",
   "author": "James",
-  "version": "0.1.32-dev",
+  "version": "0.1.33-dev",
   "priority": "-11",
   "color": "0 1 1",
   "hooks": [
@@ -385,6 +385,30 @@
     {
       "hook_id": "lib/managers/menu/stageendscreengui",
       "script_path": "hooks/hud_u2/stageendscreengui.lua"
+    },
+    {
+      "hook_id": "lib/managers/challengemanager",
+      "script_path": "hooks/challenges_u2/disable.lua"
+    },
+    {
+      "hook_id": "lib/managers/genericsidejobsmanager",
+      "script_path": "hooks/challenges_u2/disable.lua"
+    },
+    {
+      "hook_id": "lib/managers/sidejobgenericdlcmanager",
+      "script_path": "hooks/challenges_u2/disable.lua"
+    },
+    {
+      "hook_id": "lib/managers/tangomanager",
+      "script_path": "hooks/challenges_u2/disable.lua"
+    },
+    {
+      "hook_id": "lib/managers/sidejobeventmanager",
+      "script_path": "hooks/challenges_u2/disable.lua"
+    },
+    {
+      "hook_id": "lib/managers/customsafehousemanager",
+      "script_path": "hooks/challenges_u2/disable.lua"
     },
     {
       "hook_id": "lib/managers/hudmanagerpd2",

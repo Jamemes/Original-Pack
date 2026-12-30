@@ -132,6 +132,29 @@ function HUDTeammate:set_state(...)
 	hide(child(self._player_panel, "grenades_panel"))
 end
 
+-- The native grenade icon and amount updates may be called after spawning,
+-- resyncing or switching state. Never permit them to revive the parent.
+for _, method in ipairs({"set_grenades", "set_grenades_amount", "set_grenade_cooldown"}) do
+	local native = HUDTeammate[method]
+	if native then
+		HUDTeammate[method] = function(self, ...)
+			local result = native(self, ...)
+			hide(child(self._player_panel, "grenades_panel"))
+			return result
+		end
+	end
+end
+
+-- The separate modern waiting-for-drop-in panel has another throwable icon.
+local native_waiting = HUDTeammate.set_waiting
+if native_waiting then
+	function HUDTeammate:set_waiting(...)
+		local result = native_waiting(self, ...)
+		hide(child(self._wait_panel, "throw"))
+		return result
+	end
+end
+
 -- Classic total includes the rounds in the current magazine. Keep modern
 -- formatting for very large scripted ammo counts and optional panel parameter.
 function HUDTeammate:set_alt_ammo()
