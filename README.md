@@ -181,3 +181,7 @@ Compared the original Update 2 PlayerDamage / PlayerTweakData / UpgradesTweakDat
 ## Grenade crate purchase removal (0.1.26-dev, test)
 
 The exact modern mission asset and preplanning type is `grenade_crate`. Its stage list is emptied before mission assets are generated; the direct and synchronized purchase paths reject that ID. Preplanning points remove only that allowed type before registration, keeping other types (including shared ammo/doctor bag points), all native definitions and mission elements intact. Stale reservations and retry purchases are filtered. Other mission-scripted equipment is not removed.
+
+## Preplanning in the classic briefing (0.1.27-dev, test)
+
+On contracts with a native preplanning map, an additional PREPLANNING tab appears alongside the existing classic tabs. Select it and click the localized open-planning button (or confirm with a controller); the native planning interface opens after its textures are ready. The player is marked not ready before opening, and the briefing releases its texture references on close. Returning uses the native menu stack and retains the existing classic loadout and asset tabs. The grenade crate remains excluded. Normal contracts without planning data retain their original tab layout.

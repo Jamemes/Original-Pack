@@ -221,3 +221,10 @@
 - Preserve the modern engine's damage eligibility, mission invulnerability, networking and explicit armor-piercing/suppression-bypass compatibility. No artificial dodge multiplier or guaranteed dodge streak is added.
 - Add entry-point regression tests for rapid bullet sequences, dodge roll order, interval boundaries, armor breaks, suppression and bleedout. Live game validation remains pending.
 - Remove the Gage grenade case from all normal mission asset purchases and preplanning locations. Prevent direct/client/server reservations and stale rebuy/sync entries, retaining the native definitions, shared placement points, other purchased assets, and mission-scripted equipment.
+
+## 0.1.27-dev - TEST ONLY: preplanning in the classic mission briefing
+
+- Add a localized PREPLANNING tab to the classic briefing only for missions with native planning data. Keep DESCRIPTION, ASSETS, LOADOUT and TEAM LOADOUT intact, along with their original tab indices.
+- Use the existing native planning menu/map, peer reservation, budget, voting and return flow; preload map textures, release them when the briefing closes and unready the player before opening.
+- Support mouse click, confirm and the native controller planning shortcut. Prevent a loading click from toggling Ready. Fit localized captions using the classic compact tab layout.
+- Retain the 0.1.26-dev grenade case purchase restriction.

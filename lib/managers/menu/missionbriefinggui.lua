@@ -49,9 +49,9 @@ function MissionBriefingTabItem:init(panel, text, i)
 	self:deselect()
 end
 
-function MissionBriefingTabItem:reduce_to_small_font()
+function MissionBriefingTabItem:reduce_to_small_font(iteration)
 	self._tab_text:set_font(tweak_data.menu.pd2_small_font_id)
-	self._tab_text:set_font_size(tweak_data.menu.pd2_small_font_size)
+	self._tab_text:set_font_size(math.max(12, tweak_data.menu.pd2_small_font_size - (iteration or 0)))
 	local prev_item_title_text = self._main_panel:child("tab_text_" .. tostring(self._index - 1))
 	local offset = prev_item_title_text and prev_item_title_text:right() or 0
 	local x, y, w, h = self._tab_text:text_rect()
@@ -1117,6 +1117,8 @@ function TeamLoadoutItem:set_slot_outfit(slot, criminal_name, outfit)
 	})
 end
 
+dofile(ModPath .. "hooks/mission_assets/briefing_preplanning.lua")
+
 MissionBriefingGui = MissionBriefingGui or class()
 
 function MissionBriefingGui:init(saferect_ws, fullrect_ws, node)
@@ -1269,6 +1271,12 @@ function MissionBriefingGui:init(saferect_ws, fullrect_ws, node)
 		self._team_loadout_item = TeamLoadoutItem:new(self._panel, utf8.to_upper(managers.localization:text("menu_team_loadout")), 4)
 		table.insert(self._items, self._team_loadout_item)
 	end
+	-- Keep existing tab indices stable (reload_loadout uses index 3).
+	self._u2_preplanning_item = nil
+	if U2PreplanningItem:is_available() then
+		self._u2_preplanning_item = U2PreplanningItem:new(self._panel, #self._items + 1, self)
+		table.insert(self._items, self._u2_preplanning_item)
+	end
 	local max_x = self._panel:w()
 	if not managers.menu:is_pc_controller() then
 		local next_page = self._panel:text({
@@ -1288,7 +1296,9 @@ function MissionBriefingGui:init(saferect_ws, fullrect_ws, node)
 		self._next_page = next_page
 		max_x = next_page:left() - 5
 	end
-	if max_x < self._items[#self._items]._tab_text:right() then
+	if self._u2_preplanning_item then
+		self:_u2_fit_preplanning_tabs(max_x)
+	elseif max_x < self._items[#self._items]._tab_text:right() then
 		for i, tab in ipairs(self._items) do
 			tab:reduce_to_small_font()
 		end
@@ -1311,6 +1321,17 @@ function MissionBriefingGui:init(saferect_ws, fullrect_ws, node)
 	self._items[self._selected_item]:select(true)
 	self._enabled = true
 	self:flash_ready()
+end
+
+-- Use the original compact font path on planning maps; shrink further
+-- only if the localized tab captions would overlap the controller arrow.
+function MissionBriefingGui:_u2_fit_preplanning_tabs(max_x)
+	if not self._u2_preplanning_item then return end
+	max_x = max_x or (self._next_page and self._next_page:left() - 5 or self._panel:w())
+	for iteration = 0, math.max(0, tweak_data.menu.pd2_small_font_size - 12) do
+		for _, tab in ipairs(self._items) do tab:reduce_to_small_font(iteration) end
+		if self._items[#self._items]._tab_text:right() <= max_x then break end
+	end
 end
 
 function MissionBriefingGui:update(t, dt)
@@ -1507,6 +1528,9 @@ function MissionBriefingGui:mouse_pressed(button, x, y)
 	if button ~= Idstring("0") then
 		return
 	end
+	if self._u2_preplanning_item and self._u2_preplanning_item:activate_at(button, x, y) then
+		return self._selected_item
+	end
 	for index, tab in ipairs(self._items) do
 		local pressed, cost = tab:mouse_pressed(button, x, y)
 		if pressed == true then
@@ -1675,6 +1699,10 @@ function MissionBriefingGui:confirm_pressed()
 	if game_state_machine:current_state().blackscreen_started and game_state_machine:current_state():blackscreen_started() then
 		return false
 	end
+	if self._u2_preplanning_item and self._items[self._selected_item] == self._u2_preplanning_item then
+		self._u2_preplanning_item:open()
+		return true
+	end
 	if self._items[self._selected_item] then
 		local selected, cost = self._items[self._selected_item]:confirm_pressed()
 		if selected and type(selected) == "number" then
@@ -1727,6 +1755,11 @@ function MissionBriefingGui:special_btn_pressed(button)
 		self:on_ready_pressed()
 		return true
 	end
+	if button == Idstring("menu_toggle_pp_breakdown") and self._u2_preplanning_item
+		and (self._items[self._selected_item] == self._u2_preplanning_item or self._items[self._selected_item] == self._assets_item) then
+		self._u2_preplanning_item:open()
+		return true
+	end
 	return false
 end
 
@@ -1770,6 +1803,10 @@ function MissionBriefingGui:show()
 end
 
 function MissionBriefingGui:close()
+	if self._u2_preplanning_item then
+		self._u2_preplanning_item:release_textures()
+		self._u2_preplanning_item = nil
+	end
 	WalletGuiObject.close_wallet(self._safe_workspace:panel())
 	if self._panel and alive(self._panel) then
 		self._panel:parent():remove(self._panel)
@@ -1854,6 +1891,7 @@ function MissionBriefingGui:reload_loadout()
 	self._items[3] = nil
 	self._loadout_item = LoadoutItem:new(self._panel, utf8.to_upper(managers.localization:text("menu_loadout")), 3, loadout, loadout_data)
 	self._items[3] = self._loadout_item
+	self:_u2_fit_preplanning_tabs()
 	self:set_tab(self._node:parameters().menu_component_data.selected_tab, true)
 	self._items[self._selected_item]:select(true)
 	WalletGuiObject.set_wallet(self._safe_workspace:panel(), 10)
