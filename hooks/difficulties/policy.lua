@@ -43,5 +43,16 @@ function Policy.valid_filter(value)
 	return Policy.allowed(value) or tonumber(value) == -1 or tonumber(value) == 0
 end
 
+-- Matchmaking's own check also calls NarrativeTweakData:is_job_locked.
+-- That engine API is used for actual native/VR lock checks as well, so
+-- bypass only the added U2 hosting level gate while testing a remote lobby.
+function Policy.check_remote_lobby(fn, ...)
+	local narrative = tweak_data and tweak_data.narrative
+	if narrative and narrative.u2_with_remote_lobby_check then
+		return narrative:u2_with_remote_lobby_check(fn, ...)
+	end
+	return fn(...)
+end
+
 _G.OriginalPackUpdate2DifficultyPolicy = Policy
 return Policy

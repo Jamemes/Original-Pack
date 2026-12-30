@@ -25,7 +25,12 @@ if MenuCrimeNetContractInitiator then
 	local native = MenuCrimeNetContractInitiator.modify_node
 	function MenuCrimeNetContractInitiator:modify_node(original_node, data, ...)
 		policy.normalize(data)
-		local node = native(self, original_node, data, ...)
+		local node
+		if data and data.server then
+			node = policy.check_remote_lobby(native, self, original_node, data, ...)
+		else
+			node = native(self, original_node, data, ...)
+		end
 		local one_down = node and node:item("toggle_one_down")
 		if one_down then one_down:set_value("off"); one_down:set_visible(false) end
 		return node

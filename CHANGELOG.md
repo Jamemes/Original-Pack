@@ -258,3 +258,12 @@
 - Audit 61 bag-value keys and all 124 native carry definitions, plus 70 indexed later regular contracts at the four supported difficulties. Preserve classic job-class curves, player-level and crew bonuses, stage/final-job pay and no bag-count restriction. Fix direct contract estimates for variation wrappers with multi-day chains; retain modern job IDs, progression and mission objectives.
 - Add the full `ECONOMY_AUDIT.md` and regression coverage for 280 later-contract difficulty quotes, bag balance, level limits and final-day loot. Live heist loot quantities and completion-time balance still require in-game validation.
 - Test only; published auto-updates are unchanged.
+
+## 0.1.32-dev - TEST ONLY: rejoining active heists and card rendering
+
+- Fix the erroneous "Not available in VR" rejection on joining/rejoining an existing lobby. Native Steam matchmaking reads NarrativeTweakData:is_job_locked and maps lock code 5 to the heist-locked dialog. Scope the added Update 2 progression check to hosting and contract selection, not remote lobby validation or remote contract confirmation.
+- Preserve genuine native/VR lock checks, host reputation limits, public/private permission, drop-in state, supported difficulties, the networking protocol and original-character roster. Restore the scoped bypass even if a native check raises an error. Handle both native numeric-array and structured matchmaking attributes.
+- Fix blank card backs by eliminating the late Lua DB registration and texture-cache request. Merge only the old 128×180 DXT5 card-back blocks into the supplied modern 1024×512 atlas and register the existing native texture ID through the early SuperBLT Wren hook. All other atlas bytes, including the modern cosmetic skin card, remain identical; native card animation/rewards and classic face-category presentation remain.
+- Keep the original 512×512 atlas as the reproducible merge source; missing/disabled merged art falls back to the game's native atlas. Create disable_classic_cardback.txt in the mod root and restart to test the native fallback.
+- Add regressions for remote versus hosting locks, original native join error codes, both matchmaking attribute shapes, scoped cleanup, DDS block preservation and five Wren registration scenarios.
+- Live multiplayer rejoin and rendering still need testing. The public release and updater are unchanged.

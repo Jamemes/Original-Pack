@@ -12,9 +12,12 @@ end
 local class = NetworkMatchMakingEPIC
 if class then
 	local native=class.is_server_ok
-	if native then function class:is_server_ok(friends_only, room, attributes, is_invite)
-		if not attributes or not attributes.numbers or not policy.allowed(attributes.numbers[2]) then return false, 1 end
-		return native(self,friends_only,room,attributes,is_invite)
+	if native then function class:is_server_ok(friends_only, room, attributes, is_invite, ...)
+		-- Steam uses a structured attribute table, the base platform API
+		-- uses a raw numbers array. Preserve the native argument shape.
+		local numbers = type(attributes) == "table" and (attributes.numbers or attributes)
+		if type(numbers) ~= "table" or not policy.allowed(numbers[2]) then return false, 1 end
+		return policy.check_remote_lobby(native,self,friends_only,room,attributes,is_invite,...)
 	end end
 	local add=class.add_lobby_filter
 	if add then function class:add_lobby_filter(key,value,...)
