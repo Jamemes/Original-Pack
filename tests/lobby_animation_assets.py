@@ -27,6 +27,7 @@ assert 'DBManager.register_asset_hook(name, "animation")' in source
 assert 'hook.fallback = false' in source
 assert 'assets/x64/%(name).animation' in source
 assert 'disable_lobby_animations.txt' in source
+assert 'enable_lobby_animations.txt' in source
 assert '/assets/%(name).animation' not in source
 X64 = {
     1: (8640, 'c2a0f96023fcaaff41d84c49c1c042f0a3322d13d5d5c8200d02a846ef6f858e'),

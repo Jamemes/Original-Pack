@@ -288,3 +288,9 @@
 
 - Skip modern perpetual-event menu decoration creation, including Christmas tree, snow, gifts, confetti and other event-only scene units/effects. Retain native cleanup on every menu refresh and keep the normal background, character previews and event gameplay managers untouched.
 - Addresses the reported white Christmas tree immediately before a menu crash; the exact crash cause and native launch remain unverified pending the crash log.
+
+## 0.1.36-dev - TEST ONLY: native asset startup isolation
+
+- Default to native lobby animation data and native card atlas. Do not register either Wren plain-file override on normal startup, because SuperBLT's BLTAbstractDataStore aborts if the engine requests an asynchronous completion callback.
+- Keep the converted animation files, merged atlas, classic pose-selection and card UI scripts. Independent opt-in markers remain for controlled diagnosis only; a disable marker always takes precedence.
+- No map resources were replaced. Seasonal menu decorations remain disabled; exact failing asset is not identified by the provided log and runtime verification is pending.

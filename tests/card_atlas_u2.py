@@ -23,6 +23,7 @@ wren = (ROOT / "wren/lobby_animations_u2.wren").read_text()
 assert 'DBManager.register_asset_hook(cardAtlas, "texture")' in wren
 assert 'guis/textures/pd2/lootscreen/loot_cards"' in wren
 assert 'disable_classic_cardback.txt' in wren
+assert 'enable_classic_cardback.txt' in wren
 assert 'IO.info(cardFile) == "file"' in wren
 assert 'DB:create_entry' not in (ROOT / "hooks/hud_u2/hudlootscreen.lua").read_text()
 print("PASS: byte-identical old back and untouched modern atlas including cosmetic face; native early hook")

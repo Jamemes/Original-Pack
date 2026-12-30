@@ -1,5 +1,5 @@
--- The original card back is now part of a complete, modern-sized native
--- atlas, registered by the early Wren asset hook. Native HUDLootScreen
+-- The original card back is available in a complete modern-sized atlas.
+-- The Wren asset override is disabled by default for async-loader safety. Native HUDLootScreen
 -- initializes its own downcard/texture rect; no late DB entry or texture
 -- cache request can leave it using an unloaded custom texture ID.
 -- Keep native asynchronous multiplayer reward state; adapt classic reward faces.

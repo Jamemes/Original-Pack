@@ -28,6 +28,15 @@ static const char* io_card_missing =
 static const char* io_card_disabled =
   "class IO {\n static info(path) {\n  if (path.endsWith(\"disable_lobby_animations.txt\")) return \"none\"\n  return \"file\"\n }\n}\n"
   "class Logger {\n static log(message) {\n System.print(message)\n }\n}\n";
+static const char* io_default =
+  "class IO {\n static info(path) {\n  if (path.endsWith(\".txt\")) return \"none\"\n  return \"file\"\n }\n}\n"
+  "class Logger {\n static log(message) {\n System.print(message)\n }\n}\n";
+static const char* io_anim_only =
+  "class IO {\n static info(path) {\n  if (path.endsWith(\"disable_lobby_animations.txt\") || path.endsWith(\"disable_classic_cardback.txt\") || path.endsWith(\"enable_classic_cardback.txt\")) return \"none\"\n  return \"file\"\n }\n}\n"
+  "class Logger {\n static log(message) {\n System.print(message)\n }\n}\n";
+static const char* io_card_only =
+  "class IO {\n static info(path) {\n  if (path.endsWith(\"disable_lobby_animations.txt\") || path.endsWith(\"disable_classic_cardback.txt\") || path.endsWith(\"enable_lobby_animations.txt\")) return \"none\"\n  return \"file\"\n }\n}\n"
+  "class Logger {\n static log(message) {\n System.print(message)\n }\n}\n";
 static const char* db =
   "class Hook {\n"
   "  construct new(name,type) {\n _name = name\n _type = type\n _fallback = true\n }\n"
@@ -40,7 +49,7 @@ static const char* db =
 static const char* env = "class Environment {\n static mod_directory { \"mods/Renamed Original Pack\" }\n}\n";
 static WrenLoadModuleResult load(WrenVM* vm, const char* name) {
     WrenLoadModuleResult r = {0};
-    if (!strcmp(name,"base/native")) r.source = mode==4 ? io_card_disabled : (mode==3 ? io_card_missing : (mode==2 ? io_disabled : (mode==1 ? io_missing : io_full)));
+    if (!strcmp(name,"base/native")) r.source = mode==7 ? io_card_only : (mode==6 ? io_anim_only : (mode==5 ? io_default : (mode==4 ? io_card_disabled : (mode==3 ? io_card_missing : (mode==2 ? io_disabled : (mode==1 ? io_missing : io_full))))));
     else if (!strcmp(name,"base/native/DB_001")) r.source = db;
     else if (!strcmp(name,"base/native/Environment_001")) r.source = env;
     return r;
@@ -52,7 +61,7 @@ int main(int argc,char**argv) {
   FILE*f=fopen(argv[1],"rb"); if(!f)return 2;
   fseek(f,0,SEEK_END); long n=ftell(f); rewind(f);
   char*code=calloc(n+1,1); if(fread(code,1,n,f)!=(size_t)n)return 2; fclose(f);
-  for(mode=0;mode<5;mode++) {
+  for(mode=0;mode<8;mode++) {
     WrenConfiguration config; wrenInitConfiguration(&config);
     config.loadModuleFn=load;config.writeFn=out;config.errorFn=error;
     WrenVM*vm=wrenNewVM(&config);
@@ -69,8 +78,8 @@ int main(int argc,char**argv) {
       "var hook = DBManager.hooks[DBManager.hooks.count - 1]\n"
       "if (hook.name != \"guis/textures/pd2/lootscreen/loot_cards\" || hook.type != \"texture\" || hook.plain_file != \"mods/Renamed Original Pack/assets/guis/textures/pd2/lootscreen/loot_cards.texture\" || hook.fallback != false) Fiber.abort(\"incorrect native card atlas hook\")\n"
       "System.print(\"PASS: merged native loot card atlas replacement\")\n";
-    int animations = mode!=1 && mode!=2;
-    int card = mode==0 || mode==1;
+    int animations = mode==0 || mode==3 || mode==4 || mode==6;
+    int card = mode==0 || mode==1 || mode==7;
     char expected[256];
     snprintf(expected,sizeof(expected),"import \"base/native/DB_001\" for DBManager\nif (DBManager.hooks.count != %d) Fiber.abort(\"unexpected hook count\")\n",animations*4+card);
     if(wrenInterpret(vm,"counts",expected)!=WREN_RESULT_SUCCESS)return 4;
