@@ -115,7 +115,11 @@ end
 function MoneyManager:get_money_by_job(job_id,difficulty_id)
  local job=job_id and tweak_data.narrative:job_data(job_id)
  if not job then return 0,0,0 end
- return self:get_contract_money_by_stars((job.jc or 10)/10,math.max(0,(difficulty_id or 1)-1),#tweak_data.narrative:job_chain(job_id),job_id)
+ local narrative=tweak_data.narrative
+ local chain=narrative.u2_display_job_chain and narrative:u2_display_job_chain(job_id) or narrative:job_chain(job_id)
+ -- Native get_money_by_job receives payout difficulty index (risk + 1),
+ -- whereas JobManager's engine difficulty index is risk + 2.
+ return self:get_contract_money_by_stars(math.max(1,math.ceil((job.jc or 10)/10)),math.max(0,(difficulty_id or 1)-1),#chain,job_id)
 end
 -- Native HUD and loot hints use cash gross values; do not divide by modern offshore rate.
 function MoneyManager:get_secured_bonus_bags_money()

@@ -250,3 +250,11 @@
 - Validate host-authoritative client join replies and subsequent peer handshakes; reject assignments outside the four-character roster or duplicate human identities using native failure/disconnect handling. Reject later-character unit synchronization from an incompatible host. Never locally rename a network character.
 - Add host allocation logs and regressions for older hosts, occupied Dallas, lobby/drop-in join replies, later or duplicate characters, and native unit synchronization.
 - Use this build on both host and clients for a consistent roster. The public release and updater are unchanged. Live multiplayer validation remains pending.
+
+## 0.1.31-dev - TEST ONLY: later-heist economy review
+
+- Replace the blanket 30% modern-price conversion for later loot with explicit Update 2-scale bag values. All original bag values stay unchanged. Half meth is worth 300 versus 600 for full meth; alternate cash, gold and cocaine bags use the original values. Rare unique loot, vehicles and staged server rewards retain a moderate premium rather than dominating the entire payout.
+- Rebalance later loose-loot pickups (including casino slot payouts and cash buckets) to fixed, comparable original gross pickup values. Original pickups and explicit mission multipliers remain intact.
+- Audit 61 bag-value keys and all 124 native carry definitions, plus 70 indexed later regular contracts at the four supported difficulties. Preserve classic job-class curves, player-level and crew bonuses, stage/final-job pay and no bag-count restriction. Fix direct contract estimates for variation wrappers with multi-day chains; retain modern job IDs, progression and mission objectives.
+- Add the full `ECONOMY_AUDIT.md` and regression coverage for 280 later-contract difficulty quotes, bag balance, level limits and final-day loot. Live heist loot quantities and completion-time balance still require in-game validation.
+- Test only; published auto-updates are unchanged.

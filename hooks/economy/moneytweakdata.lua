@@ -205,9 +205,31 @@ Hooks:PostHook(MoneyTweakData, "init", "U2EconomyMoneyTweakData", function(self)
  local difficulty = self.difficulty_multiplier
  local payout = self.difficulty_multiplier_payout
  local old_bags = old.bag_values
- -- Later loot has no original value; extend in the approximate old money-bag ratio.
- for id,value in pairs(self.bag_values) do
-  if old_bags[id] == nil then self.bag_values[id] = value * 0.3 end
+ -- Later heists have no historical prices. Use explicit U2-scale values
+ -- for each 250.1 loot category, not a percentage of inflated modern prices.
+ -- The original categories below are untouched. The unique loot premium
+ -- is intentionally modest: repeatable bags remain at or below weapon value.
+ local later_bags = {
+  coke_pure=old_bags.weapons, meth_half=old_bags.meth/2,
+  samurai_suit=600, artifact_statue=600, mus_artifact_bag=150,
+  shells=350, turret=700, sandwich=150, cro_loot=600,
+  hope_diamond=1400, evidence_bag=150, vehicle_falcogini=1000,
+  warhead=700, unknown=450, safe=600, prototype=700,
+  faberge_egg=600, treasure=600, counterfeit_money=350,
+  box_unknown=450, black_tablet=600, masterpiece_painting=600,
+  master_server=700, lost_artifact=700, present=150,
+  mad_master_server_value_1=250, mad_master_server_value_2=500,
+  mad_master_server_value_3=750, mad_master_server_value_4=1000,
+  weapon_glock=350, weapon_scar=450, drk_bomb_part=700,
+  drone_control_helmet=700, toothbrush=150,
+  cloaker_gold=old_bags.gold, cloaker_money=old_bags.money, cloaker_cocaine=old_bags.coke,
+  diamond_necklace=300, vr_headset=300, women_shoes=150,
+  expensive_vine=450, ordinary_wine=150, robot_toy=150,
+  rubies=250, red_diamond=900, old_wine=300, garden_gnome=3,
+  ranc_weapon=old_bags.weapons, turret_part=350, corp_papers=150, corp_prototype=700
+ }
+ for id,value in pairs(later_bags) do
+  if self.bag_values[id] ~= nil then old_bags[id] = value end
  end
  -- Painting/circuit had no explicit bag value in U2 (used default).
  old_bags.weapon = old_bags.weapons
@@ -215,6 +237,20 @@ Hooks:PostHook(MoneyTweakData, "init", "U2EconomyMoneyTweakData", function(self)
  old_bags.circuit = old_bags.default
  -- Native small-loot stores final gross value instead of U2 raw value x100.
  for id,value in pairs(old.small_loot) do old.small_loot[id] = value * 100 end
+ -- Remove the difficulty-scaled modern loose-loot jackpots on later maps;
+ -- use comparable original pickup values (one bundle, a jewelry item,
+ -- a deposit box, or a larger ATM-sized reward). Keep mission multipliers.
+ local later_small = {
+  money_bundle_value=10000, ring_band=1500, mus_small_artifact=1500,
+  slot_machine_payout=22000, vault_loot_chest=5000,
+  vault_loot_diamond_chest=5000, vault_loot_banknotes=5000,
+  vault_loot_silver=3500, vault_loot_diamond_collection=2500,
+  vault_loot_trophy=2500, money_wrap_single_bundle_vscaled=1000,
+  spawn_bucket_of_money=10000, federali_medal=1500
+ }
+ for id,value in pairs(later_small) do
+  if self.small_loot[id] ~= nil then old.small_loot[id] = value end
+ end
  old.difficulty_multiplier = nil
  merge(self, old)
  self.difficulty_multiplier = difficulty
