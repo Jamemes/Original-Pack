@@ -1276,6 +1276,7 @@ function MissionBriefingGui:init(saferect_ws, fullrect_ws, node)
 	if U2PreplanningItem:is_available() then
 		self._u2_preplanning_item = U2PreplanningItem:new(self._panel, #self._items + 1, self)
 		table.insert(self._items, self._u2_preplanning_item)
+		self._u2_preplanning_item:show_asset_fallback(self._assets_item, managers.assets:get_all_asset_ids(true))
 	end
 	local max_x = self._panel:w()
 	if not managers.menu:is_pc_controller() then
@@ -1399,6 +1400,9 @@ end
 
 function MissionBriefingGui:create_asset_tab()
 	local asset_ids = managers.assets:get_all_asset_ids(true)
+	if self._u2_preplanning_item then
+		self._u2_preplanning_item:show_asset_fallback(self._assets_item, asset_ids)
+	end
 	local assets_names = {}
 	if 0 < #asset_ids then
 		self._fullscreen_asset_background_h = self._fullscreen_panel:gradient({
@@ -1528,7 +1532,7 @@ function MissionBriefingGui:mouse_pressed(button, x, y)
 	if button ~= Idstring("0") then
 		return
 	end
-	if self._u2_preplanning_item and self._u2_preplanning_item:activate_at(button, x, y) then
+	if self._u2_preplanning_item and (self._u2_preplanning_item:activate_at(button, x, y) or self._u2_preplanning_item:activate_asset_fallback(button, x, y)) then
 		return self._selected_item
 	end
 	for index, tab in ipairs(self._items) do
@@ -1564,6 +1568,7 @@ function MissionBriefingGui:mouse_moved(x, y)
 	for _, tab in ipairs(self._items) do
 		tab:mouse_moved(x, y)
 	end
+	if self._u2_preplanning_item then self._u2_preplanning_item:asset_fallback_mouse_moved(x, y) end
 	if self._ready_button:inside(x, y) or self._ready_tick_box:inside(x, y) then
 		if not self._ready_highlighted then
 			self._ready_highlighted = true
@@ -1699,7 +1704,7 @@ function MissionBriefingGui:confirm_pressed()
 	if game_state_machine:current_state().blackscreen_started and game_state_machine:current_state():blackscreen_started() then
 		return false
 	end
-	if self._u2_preplanning_item and self._items[self._selected_item] == self._u2_preplanning_item then
+	if self._u2_preplanning_item and (self._items[self._selected_item] == self._u2_preplanning_item or self._u2_preplanning_item:asset_fallback_selected()) then
 		self._u2_preplanning_item:open()
 		return true
 	end

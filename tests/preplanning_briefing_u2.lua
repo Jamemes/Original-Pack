@@ -13,7 +13,7 @@ local function widget(p,parent)
 	p=p or {}
 	local o={children={},_w=p.w or parent and parent._w or 500,_h=p.h or parent and parent._h or 300,_x=p.x or 0,_y=p.y or 0,_text=p.text or "",_parent=parent,_visible=p.visible~=false}
 	function o:panel(a) local v=widget(a,self);self.children[a and a.name or tostring(v)]=v;return v end
-	o.text=o.panel;o.bitmap=o.panel
+	function o:text(a) if a then return self:panel(a) else return self._text end end; o.bitmap=o.panel
 	function o:child(name) return self.children[name] end
 	function o:w() return self._w end
 	function o:h() return self._h end
@@ -50,7 +50,11 @@ local planning,skirmish,pc=true,false,true
 local immediately=false
 managers={
 	preplanning={has_current_level_preplanning=function() return planning end,
-		current_location_data=function() return {{texture="map1"},{texture="map1"},{texture="map2"}} end},
+		current_location_data=function() return {{texture="map1"},{texture="map1"},{texture="map2"}} end,
+        types_with_mission_elements=function() return {"ammo_bag","grenade_crate","medical_bag","missing"} end,
+        get_tweak_data_by_type=function(_,id) return id~="missing" and {} end,
+        is_type_disabled=function(_,id) return id=="grenade_crate" end,
+        get_type_name=function(_,id) return id=="ammo_bag" and "Ammo bag" or "Doctor bag" end},
 	skirmish={is_skirmish=function() return skirmish end},
 	localization={to_upper_text=function(_,s) return string.upper(s) end,get_default_macro=function() return "[A]" end},
 	menu={is_pc_controller=function() return pc end,open_node=function(_,node) eq(node,"preplanning");opens=opens+1 end},
@@ -73,6 +77,15 @@ eq(available,true)
 planning=false;eq(U2PreplanningItem:is_available(),false);planning=true
 skirmish=true;eq(U2PreplanningItem:is_available(),false);skirmish=false
 local item=U2PreplanningItem:new(briefing._panel,1,briefing)
+local assets_tab={_panel=widget(),_selected=false}
+briefing._assets_item=assets_tab
+managers.assets={get_all_asset_ids=function() return {} end}
+item:show_asset_fallback(assets_tab,{})
+assert(item._asset_button._text=="MENU_PP_LOADING")
+assert(item._asset_preview._text:find("Ammo bag",1,true))
+assert(item._asset_preview._text:find("Doctor bag",1,true))
+assert(not item._asset_preview._text:find("grenade",1,true))
+
 briefing._u2_preplanning_item=item;briefing._items={item};briefing._selected_item=1
 item._selected=true;item._panel:show()
 eq(requests,5)
@@ -95,4 +108,29 @@ pc=false;immediately=true
 local controller=U2PreplanningItem:new(widget(),1,briefing)
 assert(controller._ready);assert(controller._button._text:find("[A]",1,true))
 controller:release_textures();eq(released,10)
+-- Preplanning-only stage: share one texture lifecycle, preserve normal assets,
+-- and route mouse/keyboard from the actual old briefing handlers.
+pc=true; immediately=false
+local fallback=U2PreplanningItem:new(briefing._panel,1,briefing)
+briefing._items={assets_tab,fallback};briefing._selected_item=1
+briefing._u2_preplanning_item=fallback
+assets_tab._selected=true
+briefing:create_asset_tab()
+assert(fallback:asset_fallback_selected())
+local opens_before=opens
+local bx,by=fallback._asset_button._x+1,fallback._asset_button._y+1
+eq(briefing:mouse_pressed("0",bx,by),1);eq(opens,opens_before)
+eq(briefing:confirm_pressed(),true);eq(opens,opens_before)
+for _,cb in pairs(pending) do cb() end
+eq(fallback._asset_button._text,"MENU_PREPLANNING_ENTER")
+bx,by=fallback._asset_button._x+1,fallback._asset_button._y+1
+eq(briefing:mouse_pressed("0",bx,by),1);eq(opens,opens_before+1)
+eq(briefing:confirm_pressed(),true);eq(opens,opens_before+2)
+fallback:show_asset_fallback(assets_tab,{"standard_asset"})
+assert(not fallback:asset_fallback_selected())
+assert(not fallback:activate_asset_fallback("0",bx,by))
+fallback:show_asset_fallback(assets_tab,{})
+assert(fallback:asset_fallback_selected())
+fallback:release_textures()
+assert(not fallback:asset_fallback_selected());eq(released,15)
 print("PASS: planning availability, texture dedup and synchronous/asynchronous callbacks, real briefing mouse/confirm/controller input, unready and cleanup")

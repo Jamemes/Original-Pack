@@ -221,3 +221,7 @@ The modern menu's `setup_event_units` can spawn the Christmas tree, snow, gifts 
 ## Native asset startup isolation (0.1.36-dev, test)
 
 For the reported `BLTAbstractDataStore::set_asynchronous_completion_callback called - async unimplemented!` error, use the default native resource path. Neither Wren plain-file override is registered without its explicit enable marker. The older disable markers still take precedence. The old animation and card texture data remain in the mod as sources; ordinary classic Lua functionality is retained. Do not enable the experimental file hooks until native startup is confirmed. The log does not identify which asset caused the native abort.
+
+## Preplanning-only assets in the classic briefing (0.1.37-dev, test)
+
+Some modern stages have no entries in MissionAssetsManager because their assets are registered as mission elements in PrePlanningManager. The ASSETS tab now shows a compact preview of those registered enabled types and opens the native planning screen using its existing shared texture lifecycle. The map remains responsible for purchase cost, budget, player votes and position choice. Ordinary assets continue to use the classic asset list and purchase system; no map resources are changed.

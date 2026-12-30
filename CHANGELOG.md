@@ -294,3 +294,9 @@
 - Default to native lobby animation data and native card atlas. Do not register either Wren plain-file override on normal startup, because SuperBLT's BLTAbstractDataStore aborts if the engine requests an asynchronous completion callback.
 - Keep the converted animation files, merged atlas, classic pose-selection and card UI scripts. Independent opt-in markers remain for controlled diagnosis only; a disable marker always takes precedence.
 - No map resources were replaced. Seasonal menu decorations remain disabled; exact failing asset is not identified by the provided log and runtime verification is pending.
+
+## 0.1.37-dev - TEST ONLY: Preplanning-only briefing assets
+
+- On modern Preplanning-only stages with no visible legacy MissionAssets entries, show the actual enabled Preplanning types and an entry button in the classic ASSETS tab. Use native map reservation/voting instead of manufacturing incompatible legacy purchase IDs.
+- Share map texture loading, readiness, mouse/confirm input and cleanup with the existing PREPLANNING tab. Keep standard mission assets and purchases unchanged on maps with them.
+- Respect disabled types, including grenade crate, and retain native planning prices and placement restrictions.
