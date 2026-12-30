@@ -26,16 +26,38 @@ end
 CriminalsManager.MAX_NR_TEAM_AI = 2
 
 -- Update 2's four original characters. Keep their modern internal IDs,
--- assets and network identities. Humans retain the native full roster.
+-- assets and network identities. Host joins and AI use the same four IDs.
 local u2_ai_names = {"russian", "german", "spanish", "american"}
 local u2_ai_allowed = {russian=true, german=true, spanish=true, american=true}
 
-function CriminalsManager:is_u2_original_ai(name)
+function CriminalsManager.u2_original_character_names()
+ local names = {}
+ for i, name in ipairs(u2_ai_names) do names[i] = name end
+ return names
+end
+
+function CriminalsManager.u2_is_original_character(name)
  return u2_ai_allowed[name] == true
 end
 
+function CriminalsManager:is_u2_original_ai(name)
+ return CriminalsManager.u2_is_original_character(name)
+end
+
+-- A joining human's identity is already reserved in the peer roster even
+-- before CriminalsManager has registered a unit for that character.
+local function u2_reserved_for_peer(name)
+ local session = managers.network and managers.network:session()
+ if not session then return false end
+ for _, peer in pairs(session:all_peers() or {}) do
+  if peer:character() == name then return true end
+ end
+ local local_peer = session:local_peer()
+ return local_peer and local_peer:character() == name or false
+end
+
 local function u2_available_ai(self, name)
- if not u2_ai_allowed[name] then return false end
+ if not u2_ai_allowed[name] or u2_reserved_for_peer(name) then return false end
  local char = self:character_by_name(name)
  return char and not char.taken and not self:is_character_as_AI_level_blocked(name)
 end
@@ -54,7 +76,7 @@ end
 
 -- Native get_team_ai_character also reads previous-stage Global.team_ai
 -- entries, which may refer to a later character or a departed human.
--- Filter those before reserving a bot, without changing the human picker.
+-- Filter those before reserving a bot, including pending human joins.
 function CriminalsManager:get_team_ai_character(index)
  Global.team_ai = Global.team_ai or {}
  index = index or 1

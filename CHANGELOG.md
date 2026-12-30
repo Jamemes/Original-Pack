@@ -228,3 +228,11 @@
 - Use the existing native planning menu/map, peer reservation, budget, voting and return flow; preload map textures, release them when the briefing closes and unready the player before opening.
 - Support mouse click, confirm and the native controller planning shortcut. Prevent a loading click from toggling Ready. Fit localized captions using the classic compact tab layout.
 - Retain the 0.1.26-dev grenade case purchase restriction.
+
+## 0.1.28-dev - TEST ONLY: original character assignment in multiplayer
+
+- Fix the lobby and drop-in host character allocator, which previously selected later characters (including Ethan) when an original preference was occupied. Both player and bot assignment now use Dallas, Wolf, Chains and original Hoxton only.
+- Honor the joining player's free original preferences, then choose among the remaining original identities without duplicating an existing human. Preserve AI-to-human replacement on drop-in and reject an exhausted roster at the host peer-add boundary.
+- Prevent automatic AI selection from using a pending human's already-reserved identity. Keep the two-bot cap and explicit native custody/peer-replacement paths.
+- Filter older saved preferences, equipped character flags, and character cycling to the original crew without changing native character definitions, IDs, masks or the network protocol.
+- Add mocked host lobby/drop-in, old save and pending-player regression checks. Live multiplayer validation remains pending.

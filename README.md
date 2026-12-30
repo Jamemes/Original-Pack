@@ -185,3 +185,7 @@ The exact modern mission asset and preplanning type is `grenade_crate`. Its stag
 ## Preplanning in the classic briefing (0.1.27-dev, test)
 
 On contracts with a native preplanning map, an additional PREPLANNING tab appears alongside the existing classic tabs. Select it and click the localized open-planning button (or confirm with a controller); the native planning interface opens after its textures are ready. The player is marked not ready before opening, and the briefing releases its texture references on close. Returning uses the native menu stack and retains the existing classic loadout and asset tabs. The grenade crate remains excluded. Normal contracts without planning data retain their original tab layout.
+
+## Original multiplayer roster (0.1.28-dev, test)
+
+The original AI-only roster restriction did not cover the native host join allocator. Both native lobby and in-progress join states call `BaseNetworkSession:check_peer_preferred_character`; this now filters preferences and fallback selection to the original four internal names (`russian`, `german`, `spanish`, `american`). Human peer reservations are excluded even before their units spawn; bots remain available for native drop-in replacement. At the host peer-add boundary no fifth or duplicate human identity can be assigned. Later saved character preferences and character cycling are filtered while all native definitions, assets, protocol fields and mask inventory remain intact. The modern tutorial's scripted Dallas assignment is preserved.
