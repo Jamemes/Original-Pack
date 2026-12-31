@@ -2,7 +2,7 @@
   "name": "Original Pack: Update 2",
   "description": "PAYDAY 2 Update 2 recreation for modern PAYDAY 2; isolated progress slot and matchmaking pool. TEST BUILD - automatic updates disabled until approved for release.",
   "author": "James",
-  "version": "0.1.38-dev",
+  "version": "0.1.40-dev",
   "priority": "-11",
   "color": "0 1 1",
   "hooks": [
@@ -251,6 +251,10 @@
       "script_path": "hooks/economy/init.lua"
     },
     {
+      "hook_id": "lib/network/base/networkpeer",
+      "script_path": "hooks/ownership_u2/diagnostics.lua"
+    },
+    {
       "hook_id": "lib/network/base/basenetworksession",
       "script_path": "hooks/team_ai/basenetworksession.lua"
     },
@@ -376,7 +380,7 @@
     },
     {
       "hook_id": "lib/managers/missionmanager",
-      "script_path": "hooks/no_cloakers/missionmanager.lua"
+      "script_path": "hooks/maps_u2/init_mission.lua"
     },
     {
       "hook_id": "lib/utils/dev/editor/worlddefinition",

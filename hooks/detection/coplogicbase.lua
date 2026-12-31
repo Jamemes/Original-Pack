@@ -7,7 +7,7 @@ local mvec3_set_z = mvector3.set_z
 
 local function u2_is_gangster_mask_off(data, settings)
     return data.team and data.team.id == tweak_data.levels:get_default_team_ID("gangster")
-        and settings.id == "pl_mask_off_foe_combatant"
+        and (settings.id == "pl_mask_off_foe_combatant" or settings.op_u2_apartment == true)
 end
 
 -- Rats day 2: U2's idle logic handled suspicious reactions even when the

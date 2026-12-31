@@ -2455,7 +2455,9 @@ self.settings.civ_enemy_cbt.notice_delay_mul = 0.6 --1
 local update_2_mask_tweak = tweak_data.blackmarket and tweak_data.blackmarket.masks or {}
 
 for mask_id, mask_data in pairs(update_2_mask_tweak) do
-	if type(mask_data) == "table" and mask_data.unit and not mask_data.inaccessible then
+	if type(mask_data) == "table" and mask_data.unit and not mask_data.inaccessible
+        and not mask_data.unatainable and not mask_data.unattainable
+        and mask_data.name_id ~= "bm_msk_cheat_error" and mask_id ~= "character_locked" then
 		if not mask_data.pc and (not mask_data.pcs or #mask_data.pcs == 0) then
 			mask_data.pcs = {10, 20, 30, 40}
 		end

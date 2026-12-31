@@ -49,7 +49,7 @@ managers={
 }
 local function unit(i)
  local u={slot=i,poses={},redirects={},props={}}
- local machine={set_parameter=function(self,state,pose,value) eq(state,"idle_menu_state");eq(value,1);u.poses[#u.poses+1]=pose end}
+ local machine={set_parameter=function(self,state,pose,value) eq(state,"idle_menu_state");u.weights=u.weights or {};u.weights[pose]=value;if value==1 then u.poses[#u.poses+1]=pose end end}
  function u:play_redirect(name) self.redirects[#self.redirects+1]=name;return "idle_menu_state" end
  function u:anim_state_machine()return machine end
  function u:key()return self.slot end
@@ -213,12 +213,12 @@ for entry in manifest:gmatch("{[^{}]+}") do
  if entry:find('"hook_id"%s*:%s*"lib/managers/menu/menuscenemanager"') then path=entry:match('"script_path"%s*:%s*"([^"]+)"') end
 end
 assert(path);dofile(path);assert(posthook,"existing logo behavior lost")
--- Every slot retains its original peer-specific unarmed animation while
+-- Use the same unarmed poses on every peer while
 -- equipment/outfit packets still process as native, including Infamy rank.
 for i=1,4 do
  scene:set_lobby_character_out_fit(i,"packed",i==2 and 7 or 0)
  local u=scene._lobby_characters[i]
- eq(u.poses[#u.poses],"husk"..i)
+ eq(u.poses[#u.poses],"husk"..({3,2,3,4})[i])
  eq(u.redirects[#u.redirects],"idle_menu")
  eq(u.character,"network_character_"..i);eq(u.visible,true)
  eq(u.props.mask,outfit.mask.mask_id);eq(u.props.blueprint,outfit.mask.blueprint)
@@ -262,3 +262,20 @@ eq(MenuSceneManager.set_lobby_character_stance,old_stance)
 scene:set_lobby_character_stance(1,"ready")
 eq(u1.redirects[#u1.redirects],"ready")
 print("PASS: native lobby outfit API restores original four peer poses, no gun/card, native cleanup, cosmetics, position, rank and stale-peer handling; inventory/henchmen untouched")
+
+for local_id=1,4 do
+ session.local_peer=function()return {id=function()return local_id end}end
+ local poses={}
+ for i=4,1,-1 do
+  local u=scene._lobby_characters[i]
+  scene:set_lobby_character_out_fit(i,"packed",0)
+  local pose=u.poses[#u.poses]
+  assert(pose~="husk1" and pose=="husk"..(i==1 and 3 or i))
+  for j=1,4 do eq(u.weights["husk"..j],pose=="husk"..j and 1 or 0) end
+
+  local n=#u.redirects
+  scene:set_lobby_character_out_fit(i,"packed",0)
+  eq(#u.redirects,n)
+ end
+end
+print("PASS: consistent local idle for host/client 2-4, no forced crossed arms")

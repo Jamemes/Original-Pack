@@ -578,32 +578,17 @@ function BlackMarketManager:get_crafted_category(category)
 		return items
 	end
 
-	local needs_fallback = false
-	local fallback_id = category == "primaries" and "amcar" or "glock_17"
-
+	-- A menu query must never delete a saved weapon or broadcast an outfit.
+	local visible = {}
 	for slot, crafted in pairs(items) do
-		local weapon_id = crafted.weapon_id
-
-		if not weapon_id and crafted.factory_id then
-			weapon_id = managers.weapon_factory:get_weapon_id_by_factory_id(crafted.factory_id)
-		end
-
-		if not weapon_id or not UPDATE_2_WEAPONS[weapon_id] then
-			needs_fallback = needs_fallback or crafted.equipped
-			items[slot] = nil
-		end
+		local id = crafted.weapon_id or (crafted.factory_id and managers.weapon_factory:get_weapon_id_by_factory_id(crafted.factory_id))
+		if UPDATE_2_WEAPONS[id] then visible[slot] = crafted end
 	end
+	return visible
+end
 
-	if needs_fallback then
-		for slot, crafted in pairs(items) do
-			if crafted.weapon_id == fallback_id then
-				self:equip_weapon(category, slot)
-				break
-			end
-		end
-	end
-
-	return items
+function BlackMarketManager:u2_weapon_available(id)
+	return UPDATE_2_WEAPONS[id] == true
 end
 
 local _u2_get_sorted_deployables = BlackMarketManager.get_sorted_deployables
@@ -666,18 +651,6 @@ end
 -- Never allow later melee weapons to remain active in a migrated save.
 function BlackMarketManager:equipped_melee_weapon()
 	return "weapon"
-end
-
--- When the inventory finishes loading, purge unsupported crafted firearms
--- and let get_crafted_category equip the original default weapon if needed.
-local _u2_verify_dlc_items = BlackMarketManager.verify_dlc_items
-if _u2_verify_dlc_items then
-	function BlackMarketManager:verify_dlc_items(...)
-		local result = _u2_verify_dlc_items(self, ...)
-		self:get_crafted_category("primaries")
-		self:get_crafted_category("secondaries")
-		return result
-	end
 end
 
 -- Masks may enter the inventory only when LootDropManager is awarding a card drop.

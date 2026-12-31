@@ -18,16 +18,19 @@ Hooks:PostHook(GroupAITweakData, "init", "OriginalPack_U2_NoCloakerGroups", func
                 units[i] = replace(unit_name)
             end
         end
-        if name == "spooc" or name == "FBI_spooc" or category.special_type == "spooc" then
+        if name == "spooc" or name == "FBI_spooc" or category.special_type == "spooc"
+            or category.special_type == "medic" or name == "medic_M4" or name == "medic_R870" then
             categories[name] = deep_clone(regular)
             categories[name].special_type = nil
         end
     end
+    if self.special_unit_spawn_limits then self.special_unit_spawn_limits.medic = 0 end
     local visited = {}
     local function fix_entries(node)
         if type(node) ~= "table" or visited[node] then return end
         visited[node] = true
-        if node.unit == "spooc" or node.unit == "FBI_spooc" then
+        if node.unit == "spooc" or node.unit == "FBI_spooc"
+            or node.unit == "medic_M4" or node.unit == "medic_R870" then
             node.unit = "CS_swat_MP5"
             node.tactics = deep_clone(self._tactics and self._tactics.swat_rifle or {"ranged_fire", "provide_coverfire", "provide_support"})
         end

@@ -305,3 +305,24 @@
 
 - Restore Update 2's team-wide `police_hostage_count() < 1` gate through the modern GroupAIStateBase admission predicate. Domination skill ownership does not increase the cap, and civilian hostages and converted cops do not occupy it.
 - Preserve native surrender, release, conversion and network bookkeeping. Modern code counts surrendered cops from the start of intimidation rather than only after cuffs; this prevents multiple concurrent police captures.
+
+## 0.1.39-dev - Classic maps, equipment checks and spawn fixes, private test
+
+- Integrate 24 supplied U2 worlds with 69,367 placed objects, 23,359 brush placements and 27,174 mission elements. Use native 250.1 packages and navigation conversion.
+- Restore the gallery painting counter, dockworker police call branch, guard inspection at the three vault locations, Rats van and apartment volumes, Big Oil layout and Four Stores ATM transforms.
+- Scope the map switch by world path and level ID. Log active stage, fallback reason and unsupported brush counts. Keep both experimental Wren file hooks off by default.
+- Include conversion sources, script checks and an optional lighting package. See MAP_RESTORATION_ASSETS.md for compatibility details and live test cases.
+- Apply both Four Stores ATM transforms even when the game uses the modern continent. Keep placement IDs and existing mission triggers.
+- Replace scripted and group medics with regular SWAT and medic dozers with ordinary dozers. Enforce a zero medic limit when difficulty changes.
+- Validate mask and weapon definitions, package grants, materials, patterns, parts and skins against local entitlements before awards, purchase and equipment changes. Recheck equipped items when loading and assembling the outfit. Preserve locked builds and use stock equipment if all slots are occupied.
+- Convert legacy colour pairs to valid material channels. Add local reason logs for native anticheat events. Keep the game's verification and kick decisions intact.
+- Restore the seasonal menu tree. Draw intro skulls using the supplied U2 alpha mask with native atlas fallback. Use the multilingual medium font at compact size for Cyrillic chat.
+- Assign lobby clips 3, 2, 3 and 4 by slot to avoid crossed arms. Includes four converted x64 assets.
+- Align U2 magazine size, reserve, loose ammo, visibility curve, recoil, damage, aim speed, fire rate and reload multipliers. Isolate nested tables shared by modern weapons.
+- Add WEAPONS_U2.csv and tests/weapons_reference_u2.lua for the 26 historical player weapons, 266 historical part rows, 26 stock blueprints, 104 stat configurations and 31,512 pickup comparisons. The old Saiga 20-round magazine is missing from the modern factory.
+
+## 0.1.40-dev - Classic Cyrillic chat typography, private test
+
+- Match the Cyrillic-capable font size to the native U2 Latin font using the same sample glyph metrics at the current UI scale.
+- Add a soft black outline behind Cyrillic and mixed-script chat lines; preserve native Latin-only font, name/message colors, UTF-8, input selection, wrapping, scrolling and fading.
+- Keep all 0.1.39 map data, seasonal menu and other fixes. No new asset overrides or public updater changes.

@@ -3280,15 +3280,7 @@ function BlackMarketGui:populate_masks(data)
 		new_data.equipped = crafted.equipped
 		new_data.bitmap_texture = managers.blackmarket:get_mask_icon(guis_mask_id)
 		new_data.stream = false
-		local is_locked = tweak_data.lootdrop.global_values[new_data.global_value] and tweak_data.lootdrop.global_values[new_data.global_value].dlc and not tweak_data.dlc[new_data.global_value].free and not managers.dlc:has_dlc(new_data.global_value)
-		if not is_locked then
-			for _, part in pairs(crafted.blueprint) do
-				is_locked = tweak_data.lootdrop.global_values[part.global_value] and tweak_data.lootdrop.global_values[part.global_value].dlc and not tweak_data.dlc[part.global_value].free and not managers.dlc:has_dlc(part.global_value)
-				if is_locked then
-					break
-				end
-			end
-		end
+		local is_locked = not managers.blackmarket:crafted_mask_unlocked(i)
 		if is_locked then
 			new_data.unlocked = false
 			new_data.lock_texture = "guis/textures/pd2/lock_skill"
@@ -3666,7 +3658,7 @@ function BlackMarketGui:populate_buy_mask(data)
 		new_data.stream = true
 		local dlc = tweak_data.blackmarket.masks[new_data.name].dlc or managers.dlc:global_value_to_dlc(new_data.global_value)
 
-		if dlc and not managers.dlc:is_dlc_unlocked(dlc) then
+		if not managers.blackmarket:u2_item_owned("masks",new_data.name,new_data.global_value) then
 			new_data.unlocked = -math.abs(new_data.unlocked)
 			new_data.lock_texture = self:get_lock_icon(new_data)
 			local dlc_global_value = managers.dlc:dlc_to_global_value(dlc)
@@ -3847,7 +3839,6 @@ function BlackMarketGui:populate_choose_mask_mod(data)
 	local index = 1
 	local equipped_mod = managers.blackmarket:customize_mask_category_id(data.category)
 	local type_func = type
-	local hide_unavailable, dlc_unlock_id
 	for type, mods in pairs(data.on_create_data) do
 		new_data = {}
 		new_data.name = mods.id
@@ -3862,12 +3853,11 @@ function BlackMarketGui:populate_choose_mask_mod(data)
 		new_data.global_value = mods.global_value
 		local is_locked = false
 
-		if new_data.unlocked and type_func(new_data.unlocked) == "number" and tweak_data.lootdrop.global_values[new_data.global_value] and tweak_data.lootdrop.global_values[new_data.global_value].dlc and not managers.dlc:is_dlc_unlocked(new_data.dlc) then
+		if type_func(new_data.unlocked) == "number" and not managers.blackmarket:u2_item_owned(data.category,new_data.name,new_data.global_value) then
 			new_data.unlocked = -math.abs(new_data.unlocked)
 			new_data.lock_texture = self:get_lock_icon(new_data)
-			dlc_unlock_id = tweak_data.lootdrop.global_values[new_data.global_value].unlock_id or managers.dlc:get_unavailable_id(new_data.global_value)
-			hide_unavailable = managers.dlc:should_hide_unavailable(new_data.dlc)
-			new_data.dlc_locked = hide_unavailable and managers.dlc:get_unavailable_id(new_data.global_value) or dlc_unlock_id
+			local gv = tweak_data.lootdrop.global_values[new_data.global_value]
+			new_data.dlc_locked = gv and gv.unlock_id or "bm_menu_dlc_locked"
 			is_locked = true
 		end
 

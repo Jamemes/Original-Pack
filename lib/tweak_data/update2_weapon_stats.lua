@@ -405,20 +405,13 @@ local function apply_legacy_weapon_balance(self)
         return
     end
 
-    -- Replace the original stat lookup curves (and preserve late-game-only
-    -- reload/total-ammo lookups for the engine). The visibility port owns
-    -- concealment's multiplier table. Keep a fallback to modern entries at
-    -- indices above the legacy list for hidden modern items that are still
-    -- referenced internally; the sequence length remains the U2 maximum.
+    -- Use the same U2 visibility curve for assembled weapon stats and
+    -- the classic Black Market. Keep late-game-only indices as a fallback.
     for stat, values in pairs(legacy_lookups) do
-        if stat ~= "concealment" then
-            local vanilla = self.stats[stat]
-            local lookup = copy_table(values)
-            if vanilla then
-                setmetatable(lookup, {__index = vanilla})
-            end
-            self.stats[stat] = lookup
-        end
+        local vanilla = self.stats[stat]
+        local lookup = copy_table(values)
+        if vanilla then setmetatable(lookup, {__index = vanilla}) end
+        self.stats[stat] = lookup
     end
 
     local reload_neutral = index_for(self.stats.reload, 1)
@@ -427,6 +420,12 @@ local function apply_legacy_weapon_balance(self)
     for id, data in pairs(legacy_weapons) do
         local weapon = self[id]
         if weapon and weapon.stats then
+            -- Vanilla reuses some nested tables between weapons. Isolate
+            -- every branch we edit before applying historical deltas.
+            weapon.stats = copy_table(weapon.stats)
+            for _, key in ipairs({"stats_modifiers", "auto", "single", "fire_mode_data"}) do
+                weapon[key] = copy_table(weapon[key])
+            end
             for key, value in pairs(data) do
                 if key == "stats" then
                     -- Do not replace the full modern table: modern consumers
@@ -436,7 +435,7 @@ local function apply_legacy_weapon_balance(self)
                     end
                     weapon.stats.alert_size = value.suppression
                 elseif type(value) == "table" then
-                    weapon[key] = merge_fields(weapon[key], value)
+                    weapon[key] = merge_fields(copy_table(weapon[key]), value)
                 else
                     weapon[key] = value
                 end
@@ -480,7 +479,13 @@ local function apply_legacy_weapon_balance(self)
                     near_multiplier = 1, far_multiplier = 1
                 }
             end
-            weapon._u2_legacy_category = legacy_categories[id]
+            weapon.category = legacy_categories[id] -- classic inventory preview
+            weapon._u2_legacy_category = weapon.category
+            if id == "huntsman" or id == "new_raging_bull" or id == "saw" then
+                weapon.upgrade_blocks = {weapon = {"clip_ammo_increase"}}
+            else
+                weapon.upgrade_blocks = nil
+            end
             weapon._u2_legacy_weapon_balance = true
         end
     end

@@ -1,6 +1,14 @@
--- Update 2: loose ammo never grants cable ties. Keep 250.1's pickup flow,
--- including team health/ammo, projectile pickup, HUD messages and networking.
--- The chance/amount are native file-local constants, so override only _pickup.
+-- Ordinary drops in a classic loadout use the U2 two-weapon loop.
+-- Keep native special drops, fixed grants and unrelated weapon classes.
+local function classic_box(clip, selections)
+	if clip._projectile_id or clip._weapon_category or clip._ammo_count ~= nil then return false end
+	for _, weapon in pairs(selections) do
+		local base = weapon.unit:base()
+		local data = base.weapon_tweak_data and base:weapon_tweak_data()
+		if not data or not data._u2_legacy_weapon_balance then return false end
+	end
+	return true
+end
 
 function AmmoClip:_pickup(unit)
 	if self._picked_up then
@@ -13,7 +21,13 @@ function AmmoClip:_pickup(unit)
 	if not unit:character_damage():dead() and inventory then
 		local picked_up = false
 
-		if self._projectile_id then
+		local selections = inventory:available_selections()
+		local classic = classic_box(self, selections)
+		if classic then
+			for _, weapon in pairs(selections) do
+				picked_up = weapon.unit:base():add_ammo() or picked_up
+			end
+		elseif self._projectile_id then
 			if managers.blackmarket:equipped_projectile() == self._projectile_id and not player_manager:got_max_grenades() then
 				player_manager:add_grenade_amount(self._ammo_count or 1)
 
@@ -22,7 +36,7 @@ function AmmoClip:_pickup(unit)
 		else
 			local available_selections = {}
 
-			for i, weapon in pairs(inventory:available_selections()) do
+			for i, weapon in pairs(selections) do
 				if inventory:is_equipped(i) then
 					table.insert(available_selections, 1, weapon)
 				else
@@ -51,7 +65,7 @@ function AmmoClip:_pickup(unit)
 		if picked_up then
 			self._picked_up = true
 
-			if not self._projectile_id and not self._weapon_category then
+			if not classic and not self._projectile_id and not self._weapon_category then
 				self:_chk_loose_ammo_restore_health(unit)
 				self:_chk_loose_ammo_give_team()
 			elseif self._projectile_id then
@@ -66,7 +80,7 @@ function AmmoClip:_pickup(unit)
 			unit:sound():play(self._pickup_event or "pickup_ammo", nil, true)
 			self:consume()
 
-			if self._ammo_box then
+			if self._ammo_box and not classic then
 				player_manager:send_message(Message.OnAmmoPickup, nil, unit)
 			end
 

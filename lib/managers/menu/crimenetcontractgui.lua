@@ -193,12 +193,13 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 	})
 	self:make_fine_text(risk_title)
 	risk_title:set_top(math.round(self._contract_panel:h() * 0.5))
+	local difficulty_id = tonumber(job_data.difficulty_id) or (job_data.difficulty and tweak_data:difficulty_to_index(job_data.difficulty)) or 2
 	local menu_risk_id = "menu_risk_pd"
-	if job_data.difficulty == "hard" then
+	if difficulty_id == 3 then
 		menu_risk_id = "menu_risk_swat"
-	elseif job_data.difficulty == "overkill" then
+	elseif difficulty_id == 4 then
 		menu_risk_id = "menu_risk_fbi"
-	elseif (tonumber(job_data.difficulty_id) or 2) >= 5 then
+	elseif difficulty_id >= 5 then
 		menu_risk_id = "menu_risk_special"
 	end
 	local risk_text = self._contract_panel:text({
@@ -270,7 +271,7 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 	local plvl = managers.experience:current_level()
 	local player_stars = math.max(math.ceil(plvl / 10), 1)
 	local job_stars = math.max(1, math.ceil((tonumber(narrative.jc) or 0) / 10))
-	local difficulty_stars = math.max(0, (tonumber(job_data.difficulty_id) or 2) - 2)
+	local difficulty_stars = math.max(0, difficulty_id - 2)
 	local job_and_difficulty_stars = job_stars + difficulty_stars
 	local rsx = risk_title:right() + 12
 	for i, name in ipairs({

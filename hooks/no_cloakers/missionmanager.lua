@@ -1,5 +1,5 @@
 -- Some authored mission elements use the generic CoreElementSpawnUnit
--- instead of ElementSpawnEnemyDummy. Filter only the exact six unit paths
+-- instead of ElementSpawnEnemyDummy. Filter only the listed enemy unit paths
 -- before native network checks and spawn/sequence execution. Keep all IDs,
 -- counters, links and other authored mission properties.
 dofile(ModPath .. "hooks/no_cloakers/unit_map.lua")
