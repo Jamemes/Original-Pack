@@ -337,3 +337,9 @@
 
 - Use the vanilla 250.1 HUD chat multifont for Cyrillic and mixed text at 95% of its native nominal size, scaled with U2 UI (19 units at the 14-unit Latin setting). Remove font probing and the undersized medium-font fallback.
 - Preserve the classic Latin font and soft border, peer colors, scrolling, wrapping, UTF-8 and input selection. No custom font or texture files are necessary.
+
+## 0.1.43-dev - Restore the first working x64 lobby implementation, private test
+
+- Restore the original 0.1.22-dev lobby outfit and peer-slot idle selection exactly; remove the later forced pose remapping and restart behavior.
+- Restore the original Wren animation registration by default, using the same four byte-identical x64 assets and all-four fallback/disable marker. Keep the later card atlas opt-in to avoid reintroducing unrelated startup changes.
+- Remove the separate native override installer; move its previous override folder out before upgrading. Preserve all later non-lobby fixes, including the maps and chat.

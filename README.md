@@ -2,13 +2,13 @@
 
 This working branch is based directly on the repository's `Update_2` branch, not on the experimental `PAYDAY2_Update2_Recreation 0.7.x` packages.
 
-## 0.1.39-dev | Тестовая сборка
+## 0.1.43-dev | Тестовая сборка
 
-Установка и проверка карт описаны в MAP_RESTORATION_ASSETS.md. Распакуй готовый установочный архив в корень игры. В нём две папки, mods и assets. Если скачан архив коммита GitHub, установи корневую папку как mods/Original-Pack и запусти Install_Lobby_Animations.bat при закрытой игре. Закрой игру перед обновлением и сначала перенеси старую папку мода из mods. При откате убери также assets/mod_overrides/Original-Pack-U2-Lobby и дополнительный Original-Pack-U2-Lighting, если ставил его.
+Установка и проверка карт описаны в MAP_RESTORATION_ASSETS.md. Закрой игру, перенеси старую папку мода за пределы mods и установи архив коммита как mods/Original-Pack. Если устанавливал 0.1.41 или 0.1.42 с отдельной папкой assets/mod_overrides/Original-Pack-U2-Lobby, перенеси именно эту папку за пределы mod_overrides. Отдельный установщик анимаций больше не нужен.
 
-- В лобби позы закреплены за слотами. Слоты 1 и 3 используют третий клип с опущенными руками. Для слотов 2 и 4 оставлены их собственные клипы. Смена хоста и статуса готовности не должна возвращать позу со скрещёнными руками. В папке Original-Pack-U2-Lobby находятся четыре конвертированных файла x64. Если игра игнорирует этот тип ресурсов, выбор поз в Lua сохранится, а движения будут штатными. Не включай экспериментальный загрузчик Wren.
+- Анимации лобби возвращены к 0.1.22-dev: четыре оригинальных клипа x64 загружаются автоматически через Wren SuperBLT, порядок поз соответствует исходным слотам 1–4. Не копируй старые x32-файлы или второй набор анимаций в mod_overrides. При вылете создай пустой disable_lobby_animations.txt в корне мода и перезапусти игру для проверки.
 - Ёлкой управляет штатное сезонное событие. На чёрном экране перед ограблением проверь повторный запуск на Hard, Very Hard и Overkill. Должны появляться 1, 2 и 3 черепа соответственно. На Normal их нет по правилам U2.
-- Для кириллицы в чате используется pd2_medium_font в компактном размере U2. Проверь имена, ввод и вставку текста с Ё и ё.
+- Для кириллицы в чате используется ванильный pd2_small_font, размер 19 относительно 14 для латиницы. Проверь имена, ввод и вставку текста с Ё и ё.
 - На «Мастерской Санты» проверяй волны на стороне хоста. Для проверки DLC после загрузки профиля осмотри маску, её материалы и установленные обвесы. Если античит сработает снова, сохрани строки лога SuperBLT с [Original Pack U2] Anticheat reason= и [Original Pack U2] Outfit. Эти записи не содержат имён или идентификаторов игроков.
 - В Four Stores в логе должны появиться записи Four Stores ATM с поворотами 90 и −90. На карте с современной расстановкой проверяется ещё и близость банкомата к позиции U2, если изменился его ID.
 - В WEAPONS_U2.csv указаны базовый магазин, общий запас с магазином, интервал выстрела в секундах, урон во внутренних единицах, разброс, отдача, подавление и число лучей. Диапазоны pickup даны до округления. Колонки с суффиксом skill учитывают множитель 1,75. Для каждого неполного оружия игра отдельно округляет случайное значение до ближайшего целого, затем ограничивает его свободным местом. У пилы оба предела равны нулю. Как и в U2, коробка может потратиться при нулевой прибавке. Специальные выдачи фиксированного количества остаются штатными.
@@ -168,13 +168,11 @@ The game/BLT Lua loader may execute `dofile` without returning the chunk's value
 - If the startup issue persists, find lines beginning `[OriginalPack U2 notice]` in the BLT log and note the contract/map. At most eight genuine positive masked stealth observations per mission are logged with actual distance and effective range, so a real observation can be distinguished from a stray icon.
 - Validation: all 32 standalone Lua suites and 154 Lua syntax checks pass, including `tests/modworkshop_menu.lua`, `tests/u2_notice_range.lua` and the expanded `tests/visibility.lua`. The superseded BLT normalizer/test from 0.1.12 has been removed. An actual 250.1 game session is still required.
 
-## Original lobby animation assets (0.1.41-dev, test)
+## Original lobby animation assets (0.1.43-dev, test)
 
-The four supplied original Update 2 animation streams were decoded to inspect their actual bone transforms. Clip 2 is the low clasped-hands stance in the reference screenshot; clip 1 is folded at chest height; clip 3 hangs both arms down. The local foreground player uses clip 2 on host and clients by exchanging its assignment with peer slot 2, so all four original clips remain distinct. This affects only local lobby presentation.
+Restore the exact first x64-compatible lobby implementation from commit `2f901845c12452484ff9e07246d4f0e6cbff5efe` (0.1.22-dev): native peer-slot idle selection and early SuperBLT Wren registration of the four converted files. All original and converted animation bytes match that commit. No forced foreground pose, remapping, or separate native override installer is needed.
 
-Install the four raw x64 files using the native `assets/mod_overrides/Original-Pack-U2-Lobby/anims/shared/special` path. The ready-to-extract test package includes this folder. If installing a GitHub commit archive, copy the directory manually or run `Install_Lobby_Animations.bat` from the installed mod folder with the game closed. The native override is independent of the optional Wren loader, which remains disabled by default; do not enable both. To roll back, move the single override folder out of `mod_overrides`.
-
-The log `[Original Pack 0.1.41] native lobby override files 4/4 match on disk` confirms installation bytes, and `lobby slot=... idle=...` reports the selection. These diagnostics do not prove native playback; if the reference stance still does not appear, report those lines and whether the override is enabled in the game's mod list. No replacement resources are needed from the user.
+Before upgrading from 0.1.41/42, move `assets/mod_overrides/Original-Pack-U2-Lobby` outside mod_overrides and install a clean mod folder (without the old disable marker). A full restart is required. The original loader still falls back if any converted file is missing or `disable_lobby_animations.txt` is present. The log reports four registered x64 overrides, not confirmed playback.
 
 ## Map cleanup (0.1.23-dev)
 
@@ -234,7 +232,7 @@ The menu again uses native event setup and cleanup, including the Christmas tree
 
 ## Native asset startup isolation (0.1.36-dev, test)
 
-For the reported `BLTAbstractDataStore::set_asynchronous_completion_callback called - async unimplemented!` error, use the default native resource path. Neither Wren plain-file override is registered without its explicit enable marker. The older disable markers still take precedence. The old animation and card texture data remain in the mod as sources; ordinary classic Lua functionality is retained. Do not enable the experimental file hooks until native startup is confirmed. The log does not identify which asset caused the native abort.
+The user requested restoring the original working 0.1.22 animation loader. The four animation hooks are enabled by default again; the later card atlas hook remains opt-in. The earlier native async error did not identify the responsible asset. If it recurs, create `disable_lobby_animations.txt` in the mod root and fully restart. Do not enable the card atlas hook while isolating startup failures.
 
 ## Preplanning-only assets in the classic briefing (0.1.37-dev, test)
 

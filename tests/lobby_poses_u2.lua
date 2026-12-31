@@ -49,7 +49,7 @@ managers={
 }
 local function unit(i)
  local u={slot=i,poses={},redirects={},props={}}
- local machine={set_parameter=function(self,state,pose,value) eq(state,"idle_menu_state");u.weights=u.weights or {};u.weights[pose]=value;if value==1 then u.poses[#u.poses+1]=pose end end}
+ local machine={set_parameter=function(self,state,pose,value) eq(state,"idle_menu_state");eq(value,1);u.poses[#u.poses+1]=pose end}
  function u:play_redirect(name) self.redirects[#self.redirects+1]=name;return "idle_menu_state" end
  function u:anim_state_machine()return machine end
  function u:key()return self.slot end
@@ -213,7 +213,7 @@ for entry in manifest:gmatch("{[^{}]+}") do
  if entry:find('"hook_id"%s*:%s*"lib/managers/menu/menuscenemanager"') then path=entry:match('"script_path"%s*:%s*"([^"]+)"') end
 end
 assert(path);dofile(path);assert(posthook,"existing logo behavior lost")
--- Use the same unarmed poses on every peer while
+-- Every slot retains its original peer-specific unarmed animation while
 -- equipment/outfit packets still process as native, including Infamy rank.
 for i=1,4 do
  scene:set_lobby_character_out_fit(i,"packed",i==2 and 7 or 0)
@@ -262,46 +262,3 @@ eq(MenuSceneManager.set_lobby_character_stance,old_stance)
 scene:set_lobby_character_stance(1,"ready")
 eq(u1.redirects[#u1.redirects],"ready")
 print("PASS: native lobby outfit API restores original four peer poses, no gun/card, native cleanup, cosmetics, position, rank and stale-peer handling; inventory/henchmen untouched")
-
-for local_id=1,4 do
- session.local_peer=function()return {id=function()return local_id end}end
- local poses={}
- for i=4,1,-1 do
-  local u=scene._lobby_characters[i]
-  scene:set_lobby_character_out_fit(i,"packed",0)
-  local pose=u.poses[#u.poses]
-  local expected=i==local_id and 2 or (i==2 and local_id or i)
-  eq(pose,"husk"..expected)
-  assert(not poses[pose],"Duplicate clip assignment");poses[pose]=true
-  for j=1,4 do eq(u.weights["husk"..j],pose=="husk"..j and 1 or 0) end
-
-  local n=#u.redirects
-  scene:set_lobby_character_out_fit(i,"packed",0)
-  eq(#u.redirects,n)
- end
-end
-print("PASS: local clasped-hands clip 2 for host and clients; all four clips unique; repeated outfit preserves pose")
-
--- On-disk diagnostics must distinguish a missing native override from four
--- byte-matching files, without activating the experimental Wren loader.
-local native_open=io.open
-local logs={}
-log=function(s)logs[#logs+1]=s end
-io.open=function(path,mode)
- if path:find("assets/mod_overrides/Original-Pack-U2-Lobby/",1,true) then return nil end
- return native_open(path,mode)
-end
-scene._u2_lobby_assets_reported=nil
-scene:set_lobby_character_out_fit(4,"packed",0)
-assert(logs[1]:find("0/4 match on disk",1,true))
-io.open=function(path,mode)
- local name=path:match("^assets/mod_overrides/Original%-Pack%-U2%-Lobby/(.+)$")
- if name then path="assets/x64/"..name end
- return native_open(path,mode)
-end
-scene._u2_lobby_assets_reported=nil
-logs={}
-scene:set_lobby_character_out_fit(4,"packed",0)
-assert(logs[1]:find("4/4 match on disk",1,true))
-io.open=native_open
-print("PASS: native override missing/matching diagnostics do not claim playback")

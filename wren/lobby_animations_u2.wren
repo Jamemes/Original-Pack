@@ -1,8 +1,5 @@
 // Register only converted raw Diesel 3.0/x64 files. The archived 32-bit
 // animation streams must never be registered on modern game startup.
-// SuperBLT's BLTAbstractDataStore aborts on asynchronous completion.
-// Native assets are the default. Explicit opt-in is for isolating the
-// two independent custom asset groups in a controlled diagnostic only.
 import "base/native" for IO, Logger
 import "base/native/DB_001" for DBManager
 import "base/native/Environment_001" for Environment
@@ -14,7 +11,7 @@ var names = [
     "anims/shared/special/criminal_idle_4"
 ]
 
-var disabled = IO.info("%(Environment.mod_directory)/enable_lobby_animations.txt") != "file" || IO.info("%(Environment.mod_directory)/disable_lobby_animations.txt") == "file"
+var disabled = IO.info("%(Environment.mod_directory)/disable_lobby_animations.txt") == "file"
 if (disabled) {
     Logger.log("[OriginalPack U2] Classic lobby animations disabled; using native assets")
 } else {

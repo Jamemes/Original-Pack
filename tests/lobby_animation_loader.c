@@ -35,7 +35,7 @@ static const char* io_anim_only =
   "class IO {\n static info(path) {\n  if (path.endsWith(\"disable_lobby_animations.txt\") || path.endsWith(\"disable_classic_cardback.txt\") || path.endsWith(\"enable_classic_cardback.txt\")) return \"none\"\n  return \"file\"\n }\n}\n"
   "class Logger {\n static log(message) {\n System.print(message)\n }\n}\n";
 static const char* io_card_only =
-  "class IO {\n static info(path) {\n  if (path.endsWith(\"disable_lobby_animations.txt\") || path.endsWith(\"disable_classic_cardback.txt\") || path.endsWith(\"enable_lobby_animations.txt\")) return \"none\"\n  return \"file\"\n }\n}\n"
+  "class IO {\n static info(path) {\n  if (path.endsWith(\"disable_classic_cardback.txt\")) return \"none\"\n  return \"file\"\n }\n}\n"
   "class Logger {\n static log(message) {\n System.print(message)\n }\n}\n";
 static const char* db =
   "class Hook {\n"
@@ -78,7 +78,7 @@ int main(int argc,char**argv) {
       "var hook = DBManager.hooks[DBManager.hooks.count - 1]\n"
       "if (hook.name != \"guis/textures/pd2/lootscreen/loot_cards\" || hook.type != \"texture\" || hook.plain_file != \"mods/Renamed Original Pack/assets/guis/textures/pd2/lootscreen/loot_cards.texture\" || hook.fallback != false) Fiber.abort(\"incorrect native card atlas hook\")\n"
       "System.print(\"PASS: merged native loot card atlas replacement\")\n";
-    int animations = mode==0 || mode==3 || mode==4 || mode==6;
+    int animations = mode==0 || mode==3 || mode==4 || mode==5 || mode==6;
     int card = mode==0 || mode==1 || mode==7;
     char expected[256];
     snprintf(expected,sizeof(expected),"import \"base/native/DB_001\" for DBManager\nif (DBManager.hooks.count != %d) Fiber.abort(\"unexpected hook count\")\n",animations*4+card);
