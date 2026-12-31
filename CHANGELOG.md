@@ -332,3 +332,8 @@
 - Decode the original supplied U2 bone transforms: idle 2 is hands clasped low, idle 1 folded at chest height, idle 3 arms lowered.
 - Assign idle 2 to the local foreground player by a one-to-one peer-slot swap; preserve all four distinct original clips, native cosmetics, network identity and scene positioning.
 - Provide native x64 animation override package and an explicit installer for GitHub archive users; leave the Wren loader opt-in. Log exact on-disk override matches and selected clip without claiming runtime playback.
+
+## 0.1.42-dev - Native Cyrillic chat font, private test
+
+- Use the vanilla 250.1 HUD chat multifont for Cyrillic and mixed text at 95% of its native nominal size, scaled with U2 UI (19 units at the 14-unit Latin setting). Remove font probing and the undersized medium-font fallback.
+- Preserve the classic Latin font and soft border, peer colors, scrolling, wrapping, UTF-8 and input selection. No custom font or texture files are necessary.

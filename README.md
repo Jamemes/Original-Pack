@@ -224,9 +224,9 @@ The native gear-show function explicitly re-enabled grenade widgets after mask-o
 
 On Rats day 2, the original suspicious reaction no longer requires a cool gangster for a verified mask-off player, while retaining native orientation, state changes and network suspicion synchronization. Build 0.1.37 integrates the supplied Update 2 world data. See [MAP_RESTORATION_ASSETS.md](MAP_RESTORATION_ASSETS.md) for installation, validation and remaining differences.
 
-## Original in-game chat (0.1.40-dev, test)
+## Original in-game chat (0.1.42-dev, test)
 
-HUDChat retains the compact U2 size and the original Latin shadow/no-shadow font pair. Lines with Cyrillic use the 250.1 medium multifont, calibrated against the legacy font at the current UI scale. The original UTF-8 text and per-peer colors are restored after switching fonts. Four fractional-offset black outline copies behind the line share its wrap, scroll and fade. The input field keeps the original no-outline style, switches for Cyrillic when needed, and preserves selection. No additional game resource hooks are introduced.
+HUDChat retains the compact U2 layout and original Latin font pair. Cyrillic and mixed-script lines use the actual unmodified 250.1 HUD chat font (`pd2_small_font`), at 19 units when the old Latin font is 14 (scaled proportionally with UI). This avoids the undersized font caused by the old measurement-based fallback. UTF-8, peer colors, line wrapping, the subtle black outline and scrolling remain intact. The input field switches to the same native Cyrillic font while retaining the no-outline input style and selection. No additional fonts, textures or resource hooks are required. In-game visual size still needs confirmation.
 
 ## Seasonal menu (0.1.39-dev)
 

@@ -5,46 +5,24 @@ if _G.IS_VR then return end
 if HUDChat._u2_classic_chat_installed then return end
 HUDChat._u2_classic_chat_installed = true
 
--- The 250.1 medium multifont is known to contain Cyrillic. The old
--- small shadow atlas is smaller-resolution and doesn't cover it.
--- Match the legacy glyph metrics with an actual font measurement rather
--- than giving a different-sized font the same nominal 14 point size.
+-- Use the actual unmodified 250.1 HUD chat font for Cyrillic.
+-- The legacy Latin atlas uses different nominal size/visible height;
+-- keep the Cyrillic font close to its native 20px, not the tiny 14px
+-- value (or the unreliable text_rect-based downscale in 0.1.40).
 local function cyrillic(s)
 	return s and s:find("[\208-\211][\128-\191]") ~= nil
 end
 
-local font_metrics = {}
-local function fallback_size(parent, legacy_font, fallback_font, size)
-	local key = legacy_font .. "|" .. fallback_font .. "|" .. tostring(size)
-	if font_metrics[key] then return font_metrics[key] end
-	local probe = parent:text({
-		text = "AgHgj09MW", font = legacy_font, font_size = size,
-		visible = false, w = 1000, h = 100, wrap = false, word_wrap = false
-	})
-	local _, _, w, h = probe:text_rect()
-	probe:set_font(Idstring(fallback_font))
-	local _, _, fw, fh = probe:text_rect()
-	parent:remove(probe)
-	-- Text rects include glyph advances/line metrics; compare both. The
-	-- upper/lower bounds guard against an unavailable font or empty probe.
-	local ratio = 1.2
-	if w and h and fw and fh and w > 0 and h > 0 and fw > 0 and fh > 0 then
-		ratio = math.sqrt((w / fw) * (h / fh))
-		ratio = math.max(0.85, math.min(1.4, ratio))
-	end
-	font_metrics[key] = size * ratio
-	return font_metrics[key]
-end
-
-local function classic_font(parent, text, shadow, use_cyrillic)
+local function classic_font(text, shadow, use_cyrillic)
 	local menu = tweak_data.menu
 	local font = shadow and menu.small_font or menu.small_font_noshadow
 	font = font or (shadow and "fonts/font_small_shadow_mf" or "fonts/font_small_noshadow_mf")
 	local size = menu.small_font_size or 14
 	if use_cyrillic then
-		local fallback = menu.pd2_medium_font or "fonts/font_medium_mf"
-		size = fallback_size(parent, font, fallback, size)
-		font = fallback
+		font = menu.pd2_small_font or "fonts/font_small_mf"
+		-- 19 at the original 14-unit Latin setting: approximately the
+		-- visible size of the old Latin glyphs while retaining UI scaling.
+		size = (menu.pd2_small_font_size or 20) * 0.95 * (size / 14)
 	end
 	text:set_font(Idstring(font))
 	text:set_font_size(size)
@@ -91,8 +69,8 @@ function HUDChat:_create_input_panel(...)
 	local input_text = self._input_panel:child("input_text")
 	self._u2_input_ru = false
 	local say_ru = cyrillic(say:text())
-	local font, size = classic_font(self._input_panel, say, true, say_ru)
-	classic_font(self._input_panel, input_text, false, false)
+	local font, size = classic_font(say, true, say_ru)
+	classic_font(input_text, false, false)
 	local _, _, width = say:text_rect()
 	say:set_size(width, self._input_panel:h())
 	if say_ru then
@@ -111,7 +89,7 @@ local function input_font(self, added)
 	local use_ru = cyrillic(added) or cyrillic(text:text()) or false
 	if use_ru == self._u2_input_ru then return end
 	local a, b = text:selection()
-	classic_font(self._input_panel, text, false, use_ru)
+	classic_font(text, false, use_ru)
 	text:set_selection(a, b)
 	self._u2_input_ru = use_ru
 end
@@ -197,7 +175,7 @@ function HUDChat:receive_message(name, message, color, icon, ...)
 		local line = self._lines[#self._lines][1]
 		local scroll = self._panel:child("output_panel"):child("scroll_panel")
 		local use_ru = cyrillic(name) or cyrillic(message)
-		local font, size = classic_font(scroll, line, true, use_ru)
+		local font, size = classic_font(line, true, use_ru)
 		-- Rebuild the glyphs from the original UTF-8 after the font changes.
 		if use_ru then
 			line:set_text(name .. ": " .. message)

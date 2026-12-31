@@ -39,7 +39,7 @@ local function node(p)
  function o:set_font_size(v)self.sizev=v end
  function o:number_of_lines()return self.lines or 1 end
  function o:text_rect()
-  local scale=self.fontv=="fonts/font_medium_mf" and 0.8 or 1
+  local scale=self.fontv=="fonts/font_small_mf" and 0.8 or 1
   return 0,0,#self.textv*self.sizev/2*scale,self.sizev*self:number_of_lines()*scale
  end
  function o:set_range_color(a,b,c)self.colors[#self.colors+1]={a,b,c}end
@@ -49,11 +49,11 @@ alive=function(x)return x~=nil end
 Idstring=function(x)return x end
 utf8={len=function(t)local _,n=t:gsub("[^\128-\191]","");return n end}
 Color={white="white",black={with_alpha=function(_,alpha)return {"black",alpha}end}}
-tweak_data={menu={small_font="fonts/font_small_shadow_mf",small_font_noshadow="fonts/font_small_noshadow_mf",small_font_size=14,pd2_small_font="fonts/font_small_mf",pd2_medium_font="fonts/font_medium_mf",pd2_small_font_size=20}}
+tweak_data={menu={small_font="fonts/font_small_shadow_mf",small_font_noshadow="fonts/font_small_noshadow_mf",small_font_size=14,pd2_small_font="fonts/font_small_mf",pd2_small_font_size=20}}
 HUDChat={}
 function HUDChat:enter_text(o, s)
  local t=self._input_panel:child("input_text")
- assert(t.fontv==(s:find("[\208-\211][\128-\191]") and "fonts/font_medium_mf" or "fonts/font_small_noshadow_mf"))
+ assert(t.fontv==(s:find("[\208-\211][\128-\191]") and "fonts/font_small_mf" or "fonts/font_small_noshadow_mf"))
  t.textv=s
  self:update_caret()
 end
@@ -116,8 +116,8 @@ eq(h2._input_panel:child("input_text").sizev,12.6)
 print("PASS U2 HUD chat: historical shadow/no-shadow fonts, scaled sizes, compact stacking, peer colors, no modern scroll decoration, preserved native receive path")
 
 h:enter_text(nil,"Ёжик и James")
-eq(input:child("input_text").fontv,"fonts/font_medium_mf")
-eq(input:child("input_text").sizev,15.75)
+eq(input:child("input_text").fontv,"fonts/font_small_mf")
+assert(math.abs(input:child("input_text").sizev-17.1)<1e-6)
 input:child("input_text").textv=""
 h:update_caret()
 eq(input:child("input_text").fontv,"fonts/font_small_noshadow_mf")
@@ -136,12 +136,12 @@ local function check_outline(line,outline)
 end
 h:receive_message("Жамэс","OK","peer")
 local mixed=h._lines[#h._lines][1]
-eq(mixed.fontv,"fonts/font_medium_mf");near(mixed.sizev,15.75)
+eq(mixed.fontv,"fonts/font_small_mf");near(mixed.sizev,17.1)
 eq(mixed:text(),"Жамэс: OK");eq(mixed.colors[1][2],6)
 check_outline(mixed,h._u2_line_outlines[mixed])
 h:receive_message("James","Ёж, съешь ещё","peer")
 local ru_line=h._lines[#h._lines][1]
-eq(ru_line.fontv,"fonts/font_medium_mf");eq(ru_line:text(),"James: Ёж, съешь ещё")
+eq(ru_line.fontv,"fonts/font_small_mf");eq(ru_line:text(),"James: Ёж, съешь ещё")
 check_outline(ru_line,h._u2_line_outlines[ru_line])
 -- Both lines must follow relayout; the original Latin-only line stays native.
 h:receive_message("James","Две строки","peer")
@@ -159,11 +159,22 @@ eq(latin.fontv,"fonts/font_small_shadow_mf");eq(latin.sizev,12.6);eq(h._u2_line_
 eq(#scroll.created,12) -- no retained probes or extra shadows on English
 local ru=setmetatable({russian_label=true},{__index=HUDChat}); ru:init()
 local say=ru._input_panel:child("say")
-eq(say.fontv,"fonts/font_medium_mf");near(say.sizev,15.75)
+eq(say.fontv,"fonts/font_small_mf");near(say.sizev,17.1)
 eq(ru._input_panel:child("input_text").fontv,"fonts/font_small_noshadow_mf")
 check_outline(say,ru._u2_say_outline)
 ru:receive_message("James","hello","peer")
 eq(ru._lines[1][1].fontv,"fonts/font_small_shadow_mf")
 ru:enter_text(nil,"Ёж")
-eq(ru._input_panel:child("input_text").fontv,"fonts/font_medium_mf")
-print("PASS Cyrillic metric matching, mixed UTF-8, four soft black outline offsets, wrapping/reflow, native English style and input selection")
+eq(ru._input_panel:child("input_text").fontv,"fonts/font_small_mf")
+print("PASS native Cyrillic font at comparable scaled size, mixed UTF-8, four soft black outline offsets, wrapping/reflow, native English style and input selection")
+
+-- Reference-scale Cyrillic remains close to vanilla 20, not legacy 14.
+tweak_data.menu.small_font_size=14
+local full=setmetatable({},{__index=HUDChat});full:init()
+full:receive_message("Жамэс","Привет","peer")
+eq(full._lines[1][1].fontv,"fonts/font_small_mf")
+near(full._lines[1][1].sizev,19)
+full:receive_message("James","hello","peer")
+eq(full._lines[2][1].fontv,"fonts/font_small_shadow_mf")
+eq(full._lines[2][1].sizev,14)
+print("PASS default scale: native Cyrillic 19 vs classic Latin 14")
