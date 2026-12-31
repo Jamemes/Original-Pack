@@ -63,12 +63,20 @@ local function firestarter_optional(self,data,id)
         end
     end
     local optional,required={},{}
-    local function candidate(name,layer)
+    local function candidate(name,layer,unit_id)
         if name:match("^units/world/vegetation/") or name:match("^units/payday2/vegetation/") then return true end
         if name=="units/dev_tools/level_tools/ai_coverpoint"
             or name:match("^units/dev_tools/level_tools/navigation_splitter[%w_]*$")
             or name:match("^units/dev_tools/level_tools/navigation_blocker[%w_]*$") then return true end
         if id=="firestarter_1" and layer=="editor_only" and name=="units/test/jocke/plane_black_temp" then return true end
+        -- Real 0.1.45 runtime report: this removed airport fixture is
+        -- exactly two unreferenced static meshes (100637, 101633).
+        -- Neither record has authored lights/projection/interaction or
+        -- a mission/sequence reference. The bundled level data is kept;
+        -- if the original unit is ever restored, spawn it normally.
+        if id=="firestarter_1" and layer=="world"
+            and name=="units/payday2/props/air_prop_terminal_lamp_ceiling/air_prop_terminal_lamp_ceiling"
+            and (unit_id==100637 or unit_id==101633) then return true end
         return id=="firestarter_1" and layer=="env" and (
             name=="units/test/jocke/oneplanetorulethemall"
             or name=="units/payday2/architecture/air_backdrop/air_backdrop"
@@ -78,7 +86,7 @@ local function firestarter_optional(self,data,id)
         for _,kind in ipairs({"statics","dynamics","wires"}) do
             for _,r in ipairs(rows[kind] or {}) do
                 local u=r.unit_data
-                if kind=="statics" and candidate(u.name,layer) and not referenced[u.unit_id]
+                if kind=="statics" and candidate(u.name,layer,u.unit_id) and not referenced[u.unit_id]
                     and not resource_refs[u.name] and not (u.triggers and next(u.triggers))
                     and not u.delayed_load and not u.projection_light and not u.editable_gui
                     and not u.lights then

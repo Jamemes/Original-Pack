@@ -160,6 +160,29 @@ assert(w:create("all",Vector3()))
 assert(not w:get_unit(100132) and count(w._all_units)==4117+16)
 assert(counts.wires==16 and counts.brush==1144 and #w:get_cover_data().positions==467)
 w:init_done();w:unload_packages()
+-- Reproduce every unavailable resource reported by the user in 0.1.45
+-- simultaneously. The two old removed ceiling fixture unit IDs are
+-- unreferenced decorative statics, with no serialized lights. All other
+-- original locations and mission elements must still be created.
+local lamp="units/payday2/props/air_prop_terminal_lamp_ceiling/air_prop_terminal_lamp_ceiling"
+missing={[bush]=true,
+    ["units/world/vegetation/bush/bushthickleaves/bush_thickleaves_03"]=true,
+    ["units/world/vegetation/bush/bushthickleaves/bush_thickleaves_04"]=true,
+    ["units/world/vegetation/bush/bushthickleaves/bush_thickleaves_05"]=true,
+    [lamp]=true}
+w=select_day(1)
+assert(w._op_u2_id=="firestarter_1" and #w._continent_definitions.world.statics==3034)
+assert(#w._continent_definitions.env.statics==3)
+assert(logged("optional original unavailable "..lamp) and logged("ACTIVE firestarter_1") and not logged("FALLBACK"))
+data=assert(w._op_u2_data)
+assert(#data["world/world.mission"].default.elements==1333)
+assert(w:create("all",Vector3()))
+assert(not w:get_unit(100637) and not w:get_unit(101633))
+assert(count(w._all_units)==4112+16)
+assert(counts.wires==16 and counts.brush==1144 and #w:get_cover_data().positions==467)
+w:init_done();assert(logged("WORLD_READY firestarter_1"));w:unload_packages()
+print("PASS: all 5 unavailable resource types from 0.1.45 log retain 4112 original statics, all 1333 mission elements and scenery")
+
 -- Concurrent missing other bush and baked nav helper cannot reset the
 -- whole world either; preserve the authentic records for available units.
 missing={[bush]=true,["units/world/vegetation/bush/bushthickleaves/bush_thickleaves_03"]=true,
