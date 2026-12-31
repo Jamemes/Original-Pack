@@ -1,7 +1,10 @@
 -- Native sequence-spawned optional collectibles must be filtered too. Do not
 -- replace World:spawn_unit globally; the normal sequence links remain intact.
 dofile(ModPath .. "hooks/map_cleanup/unit_policy.lua")
-local blocked = OriginalPackU2ExcludedCollectible
+dofile(ModPath .. "hooks/map_cleanup/turret_policy.lua")
+local function blocked(name)
+    return OriginalPackU2ExcludedCollectible(name) or OriginalPackU2ExcludedTurret(name)
+end
 local module = core:import("CoreSequenceManager")
 local cls = module.SpawnUnitElement
 local native_activate = cls.activate_callback

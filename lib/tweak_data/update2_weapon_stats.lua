@@ -543,3 +543,5 @@ Hooks:PostHook(WeaponTweakData, "init", "OriginalPack_Update2WeaponBalance", app
 dofile(ModPath .. "hooks/combat/weapontweakdata.lua")
 
 dofile(ModPath .. "hooks/team_ai/weapontweakdata.lua")
+
+dofile(ModPath .. "hooks/map_cleanup/turret_balance.lua")

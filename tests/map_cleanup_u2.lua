@@ -95,41 +95,77 @@ assert(GageAssignmentManager:on_unit_spawned(pickup)==false and pickup.slot==0)
 server=false;pickup.slot=nil
 assert(GageAssignmentManager:on_unit_spawned(pickup)==false and pickup.visible==false and pickup.enabled==false and pickup.active==false and pickup.slot==nil)
 
--- Native activation runs before native disable so the unit has normal
--- registration, parent and destruction callbacks. No player kill credit.
-local native,disabled=0,0
-SentryGunBase={
-    activate_as_module=function(self,team,id) self.id=id;native=native+1;self._unit.initialized=true end,
-    post_init=function(self) self._unit.post_initialized=true end,
-    get_name_id=function(self) return self.id end
-}
+
+local native=0
+SentryGunBase={activate_as_module=function(self) native=native+1 end,post_init=function() end}
 dofile("hooks/map_cleanup/sentrygunbase.lua")
-local function turret(name)
-    local u={name=function()return Idstring(name or "other")end,set_visible=function(self,v)self.visible=v end}
-    local base=setmetatable({_unit=u},{__index=SentryGunBase})
-    u.base=function()return base end
-    u.character_damage=function(self)
-        return {dead=function()return self.dead end,disable=function(_,attacker,variant)
-            assert(self.initialized and attacker==self and variant=="explosion");self.dead=true;disabled=disabled+1
-        end}
-    end
-    return base,u
-end
+local turret="units/payday2/vehicles/gen_vehicle_turret/gen_vehicle_turret"
+Global.level_data={level_id="firestarter_3"}
+assert(OriginalPackU2NoTurrets())
+assert(WorldDefinition:make_unit({name=turret})==nil)
+assert(WorldDefinition:make_unit({name=retained[5]}))
+local seq=setmetatable({_name=function() return Idstring(turret) end},{__index=cls})
+assert(seq:activate_callback({})==nil)
 for _, id in ipairs({"swat_van_turret_module","ceiling_turret_module","crate_turret_module"}) do
-    local b,u=turret("units/payday2/vehicles/gen_vehicle_turret/gen_vehicle_turret")
-    b:post_init();assert(u.post_initialized and u.visible==false)
-    b:activate_as_module("combatant",id);assert(u.dead and u.visible==false)
-    b:activate_as_module("combatant",id)
+    SentryGunBase:activate_as_module("combatant",id)
 end
-assert(native==3 and disabled==3)
-local b,u=turret();b:activate_as_module("combatant","aa_turret_module");assert(not u.dead and u.visible==nil)
-b,u=turret();b:activate_as_module("player","swat_van_turret_module");assert(not u.dead)
-assert(native==5 and disabled==3)
-SentryGunDamage={load=function(self,data)self.loaded=true;self._dead=data.dead end,dead=function(self)return self._dead end}
-dofile("hooks/map_cleanup/sentrygundamage.lua")
-b,u=turret();b.id="swat_van_turret_module"
-local dmg=setmetatable({_unit=u},{__index=SentryGunDamage})
-dmg:load({dead=true});assert(dmg.loaded and u.visible==false)
-b,u=turret();b.id="aa_turret_module"
-dmg=setmetatable({_unit=u},{__index=SentryGunDamage});dmg:load({dead=true});assert(u.visible==nil)
-print("PASS: 30 excluded collectible IDs, ordinary assets, static/dynamic/sequence spawn, Gage host/client, native automatic turret disable, AA/player sentries untouched")
+assert(native==0)
+SentryGunBase:activate_as_module("combatant","aa_turret_module")
+SentryGunBase:activate_as_module("player","swat_van_turret_module")
+assert(native==2)
+Global.level_data.level_id="shoutout_raid"
+assert(not OriginalPackU2NoTurrets())
+assert(WorldDefinition:make_unit({name=turret}))
+assert(seq:activate_callback({}):key()==turret)
+SentryGunBase:activate_as_module("combatant","swat_van_turret_module")
+assert(native==3)
+Global.level_data.level_id="branchbank"
+local fixture={world={elements={
+    {class="ElementLogicChance",id=105649,editor_name="turret_van_chance",values={chance=60}},
+    {class="ElementLogicChance",id=105999,editor_name="gold_chance",values={chance=80}},
+    {class="ElementLogicChanceTrigger",id=105650,values={elements={105649},outcome="success"}},
+    {class="ElementLogicChanceOperator",id=105652,values={elements={105649,105999},chance=100}},
+    {class="ElementUnitSequence",id=105214,values={enabled=true,trigger_list={{notify_unit_sequence="turret_spawn",notify_unit_id=105081}}}},
+    {class="ElementUnitSequence",id=105215,values={enabled=true,trigger_list={{notify_unit_sequence="turret_activate"},{notify_unit_sequence="door_open"}}}},
+    {class="ElementSpawnUnit",id=105216,values={unit_name=turret}}
+}}}
+MissionManager={_serialize_to_script=function()return fixture end}
+dofile("hooks/map_cleanup/turret_mission.lua")
+local filtered=MissionManager:_serialize_to_script("mission","bank").world.elements
+assert(filtered[1].values.chance==0 and filtered[2].values.chance==80)
+assert(filtered[3].values.outcome=="success")
+assert(#filtered[4].values.elements==1 and filtered[4].values.elements[1]==105999)
+assert(filtered[5].values.enabled==false and #filtered[5].values.trigger_list==0)
+assert(filtered[6].values.enabled==true and #filtered[6].values.trigger_list==1)
+assert(filtered[7].values.unit_name=="none")
+assert(fixture.world.elements[1].values.chance==60)
+Global.level_data.level_id="shoutout_raid"
+assert(MissionManager:_serialize_to_script("mission","meltdown")==fixture)
+Global.level_data.level_id="kenaz"
+assert(MissionManager:_serialize_to_script("mission","casino")==fixture)
+
+WeaponTweakData={}
+local function native_set(self)
+    for _, key in ipairs({"swat_van_turret_module","ceiling_turret_module","crate_turret_module","aa_turret_module","sentry_gun"}) do
+        self[key]={HEALTH_INIT=25000,SHIELD_HEALTH_INIT=500,BAG_DMG_MUL=100,SHIELD_DMG_MUL=1}
+    end
+end
+WeaponTweakData.init=native_set
+WeaponTweakData._set_normal=native_set
+WeaponTweakData._set_overkill_145=native_set
+Hooks={PostHook=function(_,class,method,id,fn)
+    local orig=class[method]
+    class[method]=function(self,...) orig(self,...); fn(self,...) end
+end}
+dofile("hooks/map_cleanup/turret_balance.lua")
+WeaponTweakData:init()
+assert(WeaponTweakData.swat_van_turret_module.HEALTH_INIT==700)
+WeaponTweakData:_set_overkill_145()
+assert(WeaponTweakData.swat_van_turret_module.HEALTH_INIT==1600)
+assert(WeaponTweakData.swat_van_turret_module.SHIELD_HEALTH_INIT==55)
+assert(WeaponTweakData.swat_van_turret_module.BAG_DMG_MUL==100)
+assert(WeaponTweakData.aa_turret_module.HEALTH_INIT==25000)
+assert(WeaponTweakData.sentry_gun.HEALTH_INIT==25000)
+WeaponTweakData:_set_normal()
+assert(WeaponTweakData.swat_van_turret_module.HEALTH_INIT==700)
+print("PASS: collectibles, old turret pre-spawn/chance and module activation gates, native later-contract behavior, durability and AA/player preservation")
