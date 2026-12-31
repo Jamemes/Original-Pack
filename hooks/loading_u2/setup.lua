@@ -1,3 +1,6 @@
+-- Register a native model entry before any level package loads.
+dofile(ModPath .. "hooks/maps_u2/bank_ceiling_entry.lua")
+
 -- Classic U2 generic level loading screen. The original level GUI has no tip
 -- panel and uses loading_bg when there is no level-specific image.
 -- Keep the modern threaded loading setup/VR protocol; the loading thread
