@@ -34,36 +34,12 @@ print("PASS: unrelated native world lifecycle under SuperBLT dofile")
 
 local function stub(t)return setmetatable(t or {},{__index=function()return noop end})end
 local data,counts,loaded,requested
--- The native legacy WorldHolder builds the culling octree only after
--- the world layer creation. Mock the same engine method and verify it
--- runs only on the reconstructed third day, after the architecture exists.
-World={culling_octree=function()
-    return {build_tree=function()
-        local world=assert(managers.worlddefinition)
-        assert(world._op_u2_id=="firestarter_3")
-        assert(world:get_unit(100552) and world:get_unit(100186))
-        assert(counts.brush==966)
-        counts.octree=(counts.octree or 0)+1
-    end}
-end}
-
 local object=stub({name=function()return "a" end,properties=function()return "omni" end,
     set_projection_texture=function(_,texture) assert(texture) counts.light=counts.light+1 end})
 local ext={has_sequence=yes}
-local visible_changes=0
-local function new_model()
-    return {skip=false,set_skip_occlusion=function(self,v)self.skip=v end}
-end
-stock_dofile(game.."lib/managers/occlusionmanager.lua")
-local occlusion=setmetatable({},{__index=_OcclusionManager})
-occlusion:init()
 local unit=stub({unit_data=function(self)return self.data end,set_editor_id=function(self,id)self.id_=id end,
     damage=function()return ext end,get_object=function()return object end,
     key=function(self)return self.id_ or tostring(self)end,
-    visible=function(self)return self.shown~=false end,
-    occluded=function(self)return true end,
-    set_visible=function(self,value)visible_changes=visible_changes+1;self.shown=value end,
-    get_objects_by_type=function(self,kind)self.model=rawget(self,"model") or new_model();return {self.model} end,
     wire_data=function()return {}end,orientation_object=function()return object end,
     id=function()return -1 end})
 local function spawn(name,pos,rot)
@@ -88,7 +64,6 @@ managers={dyn_resource={load=function(_,_,name)assert(name==wire) loaded[name]=t
         counts.portal_groups=counts.portal_groups or {}
         return stub({set_ids=function(_,ids)counts.portal_groups[name]=ids end})
     end}),
-    occlusion=occlusion,
     groupai=stub(),ai_data=stub(),sequence=stub(),
     sound_environment=stub({add_area=function()counts.sounds=counts.sounds+1 end}),
     environment_controller=stub({set_dome_occ_params=function(_,corner,size,path)assert(path:match("dome_occlusion$")) counts.dome=true end}),
@@ -98,7 +73,7 @@ managers={dyn_resource={load=function(_,_,name)assert(name==wire) loaded[name]=t
 local function count(t)local n=0 for _ in pairs(t) do n=n+1 end return n end
 for _,role in ipairs({"host","client"}) do
     Network={is_server=function()return role=="host"end}
-    for day=1,3 do
+    for day=1,2 do
         local id="firestarter_"..day
         Global={level_data={level_id=id}}
         local path="levels/"..OriginalPackU2Maps.paths[id].."/"
@@ -110,7 +85,7 @@ for _,role in ipairs({"host","client"}) do
         data={brush={}}
         world:_insert_instances()
         data=assert(world._op_u2_data)
-        assert(loaded[path..({"env/env","background/background","pc_only/pc_only"})[day]])
+        assert(loaded[path..({"env/env","background/background"})[day]])
         local map=data["world.world"]
         local expected,projected=0,0
         for name,meta in pairs(data["continents.continents"]) do
@@ -133,47 +108,14 @@ for _,role in ipairs({"host","client"}) do
             end
         end
         assert(got==expected and count(world._all_units)==expected+counts.wires)
-        assert(counts.brush==({1144,63,966})[day] and counts.wires==(day==1 and 16 or 0))
-        assert(counts.groups==({1,5,8})[day] and counts.sounds==({10,11,18})[day])
+        assert(counts.brush==({1144,63})[day] and counts.wires==(day==1 and 16 or 0))
+        assert(counts.groups==({1,5})[day] and counts.sounds==({10,11})[day])
         assert(counts.light==projected and counts.dome)
-        assert(world:sky_rotation_modifier()==({57,94,222})[day] and counts.env==map.environment.environment_values.environment)
+        assert(world:sky_rotation_modifier()==({57,94})[day] and counts.env==map.environment.environment_values.environment)
         local cover=world:get_cover_data()
-        assert((counts.octree or 0)==(day==3 and 1 or 0))
-        if day==3 then
-            local cfg=assert(world._op_u2_bank_visibility)
-            assert(cfg.protected==1445 and cfg.removed>0)
-            assert(data["world.world"].portal.unit_groups.escape_long.ids[103600])
-            assert(not counts.portal_groups.escape_long[103600])
-            assert(counts.portal_groups.back_hall[102526])
-            local facade=assert(world:get_unit(103600))
-            assert(facade.model.skip)
-            for _,id in ipairs({100000,100001,100552,102698,103318}) do
-                local street=assert(world:get_unit(id))
-                assert(cfg.ids[id]:match("/architecture/str/"))
-                assert(street.model.skip and not occlusion:is_occluded(street))
-                assert(occlusion:skip_units()[street:key()]==1)
-                -- Simulate the native post-world activation resetting the flag.
-                street.model.skip=false
-            end
-            -- A real mission hide stays hidden. No set_visible(true) or
-            -- script/slot changes are made by the rendering compatibility.
-            facade:set_visible(false)
-            local changes=visible_changes
-            world:init_done()
-            assert(not facade:visible() and changes==visible_changes)
-            for _,id in ipairs({100000,100001,100552,102698,103318}) do
-                local street=assert(world:get_unit(id))
-                assert(street.model.skip and occlusion:skip_units()[street:key()]==1)
-            end
-        else
-            assert(not world._op_u2_bank_visibility)
-            assert(not next(occlusion:skip_units()))
-            world:init_done()
-        end
+        world:init_done()
         assert(world:get_cover_data()==cover)
         world:unload_packages()
-        assert(not world._op_u2_bank_octree_rebuilt)
-        assert(not next(occlusion:skip_units()))
         assert(not next(loaded))
         print("PASS",role,id,got,"statics",counts.wires,"wires",counts.brush,"brush",counts.light,"projectors",#cover.positions,"covers")
     end
@@ -265,13 +207,25 @@ assert(not w._op_u2_data and w._op_u2_firestarter_fallback=="firestarter_1")
 assert(logged("REQUIRED missing "..weapon) and logged("REQUIRED missing "..wall))
 assert(logged("FALLBACK firestarter_1 / missing required resources (2)"))
 w:init_done();w:unload_packages()
--- Day 3 potted vegetation participates in a navigation-obstacle and
--- disable-unit mission sequence. It must never be removed as decor.
+-- Day 3 is completely native, not a legacy fallback. Even an absent
+-- legacy resource does not initiate the historical preflight.
 local linked="units/payday2/vegetation/com_veg_plant_green/com_veg_plant_green_potted"
 missing={[linked]=true}
 w=select_day(3)
-assert(not w._op_u2_data and w._op_u2_firestarter_fallback=="firestarter_3")
-assert(logged("REQUIRED missing "..linked))
+assert(not w._op_u2_data and not w._op_u2_id and not w._op_u2_firestarter_fallback)
+assert(not logged("SELECT") and not logged("FALLBACK") and not next(loaded))
+assert(w._definition.environment and w._continent_definitions.world)
+local native={}
+PackageManager.script_data=function(_,kind,path)
+    assert(path:find("levels/narratives/h_firestarter/stage_3/",1,true)==1)
+    return native
+end
+assert(w:get_cover_data()==native)
+assert(w:_serialize_to_script("nav_data",w:world_dir().."nav_manager_data")==native)
+MissionManager={_serialize_to_script=function(_,kind,path) return native end}
+stock_dofile("hooks/maps_u2/mission.lua")
+assert(MissionManager:_serialize_to_script("mission",w:world_dir().."mission")==native)
 w:init_done();w:unload_packages()
+print("PASS: Firestarter day 3 uses native world, cover, navigation and mission data; no U2 preflight")
 PackageManager.has,DB.has=oldhas,olddb
 print("PASS: reported missing bush keeps 4117 original statics and 1333 mission elements; multi-decor/multi-required paths and referenced plants protected")

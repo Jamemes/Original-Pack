@@ -6,8 +6,8 @@ local F=OriginalPackU2Firestarter
 local function firestarter()
     return F and F.current and F.current() ~= nil
 end
--- Firestarter 3 is the only one of the three with native preplanning.
--- Hide it at the native location query; no mutation of branchbank data.
+-- Only the two reconstructed Firestarter stages use historical assets.
+-- The native third day and branchbank keep their normal planning.
 local location=PrePlanningManager._current_location_data
 if location then
     function PrePlanningManager:_current_location_data(...)

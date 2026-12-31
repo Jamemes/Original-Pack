@@ -19,7 +19,7 @@
 
 ## Scope and limitations
 
-The source is the user-supplied U2 levels archive. All 24 worlds are packaged separately under assets/maps_u2. The level ID and world path must both match. The native Bank Heist standalone and Firestarter day 3 scripts share one world. Modern Watchdogs and Big Oil time variants use their U2 counterpart. The Cook Off and Art Gallery level IDs remain outside the map routing table.
+The source is the user-supplied U2 levels archive. All 24 worlds are packaged separately under assets/maps_u2. The level ID and world path must both match. The native Bank Heist standalone and Firestarter day 3 scripts share one world. Since 0.1.51-dev the historic map stream is selected only for the standalone branchbank level ID; Firestarter day 3 selects native current world and mission. Modern Watchdogs and Big Oil time variants use their U2 counterpart. The Cook Off and Art Gallery level IDs remain outside the map routing table.
 
 The loader waits for the native 250.1 packages, replaces placements before instance creation, and supplies matching U2 mission files, portals, lighting settings, sound areas, cameras, cover data and navigation. Native navigation converts v5 to v6. The archive contains no complete historical unit library or environment presets. Models, collision shapes, materials, animations, audio, named sky presets and unit sequences resolve against the installed game. Brush placements require engine support for the corresponding resource. The Brush log reports skipped placements. The optional texture archive contains 1,433 DDS files from the supplied archive. No new SuperBLT plain-file hooks are used.
 

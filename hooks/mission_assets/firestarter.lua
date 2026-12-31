@@ -4,8 +4,7 @@ OriginalPackU2Firestarter = OriginalPackU2Firestarter or {}
 local F = OriginalPackU2Firestarter
 F.cards = {
     firestarter_1 = {firestarter_1_ammo=true,firestarter_1_health=true},
-    firestarter_2 = {firestarter_2_cam=true},
-    firestarter_3 = {firestarter_3_map_basic=true,firestarter_3_insiderinfo=true}
+    firestarter_2 = {firestarter_2_cam=true}
 }
 function F.current()
     local job = managers and managers.job

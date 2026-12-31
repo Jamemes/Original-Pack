@@ -1,4 +1,4 @@
--- Generated from the three original cube_lights directories.
+-- Generated from the first two original cube_lights directories.
 OriginalPackU2Maps = OriginalPackU2Maps or {}
 OriginalPackU2Maps.firestarter_light_ids = {
     firestarter_1 = {
@@ -44,13 +44,5 @@ OriginalPackU2Maps.firestarter_light_ids = {
         [105119]=true,[105220]=true,[105225]=true,[105226]=true,[105227]=true,[105228]=true,[105237]=true,[105260]=true,[105261]=true,[105547]=true,
         [105549]=true,[105550]=true,[105611]=true,[105740]=true,[105858]=true,[105975]=true,[105976]=true,[105977]=true,[105979]=true,[105980]=true,
         [106017]=true,[106025]=true,[106175]=true,[106176]=true,[106216]=true,[106299]=true,
-    },
-    firestarter_3 = {
-        [100417]=true,[100434]=true,[100448]=true,[100468]=true,[100896]=true,[101488]=true,[101594]=true,[101752]=true,[101819]=true,[101896]=true,
-        [101909]=true,[102034]=true,[102100]=true,[102132]=true,[102204]=true,[102260]=true,[102339]=true,[102412]=true,[102494]=true,[102504]=true,
-        [102523]=true,[102824]=true,[102870]=true,[102917]=true,[102918]=true,[103021]=true,[103036]=true,[103058]=true,[103061]=true,[103062]=true,
-        [103170]=true,[103174]=true,[103188]=true,[103207]=true,[103229]=true,[103277]=true,[103279]=true,[103300]=true,[103307]=true,[103374]=true,
-        [103377]=true,[103399]=true,[103403]=true,[103412]=true,[103413]=true,[103414]=true,[103419]=true,[103700]=true,[103703]=true,[104282]=true,
-        [104577]=true,[104578]=true,[104579]=true,[104594]=true,[104598]=true,[104637]=true,
     },
 }

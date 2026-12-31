@@ -31,13 +31,13 @@ where certutil.exe >nul 2>&1 || (echo Windows certutil.exe is required. & pause 
 set "STAGE=%GAME%\assets\Original-Pack-Firestarter-Staging-%RANDOM%-%RANDOM%"
 if exist "%STAGE%\" exit /b 1
 mkdir "%STAGE%" || exit /b 1
-copy /b "%~dp0assets\firestarter_lighting\lights.part00"+"%~dp0assets\firestarter_lighting\lights.part01"+"%~dp0assets\firestarter_lighting\lights.part02"+"%~dp0assets\firestarter_lighting\lights.part03"+"%~dp0assets\firestarter_lighting\lights.part04"+"%~dp0assets\firestarter_lighting\lights.part05"+"%~dp0assets\firestarter_lighting\lights.part06"+"%~dp0assets\firestarter_lighting\lights.part07"+"%~dp0assets\firestarter_lighting\lights.part08"+"%~dp0assets\firestarter_lighting\lights.part09"+"%~dp0assets\firestarter_lighting\lights.part10"+"%~dp0assets\firestarter_lighting\lights.part11"+"%~dp0assets\firestarter_lighting\lights.part12"+"%~dp0assets\firestarter_lighting\lights.part13" "%STAGE%\lighting.zip" >nul || goto fail
-certutil -hashfile "%STAGE%\lighting.zip" SHA256 | findstr /i "7d4eb9bd8a4a1778809530af930bbcd3ff0f9e6ac171b08fee5d600731ad3644" >nul || goto fail
+copy /b "%~dp0assets\firestarter_lighting\lights.part00"+"%~dp0assets\firestarter_lighting\lights.part01"+"%~dp0assets\firestarter_lighting\lights.part02"+"%~dp0assets\firestarter_lighting\lights.part03"+"%~dp0assets\firestarter_lighting\lights.part04"+"%~dp0assets\firestarter_lighting\lights.part05"+"%~dp0assets\firestarter_lighting\lights.part06"+"%~dp0assets\firestarter_lighting\lights.part07"+"%~dp0assets\firestarter_lighting\lights.part08"+"%~dp0assets\firestarter_lighting\lights.part09"+"%~dp0assets\firestarter_lighting\lights.part10"+"%~dp0assets\firestarter_lighting\lights.part11" "%STAGE%\lighting.zip" >nul || goto fail
+certutil -hashfile "%STAGE%\lighting.zip" SHA256 | findstr /i "e26c87061eb38019ea9b2d03262dbde69b2e684353b12520605d8f56ae208fb6" >nul || goto fail
 tar.exe -xf "%STAGE%\lighting.zip" -C "%STAGE%" || goto fail
 del "%STAGE%\lighting.zip"
 if not exist "%GAME%\assets\mod_overrides\" mkdir "%GAME%\assets\mod_overrides" || goto fail
 move "%STAGE%" "%DEST%" >nul || goto fail
-echo Installed 446 source DDS textures. Restart the game.
+echo Installed 389 source DDS textures for Firestarter days 1 and 2 only. Restart the game.
 echo To disable, move Original-Pack-U2-Firestarter-Lighting outside mod_overrides.
 pause
 exit /b 0
