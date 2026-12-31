@@ -218,7 +218,7 @@ assert(path);dofile(path);assert(posthook,"existing logo behavior lost")
 for i=1,4 do
  scene:set_lobby_character_out_fit(i,"packed",i==2 and 7 or 0)
  local u=scene._lobby_characters[i]
- eq(u.poses[#u.poses],"husk"..({3,2,3,4})[i])
+ eq(u.poses[#u.poses],"husk"..i)
  eq(u.redirects[#u.redirects],"idle_menu")
  eq(u.character,"network_character_"..i);eq(u.visible,true)
  eq(u.props.mask,outfit.mask.mask_id);eq(u.props.blueprint,outfit.mask.blueprint)
@@ -270,7 +270,9 @@ for local_id=1,4 do
   local u=scene._lobby_characters[i]
   scene:set_lobby_character_out_fit(i,"packed",0)
   local pose=u.poses[#u.poses]
-  assert(pose~="husk1" and pose=="husk"..(i==1 and 3 or i))
+  local expected=i==local_id and 2 or (i==2 and local_id or i)
+  eq(pose,"husk"..expected)
+  assert(not poses[pose],"Duplicate clip assignment");poses[pose]=true
   for j=1,4 do eq(u.weights["husk"..j],pose=="husk"..j and 1 or 0) end
 
   local n=#u.redirects
@@ -278,4 +280,28 @@ for local_id=1,4 do
   eq(#u.redirects,n)
  end
 end
-print("PASS: consistent local idle for host/client 2-4, no forced crossed arms")
+print("PASS: local clasped-hands clip 2 for host and clients; all four clips unique; repeated outfit preserves pose")
+
+-- On-disk diagnostics must distinguish a missing native override from four
+-- byte-matching files, without activating the experimental Wren loader.
+local native_open=io.open
+local logs={}
+log=function(s)logs[#logs+1]=s end
+io.open=function(path,mode)
+ if path:find("assets/mod_overrides/Original-Pack-U2-Lobby/",1,true) then return nil end
+ return native_open(path,mode)
+end
+scene._u2_lobby_assets_reported=nil
+scene:set_lobby_character_out_fit(4,"packed",0)
+assert(logs[1]:find("0/4 match on disk",1,true))
+io.open=function(path,mode)
+ local name=path:match("^assets/mod_overrides/Original%-Pack%-U2%-Lobby/(.+)$")
+ if name then path="assets/x64/"..name end
+ return native_open(path,mode)
+end
+scene._u2_lobby_assets_reported=nil
+logs={}
+scene:set_lobby_character_out_fit(4,"packed",0)
+assert(logs[1]:find("4/4 match on disk",1,true))
+io.open=native_open
+print("PASS: native override missing/matching diagnostics do not claim playback")

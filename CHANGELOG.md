@@ -326,3 +326,9 @@
 - Match the Cyrillic-capable font size to the native U2 Latin font using the same sample glyph metrics at the current UI scale.
 - Add a soft black outline behind Cyrillic and mixed-script chat lines; preserve native Latin-only font, name/message colors, UTF-8, input selection, wrapping, scrolling and fading.
 - Keep all 0.1.39 map data, seasonal menu and other fixes. No new asset overrides or public updater changes.
+
+## 0.1.41-dev - Reference lobby poses and native override installation, private test
+
+- Decode the original supplied U2 bone transforms: idle 2 is hands clasped low, idle 1 folded at chest height, idle 3 arms lowered.
+- Assign idle 2 to the local foreground player by a one-to-one peer-slot swap; preserve all four distinct original clips, native cosmetics, network identity and scene positioning.
+- Provide native x64 animation override package and an explicit installer for GitHub archive users; leave the Wren loader opt-in. Log exact on-disk override matches and selected clip without claiming runtime playback.

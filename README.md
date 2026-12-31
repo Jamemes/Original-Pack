@@ -4,7 +4,7 @@ This working branch is based directly on the repository's `Update_2` branch, not
 
 ## 0.1.39-dev | Тестовая сборка
 
-Установка и проверка карт описаны в MAP_RESTORATION_ASSETS.md. Распакуй основной архив в корень игры. В нём две папки, mods и assets. Закрой игру перед обновлением и сначала перенеси старую папку мода из mods. При откате убери также assets/mod_overrides/Original-Pack-U2-Lobby и дополнительный Original-Pack-U2-Lighting, если ставил его.
+Установка и проверка карт описаны в MAP_RESTORATION_ASSETS.md. Распакуй готовый установочный архив в корень игры. В нём две папки, mods и assets. Если скачан архив коммита GitHub, установи корневую папку как mods/Original-Pack и запусти Install_Lobby_Animations.bat при закрытой игре. Закрой игру перед обновлением и сначала перенеси старую папку мода из mods. При откате убери также assets/mod_overrides/Original-Pack-U2-Lobby и дополнительный Original-Pack-U2-Lighting, если ставил его.
 
 - В лобби позы закреплены за слотами. Слоты 1 и 3 используют третий клип с опущенными руками. Для слотов 2 и 4 оставлены их собственные клипы. Смена хоста и статуса готовности не должна возвращать позу со скрещёнными руками. В папке Original-Pack-U2-Lobby находятся четыре конвертированных файла x64. Если игра игнорирует этот тип ресурсов, выбор поз в Lua сохранится, а движения будут штатными. Не включай экспериментальный загрузчик Wren.
 - Ёлкой управляет штатное сезонное событие. На чёрном экране перед ограблением проверь повторный запуск на Hard, Very Hard и Overkill. Должны появляться 1, 2 и 3 черепа соответственно. На Normal их нет по правилам U2.
@@ -168,11 +168,13 @@ The game/BLT Lua loader may execute `dofile` without returning the chunk's value
 - If the startup issue persists, find lines beginning `[OriginalPack U2 notice]` in the BLT log and note the contract/map. At most eight genuine positive masked stealth observations per mission are logged with actual distance and effective range, so a real observation can be distinguished from a stray icon.
 - Validation: all 32 standalone Lua suites and 154 Lua syntax checks pass, including `tests/modworkshop_menu.lua`, `tests/u2_notice_range.lua` and the expanded `tests/visibility.lua`. The superseded BLT normalizer/test from 0.1.12 has been removed. An actual 250.1 game session is still required.
 
-## Original lobby animation assets (0.1.39-dev)
+## Original lobby animation assets (0.1.41-dev, test)
 
-The four supplied Update 2 32-bit streams are conversion sources only. The test archive includes four converted 64-bit animations under assets/mod_overrides/Original-Pack-U2-Lobby. Close the game before replacing these files.
+The four supplied original Update 2 animation streams were decoded to inspect their actual bone transforms. Clip 2 is the low clasped-hands stance in the reference screenshot; clip 1 is folded at chest height; clip 3 hangs both arms down. The local foreground player uses clip 2 on host and clients by exchanging its assignment with peer slot 2, so all four original clips remain distinct. This affects only local lobby presentation.
 
-The log entry `[Original Pack 0.1.39] lobby slot=1 idle=3` reports the clip selection. Confirm playback in game. The optional Wren loader remains off.
+Install the four raw x64 files using the native `assets/mod_overrides/Original-Pack-U2-Lobby/anims/shared/special` path. The ready-to-extract test package includes this folder. If installing a GitHub commit archive, copy the directory manually or run `Install_Lobby_Animations.bat` from the installed mod folder with the game closed. The native override is independent of the optional Wren loader, which remains disabled by default; do not enable both. To roll back, move the single override folder out of `mod_overrides`.
+
+The log `[Original Pack 0.1.41] native lobby override files 4/4 match on disk` confirms installation bytes, and `lobby slot=... idle=...` reports the selection. These diagnostics do not prove native playback; if the reference stance still does not appear, report those lines and whether the override is enabled in the game's mod list. No replacement resources are needed from the user.
 
 ## Map cleanup (0.1.23-dev)
 

@@ -2,7 +2,7 @@
   "name": "Original Pack: Update 2",
   "description": "PAYDAY 2 Update 2 recreation for modern PAYDAY 2; isolated progress slot and matchmaking pool. TEST BUILD - automatic updates disabled until approved for release.",
   "author": "James",
-  "version": "0.1.40-dev",
+  "version": "0.1.41-dev",
   "priority": "-11",
   "color": "0 1 1",
   "hooks": [
