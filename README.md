@@ -13,7 +13,7 @@ See [FIRESTARTER_U2_RU.md](FIRESTARTER_U2_RU.md) for clean installation on 0.1.4
 
 - Анимации лобби возвращены к 0.1.22-dev: четыре оригинальных клипа x64 загружаются автоматически через Wren SuperBLT, порядок поз соответствует исходным слотам 1–4. Не копируй старые x32-файлы или второй набор анимаций в mod_overrides. При вылете создай пустой disable_lobby_animations.txt в корне мода и перезапусти игру для проверки.
 - Ёлкой управляет штатное сезонное событие. На чёрном экране перед ограблением проверь повторный запуск на Hard, Very Hard и Overkill. Должны появляться 1, 2 и 3 черепа соответственно. На Normal их нет по правилам U2.
-- Для кириллицы в чате используется ванильный pd2_small_font, размер 19 относительно 14 для латиницы. Проверь имена, ввод и вставку текста с Ё и ё.
+- Для строк чата с кириллицей используется ванильный pd2_small_font без обводки; кегль автоматически сравнивается с классической латиницей по одинаковым по форме прописным буквам. Проверь имена, ввод и вставку текста с Ё и ё.
 - На «Мастерской Санты» проверяй волны на стороне хоста. Для проверки DLC после загрузки профиля осмотри маску, её материалы и установленные обвесы. Если античит сработает снова, сохрани строки лога SuperBLT с [Original Pack U2] Anticheat reason= и [Original Pack U2] Outfit. Эти записи не содержат имён или идентификаторов игроков.
 - В Four Stores в логе должны появиться записи Four Stores ATM с поворотами 90 и −90. На карте с современной расстановкой проверяется ещё и близость банкомата к позиции U2, если изменился его ID.
 - В WEAPONS_U2.csv указаны базовый магазин, общий запас с магазином, интервал выстрела в секундах, урон во внутренних единицах, разброс, отдача, подавление и число лучей. Диапазоны pickup даны до округления. Колонки с суффиксом skill учитывают множитель 1,75. Для каждого неполного оружия игра отдельно округляет случайное значение до ближайшего целого, затем ограничивает его свободным местом. У пилы оба предела равны нулю. Как и в U2, коробка может потратиться при нулевой прибавке. Специальные выдачи фиксированного количества остаются штатными.
@@ -227,9 +227,9 @@ The native gear-show function explicitly re-enabled grenade widgets after mask-o
 
 On Rats day 2, the original suspicious reaction no longer requires a cool gangster for a verified mask-off player, while retaining native orientation, state changes and network suspicion synchronization. Build 0.1.37 integrates the supplied Update 2 world data. See [MAP_RESTORATION_ASSETS.md](MAP_RESTORATION_ASSETS.md) for installation, validation and remaining differences.
 
-## Original in-game chat (0.1.42-dev, test)
+## Original in-game chat (0.1.48-dev, test)
 
-HUDChat retains the compact U2 layout and original Latin font pair. Cyrillic and mixed-script lines use the actual unmodified 250.1 HUD chat font (`pd2_small_font`), at 19 units when the old Latin font is 14 (scaled proportionally with UI). This avoids the undersized font caused by the old measurement-based fallback. UTF-8, peer colors, line wrapping, the subtle black outline and scrolling remain intact. The input field switches to the same native Cyrillic font while retaining the no-outline input style and selection. No additional fonts, textures or resource hooks are required. In-game visual size still needs confirmation.
+Latin-only rows retain the historical 14-unit HUDChat font and layout. Any row containing Cyrillic (including mixed nick/message text) uses the actual native 250.1 HUD chat multifont, without custom black outline or shadow copies. The same rule applies to input and the SAY label. Independent temporary engine text probes compare like-shaped Latin/Cyrillic capital glyph bounding boxes at the fonts' own nominal sizes, use calibrated height when width/height metrics are coherent, and retain scaled vanilla nominal size if the measurements are invalid or implausible. No extra font or texture resources. UTF-8, peer colors, wrapping, scrolling, input and caret selection are retained. The visual match itself must be checked in game; the log includes only font sizes and static sample metrics, never chat content.
 
 ## Seasonal menu (0.1.39-dev)
 

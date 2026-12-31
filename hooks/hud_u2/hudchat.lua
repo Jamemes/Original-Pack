@@ -5,61 +5,65 @@ if _G.IS_VR then return end
 if HUDChat._u2_classic_chat_installed then return end
 HUDChat._u2_classic_chat_installed = true
 
--- Use the actual unmodified 250.1 HUD chat font for Cyrillic.
--- The legacy Latin atlas uses different nominal size/visible height;
--- keep the Cyrillic font close to its native 20px, not the tiny 14px
--- value (or the unreliable text_rect-based downscale in 0.1.40).
+-- Native 250.1 multifont for every row containing Cyrillic, without
+-- custom outline/shadow layers. Adjust its size from the actual engine
+-- text metrics of equivalent Latin/Cyrillic capital glyphs.
 local function cyrillic(s)
-	return s and s:find("[\208-\211][\128-\191]") ~= nil
+    return s and s:find("[\208-\211][\128-\191]") ~= nil
 end
 
-local function classic_font(text, shadow, use_cyrillic)
-	local menu = tweak_data.menu
-	local font = shadow and menu.small_font or menu.small_font_noshadow
-	font = font or (shadow and "fonts/font_small_shadow_mf" or "fonts/font_small_noshadow_mf")
-	local size = menu.small_font_size or 14
-	if use_cyrillic then
-		font = menu.pd2_small_font or "fonts/font_small_mf"
-		-- 19 at the original 14-unit Latin setting: approximately the
-		-- visible size of the old Latin glyphs while retaining UI scaling.
-		size = (menu.pd2_small_font_size or 20) * 0.95 * (size / 14)
-	end
-	text:set_font(Idstring(font))
-	text:set_font_size(size)
-	return font, size
+local metrics={}
+local function measure(parent,font,size,sample)
+    if not alive(parent) or not parent.text or not parent.remove then return end
+    -- Independent probes: do not recalculate a cached text rectangle on
+    -- an object whose font was just changed. Never leave an extra GUI row.
+    local probe=parent:text({
+        text=sample,font=font,font_size=size,visible=false,
+        w=1000,h=100,wrap=false,word_wrap=false
+    })
+    local _,_,w,h=probe:text_rect()
+    parent:remove(probe)
+    if type(w)=="number" and type(h)=="number" and w>0 and w<1000 and h>0 and h<100 then return w,h end
 end
 
--- The bitmap legacy Latin font contains a baked black border, whereas
--- the Cyrillic-capable font is unoutlined. Use four softly offset black
--- copies behind each fallback line (no custom DB/texture registration).
--- Their parent is the same scroll panel, so native fading/clipping applies.
-local function make_outline(parent, text, font, size, wrap, layer)
-	local edge = math.max(0.45, (tweak_data.menu.small_font_size or 14) * 0.045)
-	local outline = {}
-	for _, offset in ipairs({{-edge,-edge}, {edge,-edge}, {-edge,edge}, {edge,edge}}) do
-		local copy = parent:text({
-			text = text:text(), font = font, font_size = size,
-			align = "left", halign = "left",
-			vertical = wrap and "top" or "center",
-			hvertical = wrap and "top" or "center",
-			blend_mode = "normal", layer = layer,
-			wrap = wrap, word_wrap = wrap,
-			color = Color.black:with_alpha(0.75)
-		})
-		copy:set_kern(text:kern())
-		outline[#outline + 1] = {copy, offset[1], offset[2]}
-	end
-	return outline
+local function cyrillic_size(parent,legacy_font,vanilla_font,legacy_size,vanilla_size)
+    -- Vanilla starts at its own nominal size (20 vs classic 14), scaled
+    -- with the current UI. Only adjust using plausible independent
+    -- measurements; a missing/invalid probe must never shrink to 14.
+    local base=vanilla_size*(legacy_size/14)
+    local key=legacy_font.."|"..vanilla_font.."|"..tostring(legacy_size).."|"..tostring(vanilla_size)
+    if metrics[key] then return metrics[key] end
+    -- Same-shaped capitals in the two alphabets, not the byte count or
+    -- a mixed-language sentence. Match height first and use width to
+    -- reject inconsistent font/layout measurements.
+    local lw,lh=measure(parent,legacy_font,legacy_size,"HHOOPPXXTTAA")
+    local vw,vh=measure(parent,vanilla_font,base,"ННООРРХХТТАА")
+    local size=base
+    if lw and lh and vw and vh then
+        local rh,rw=lh/vh,lw/vw
+        if rh>=0.84 and rh<=1.20 and rw/rh>=0.80 and rw/rh<=1.25 then
+            size=base*rh
+        end
+        if log then log(string.format("[Original Pack U2 chat] Latin %.2f, Cyrillic %.2f; cap boxes %.2f/%.2f, widths %.2f/%.2f",legacy_size,size,lh,vh,lw,vw)) end
+    elseif log then
+        log(string.format("[Original Pack U2 chat] metric probe unavailable; native Cyrillic %.2f",size))
+    end
+    metrics[key]=size
+    return size
 end
 
-local function align_outline(text, outline)
-	if not outline then return end
-	for _, shadow in ipairs(outline) do
-		local copy = shadow[1]
-		copy:set_size(text:w(), text:h())
-		copy:set_left(text:left() + shadow[2])
-		copy:set_top(text:top() + shadow[3])
-	end
+local function classic_font(parent,text,shadow,use_cyrillic)
+    local menu=tweak_data.menu
+    local font=shadow and menu.small_font or menu.small_font_noshadow
+    font=font or (shadow and "fonts/font_small_shadow_mf" or "fonts/font_small_noshadow_mf")
+    local size=menu.small_font_size or 14
+    if use_cyrillic then
+        local vanilla=menu.pd2_small_font or "fonts/font_small_mf"
+        size=cyrillic_size(parent,font,vanilla,size,menu.pd2_small_font_size or 20)
+        font=vanilla
+    end
+    text:set_font(Idstring(font))
+    text:set_font_size(size)
 end
 
 local native_input = HUDChat._create_input_panel
@@ -69,14 +73,10 @@ function HUDChat:_create_input_panel(...)
 	local input_text = self._input_panel:child("input_text")
 	self._u2_input_ru = false
 	local say_ru = cyrillic(say:text())
-	local font, size = classic_font(say, true, say_ru)
-	classic_font(input_text, false, false)
+	classic_font(self._input_panel,say,true,say_ru)
+	classic_font(self._input_panel,input_text,false,false)
 	local _, _, width = say:text_rect()
 	say:set_size(width, self._input_panel:h())
-	if say_ru then
-		self._u2_say_outline = make_outline(self._input_panel, say, font, size, false, 0)
-		align_outline(say, self._u2_say_outline)
-	end
 	return result
 end
 
@@ -89,7 +89,7 @@ local function input_font(self, added)
 	local use_ru = cyrillic(added) or cyrillic(text:text()) or false
 	if use_ru == self._u2_input_ru then return end
 	local a, b = text:selection()
-	classic_font(text, false, use_ru)
+	classic_font(self._input_panel,text,false,use_ru)
 	text:set_selection(a, b)
 	self._u2_input_ru = use_ru
 end
@@ -133,7 +133,6 @@ function HUDChat:_layout_output_panel()
 	for i = #self._lines, 1, -1 do
 		local line = self._lines[i][1]
 		line:set_bottom(scroll:h() - y)
-		align_outline(line, self._u2_line_outlines and self._u2_line_outlines[line])
 		y = y + line:h()
 	end
 	output:set_bottom(self._input_panel:top())
@@ -175,7 +174,7 @@ function HUDChat:receive_message(name, message, color, icon, ...)
 		local line = self._lines[#self._lines][1]
 		local scroll = self._panel:child("output_panel"):child("scroll_panel")
 		local use_ru = cyrillic(name) or cyrillic(message)
-		local font, size = classic_font(line, true, use_ru)
+		classic_font(scroll,line,true,use_ru)
 		-- Rebuild the glyphs from the original UTF-8 after the font changes.
 		if use_ru then
 			line:set_text(name .. ": " .. message)
@@ -184,10 +183,6 @@ function HUDChat:receive_message(name, message, color, icon, ...)
 		local len = utf8.len(name) + 1
 		line:set_range_color(0, len, color)
 		line:set_range_color(len, utf8.len(line:text()), Color.white)
-		if use_ru then
-			self._u2_line_outlines = self._u2_line_outlines or {}
-			self._u2_line_outlines[line] = make_outline(scroll, line, font, size, true, -1)
-		end
 		self:_layout_output_panel()
 		if not self._focus then
 			local output = self._panel:child("output_panel")

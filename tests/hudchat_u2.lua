@@ -1,5 +1,6 @@
 -- Native-style HUDChat entrypoints, with GUI objects mocked.
 local function eq(a,b) assert(a==b,tostring(a).." ~= "..tostring(b)) end
+local bad_probe=false
 local function node(p)
  p=p or {}
  local o={children={},created={},xv=p.x or 0,yv=p.y or 0,wv=p.w or 12,hv=p.h or 10,visiblev=true,textv=p.text or "",fontv=p.font or "modern",sizev=p.font_size or 20,colors={}}
@@ -40,7 +41,9 @@ local function node(p)
  function o:number_of_lines()return self.lines or 1 end
  function o:text_rect()
   local scale=self.fontv=="fonts/font_small_mf" and 0.8 or 1
-  return 0,0,#self.textv*self.sizev/2*scale,self.sizev*self:number_of_lines()*scale
+  if bad_probe and self.params and self.params.visible==false then return 0,0,0,0 end
+  local _,chars=self.textv:gsub("[^\128-\191]","")
+  return 0,0,chars*self.sizev/2*scale,self.sizev*self:number_of_lines()*scale
  end
  function o:set_range_color(a,b,c)self.colors[#self.colors+1]={a,b,c}end
  return o
@@ -115,66 +118,64 @@ local h2=setmetatable({},{__index=HUDChat});h2:init()
 eq(h2._input_panel:child("input_text").sizev,12.6)
 print("PASS U2 HUD chat: historical shadow/no-shadow fonts, scaled sizes, compact stacking, peer colors, no modern scroll decoration, preserved native receive path")
 
+local function near(a,b)assert(math.abs(a-b)<0.000001,tostring(a).." != "..tostring(b)) end
 h:enter_text(nil,"Ёжик и James")
 eq(input:child("input_text").fontv,"fonts/font_small_mf")
-assert(math.abs(input:child("input_text").sizev-17.1)<1e-6)
+near(input:child("input_text").sizev,15.75) -- 12.6 / mocked measured glyph scale 0.8
+eq(#input.created,0)
 input:child("input_text").textv=""
 h:update_caret()
 eq(input:child("input_text").fontv,"fonts/font_small_noshadow_mf")
 h:enter_text(nil,"James")
 eq(input:child("input_text").fontv,"fonts/font_small_noshadow_mf")
-local function near(a,b)assert(math.abs(a-b)<0.000001,tostring(a).." != "..tostring(b)) end
-local function check_outline(line,outline)
- eq(#outline,4)
- for _,entry in ipairs(outline)do
-  local sh,dx,dy=(table.unpack or unpack)(entry)
-  eq(sh.fontv,line.fontv);near(sh.sizev,line.sizev);eq(sh:text(),line:text())
-  eq(sh.params.color[1],"black");eq(sh.params.color[2],0.75)
-  near(sh:left(),line:left()+dx);near(sh:top(),line:top()+dy)
-  eq(sh:w(),line:w());eq(sh:h(),line:h())
- end
-end
+
 h:receive_message("Жамэс","OK","peer")
 local mixed=h._lines[#h._lines][1]
-eq(mixed.fontv,"fonts/font_small_mf");near(mixed.sizev,17.1)
+eq(mixed.fontv,"fonts/font_small_mf");near(mixed.sizev,15.75)
 eq(mixed:text(),"Жамэс: OK");eq(mixed.colors[1][2],6)
-check_outline(mixed,h._u2_line_outlines[mixed])
 h:receive_message("James","Ёж, съешь ещё","peer")
 local ru_line=h._lines[#h._lines][1]
 eq(ru_line.fontv,"fonts/font_small_mf");eq(ru_line:text(),"James: Ёж, съешь ещё")
-check_outline(ru_line,h._u2_line_outlines[ru_line])
--- Both lines must follow relayout; the original Latin-only line stays native.
+near(ru_line.sizev,mixed.sizev)
 h:receive_message("James","Две строки","peer")
 local wrapped=h._lines[#h._lines][1]
-check_outline(wrapped,h._u2_line_outlines[wrapped])
-eq(wrapped:number_of_lines(),2)
-for _,entry in ipairs(h._u2_line_outlines[wrapped])do
- eq(entry[1].params.wrap,true);eq(entry[1].params.word_wrap,true);eq(entry[1].params.layer,-1)
-end
-check_outline(mixed,h._u2_line_outlines[mixed]);check_outline(ru_line,h._u2_line_outlines[ru_line])
-eq(h._u2_line_outlines[line],nil)
+eq(wrapped:number_of_lines(),2);near(wrapped:h(),2*12.6)
+eq(#scroll.created,0) -- measurements removed; no outline copies anywhere
+eq(h._u2_line_outlines,nil)
 h:receive_message("KF-Manor","original Latin","peer")
 local latin=h._lines[#h._lines][1]
-eq(latin.fontv,"fonts/font_small_shadow_mf");eq(latin.sizev,12.6);eq(h._u2_line_outlines[latin],nil)
-eq(#scroll.created,12) -- no retained probes or extra shadows on English
-local ru=setmetatable({russian_label=true},{__index=HUDChat}); ru:init()
+eq(latin.fontv,"fonts/font_small_shadow_mf");eq(latin.sizev,12.6)
+eq(#scroll.created,0)
+
+local ru=setmetatable({russian_label=true},{__index=HUDChat});ru:init()
 local say=ru._input_panel:child("say")
-eq(say.fontv,"fonts/font_small_mf");near(say.sizev,17.1)
+eq(say.fontv,"fonts/font_small_mf");near(say.sizev,15.75)
+eq(#ru._input_panel.created,0);eq(ru._u2_say_outline,nil)
 eq(ru._input_panel:child("input_text").fontv,"fonts/font_small_noshadow_mf")
-check_outline(say,ru._u2_say_outline)
 ru:receive_message("James","hello","peer")
 eq(ru._lines[1][1].fontv,"fonts/font_small_shadow_mf")
 ru:enter_text(nil,"Ёж")
 eq(ru._input_panel:child("input_text").fontv,"fonts/font_small_mf")
-print("PASS native Cyrillic font at comparable scaled size, mixed UTF-8, four soft black outline offsets, wrapping/reflow, native English style and input selection")
+print("PASS vanilla Cyrillic without an outline, mixed UTF-8, native wrapping/reflow and input selection")
 
--- Reference-scale Cyrillic remains close to vanilla 20, not legacy 14.
+-- Measure like-shaped capitals at the reference scale, asserting the
+-- resulting glyph-bound height AND sample width match in the fixture.
 tweak_data.menu.small_font_size=14
 local full=setmetatable({},{__index=HUDChat});full:init()
-full:receive_message("Жамэс","Привет","peer")
-eq(full._lines[1][1].fontv,"fonts/font_small_mf")
-near(full._lines[1][1].sizev,19)
-full:receive_message("James","hello","peer")
-eq(full._lines[2][1].fontv,"fonts/font_small_shadow_mf")
-eq(full._lines[2][1].sizev,14)
-print("PASS default scale: native Cyrillic 19 vs classic Latin 14")
+full:receive_message("","ННООРРХХТТАА","peer")
+local a=full._lines[1][1]
+eq(a.fontv,"fonts/font_small_mf");near(a.sizev,17.5)
+full:receive_message("","HHOOPPXXTTAA","peer")
+local b=full._lines[2][1]
+eq(b.fontv,"fonts/font_small_shadow_mf");eq(b.sizev,14)
+local _,_,aw,ah=a:text_rect()
+local _,_,bw,bh=b:text_rect()
+near(aw,bw);near(ah,bh)
+eq(#full._panel:child("output_panel"):child("scroll_panel").created,0)
+-- Failed metric probes preserve the scaled vanilla nominal size.
+bad_probe=true;tweak_data.menu.small_font_size=15.4
+local failed=setmetatable({},{__index=HUDChat});failed:init()
+failed:receive_message("Ёж","Привет","peer")
+near(failed._lines[1][1].sizev,22)
+eq(#failed._panel:child("output_panel"):child("scroll_panel").created,0)
+print("PASS equivalent measured glyph boxes; invalid metric falls back to native scaled nominal size")

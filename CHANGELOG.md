@@ -365,3 +365,9 @@
 
 - User confirmed all three U2 stages load, but third-day screenshots show missing exterior facades and a ceiling hole. Source audit found structural members in old escape_long/back_yard_cars visibility groups; six bank ceiling panels are outside those groups. Preserve source placement and mission data, exclude only placed architecture from historical portal groups and use the native counted OcclusionManager to bypass their model occlusion, restoring it on unload. No forced set_visible, collision or script visibility overrides. Scoped to Firestarter_3 (not standalone bank).
 - Add independent opt-out/portal-only/occlusion-only markers and BANK_RENDER geometry/ceiling diagnostics. Verify group filtering, old data unchanged, native occlusion lifecycle, mission-hidden visibility retained and all previous map-loader failures. Actual model presence in the rendered scene must be checked on Windows.
+
+## 0.1.48-dev - Native unoutlined Cyrillic HUD chat with measured sizing (test only)
+
+- Use the unmodified current pd2_small_font for the entire mixed/Cyrillic message, label and entered text; eliminate four custom shadow/outline copies, their layout and retained GUI state. Latin-only rows retain classic fonts and 14-unit scaling.
+- Compare independent native text boxes for visually equivalent Latin/Cyrillic capital glyphs at each font's nominal size, validate relative width/height metrics, cache plausible height calibration and fall back to scaled native 20-unit size on invalid measurements. Preserve peer colors, original UTF-8 content, row stacking and input selection. Log font metrics, not chat content.
+- Tests cover matching mocked rendered boxes, scale handling, invalid metrics, mixed text, wrapping, and zero trailing outline/probe objects. Actual on-screen visual match still needs confirmation. No public release changes.
