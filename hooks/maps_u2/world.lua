@@ -268,6 +268,37 @@ function W:_insert_instances(...)
     note("ACTIVE "..id.." / "..path.." / extra units "..#self._op_u2_resources)
 end
 
+-- Native WorldHolder's legacy load path rebuilds the spatial culling
+-- octree after statics and before merge_occluders(5). The modern path
+-- normally does not. The U2 transplant replaces its placed world, so
+-- run the same engine call at that exact point on Firestarter day 3.
+-- No new geometry visibility is forced and no global render setting changes.
+local create_world_layer=W.create
+function W:create(layer,offset,...)
+    local result=create_world_layer(self,layer,offset,...)
+    if self._op_u2_id=="firestarter_3" and (layer=="statics" or layer=="all")
+        and not self._op_u2_bank_octree_rebuilt and not Application:editor()
+        and not (Global and Global.running_slave) then
+        local disabled=io.open(root.."disable_firestarter_bank_octree_rebuild.txt","rb")
+        if disabled then
+            disabled:close()
+            note("BANK_RENDER native culling octree rebuild disabled")
+        elseif World and World.culling_octree then
+            local tree=World:culling_octree()
+            if tree and tree.build_tree then
+                tree:build_tree()
+                self._op_u2_bank_octree_rebuilt=true
+                note("BANK_RENDER native culling octree rebuilt before occluder merge")
+            else
+                note("BANK_RENDER native culling octree rebuild unavailable")
+            end
+        else
+            note("BANK_RENDER native culling octree rebuild unavailable")
+        end
+    end
+    return result
+end
+
 -- Keep historical visibility data on disk and the decoded map unchanged;
 -- feed filtered groups to the native engine only on the affected stage.
 local create_portal=W._create_portal
@@ -389,6 +420,7 @@ function W:unload_packages(...)
     release(self)
     self._op_u2_id, self._op_u2_cover, self._op_u2_data = nil,nil,nil
     self._op_u2_firestarter_fallback = nil
+    self._op_u2_bank_octree_rebuilt=nil
     return unload(self,...)
 end
 W._op_u2_world = true

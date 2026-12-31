@@ -34,6 +34,19 @@ print("PASS: unrelated native world lifecycle under SuperBLT dofile")
 
 local function stub(t)return setmetatable(t or {},{__index=function()return noop end})end
 local data,counts,loaded,requested
+-- The native legacy WorldHolder builds the culling octree only after
+-- the world layer creation. Mock the same engine method and verify it
+-- runs only on the reconstructed third day, after the architecture exists.
+World={culling_octree=function()
+    return {build_tree=function()
+        local world=assert(managers.worlddefinition)
+        assert(world._op_u2_id=="firestarter_3")
+        assert(world:get_unit(100552) and world:get_unit(100186))
+        assert(counts.brush==966)
+        counts.octree=(counts.octree or 0)+1
+    end}
+end}
+
 local object=stub({name=function()return "a" end,properties=function()return "omni" end,
     set_projection_texture=function(_,texture) assert(texture) counts.light=counts.light+1 end})
 local ext={has_sequence=yes}
@@ -125,6 +138,7 @@ for _,role in ipairs({"host","client"}) do
         assert(counts.light==projected and counts.dome)
         assert(world:sky_rotation_modifier()==({57,94,222})[day] and counts.env==map.environment.environment_values.environment)
         local cover=world:get_cover_data()
+        assert((counts.octree or 0)==(day==3 and 1 or 0))
         if day==3 then
             local cfg=assert(world._op_u2_bank_visibility)
             assert(cfg.protected==1445 and cfg.removed>0)
@@ -158,6 +172,7 @@ for _,role in ipairs({"host","client"}) do
         end
         assert(world:get_cover_data()==cover)
         world:unload_packages()
+        assert(not world._op_u2_bank_octree_rebuilt)
         assert(not next(occlusion:skip_units()))
         assert(not next(loaded))
         print("PASS",role,id,got,"statics",counts.wires,"wires",counts.brush,"brush",counts.light,"projectors",#cover.positions,"covers")
