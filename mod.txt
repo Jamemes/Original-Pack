@@ -2,7 +2,7 @@
   "name": "Original Pack: Update 2",
   "description": "PAYDAY 2 Update 2 recreation for modern PAYDAY 2; isolated progress slot and matchmaking pool. TEST BUILD - automatic updates disabled until approved for release.",
   "author": "James",
-  "version": "0.1.43-dev",
+  "version": "0.1.44-dev",
   "priority": "-11",
   "color": "0 1 1",
   "hooks": [
@@ -69,6 +69,10 @@
     {
       "hook_id": "lib/managers/playermanager",
       "script_path": "hooks/skills/init_playermanager.lua"
+    },
+    {
+      "hook_id": "lib/managers/mission/elementareatrigger",
+      "script_path": "hooks/maps_u2/firestarter_area.lua"
     },
     {
       "hook_id": "lib/managers/missionassetsmanager",

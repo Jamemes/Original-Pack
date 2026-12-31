@@ -343,3 +343,9 @@
 - Restore the original 0.1.22-dev lobby outfit and peer-slot idle selection exactly; remove the later forced pose remapping and restart behavior.
 - Restore the original Wren animation registration by default, using the same four byte-identical x64 assets and all-four fallback/disable marker. Keep the later card atlas opt-in to avoid reintroducing unrelated startup changes.
 - Remove the separate native override installer; move its previous override folder out before upgrading. Preserve all later non-lobby fixes, including the maps and chat.
+
+## 0.1.44-dev - Rebuild Firestarter on clean 0.1.43-dev (test only)
+
+- Recompile all three U2 map streams from the original supplied archive and compare byte-for-byte. Correct modern loading of original active layer packages and resolved unit dependencies, including first-day world-level wires, client unit metadata, brush and three isolated environment objects. Guard absent scenery and retain mandatory-resource fallback before committing map data.
+- Restore Firestarter-specific classic assets and interaction values; disable the later preplanning entry without modifying standalone bank planning. Preserve native protocol, difficulty skulls, DLC checks, and 0.1.43 animation loader. No dofile-return assumptions or new Wren overrides.
+- Package 446 source DDS projection and occlusion textures as verified split archive for optional native installation. Include source audit plus host/client world and mission/asset regressions. Actual game startup, visuals and playback still require a real game test.

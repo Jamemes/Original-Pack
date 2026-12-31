@@ -1,6 +1,20 @@
 -- Keep native type definitions/IDs for old mission data, but block new and
 -- stale reservations, including the host RPC and delayed spawn execution.
 local grenade_id = "grenade_crate"
+dofile(ModPath .. "hooks/mission_assets/firestarter.lua")
+local F=OriginalPackU2Firestarter
+local function firestarter()
+    return F and F.current and F.current() ~= nil
+end
+-- Firestarter 3 is the only one of the three with native preplanning.
+-- Hide it at the native location query; no mutation of branchbank data.
+local location=PrePlanningManager._current_location_data
+if location then
+    function PrePlanningManager:_current_location_data(...)
+        if firestarter() then return nil end
+        return location(self,...)
+    end
+end
 local function clean_rebuy(self)
 	local assets = self._rebuy_assets and self._rebuy_assets.assets
 	if assets then
@@ -12,20 +26,20 @@ end
 
 local can_reserve = PrePlanningManager.can_reserve_mission_element
 function PrePlanningManager:can_reserve_mission_element(id, ...)
-	if id == grenade_id then return false, 3 end
+	if id == grenade_id or firestarter() then return false, 3 end
 	return can_reserve(self, id, ...)
 end
 
 local is_disabled = PrePlanningManager.is_type_disabled
 function PrePlanningManager:is_type_disabled(id, ...)
-	if id == grenade_id then return true end
+	if id == grenade_id or firestarter() then return true end
 	return is_disabled(self, id, ...)
 end
 
 for _, name in ipairs({"reserve_mission_element", "_server_reserve_mission_element", "client_reserve_mission_element", "execute"}) do
 	local original = PrePlanningManager[name]
 	PrePlanningManager[name] = function(self, id, ...)
-		if id == grenade_id then return end
+		if id == grenade_id or firestarter() then return end
 		return original(self, id, ...)
 	end
 end
@@ -33,6 +47,7 @@ end
 for _, name in ipairs({"get_can_rebuy_assets", "reserve_rebuy_mission_elements"}) do
 	local original = PrePlanningManager[name]
 	PrePlanningManager[name] = function(self, ...)
+        if firestarter() then return false end
 		clean_rebuy(self)
 		return original(self, ...)
 	end
@@ -40,6 +55,7 @@ end
 
 local sync_load = PrePlanningManager.sync_load
 function PrePlanningManager:sync_load(data, ...)
+    if firestarter() then return end
 	local state = data and data.PrePlanningManager
 	if state then
 		for id, entry in pairs(state.reserved_mission_elements or {}) do
@@ -60,4 +76,18 @@ function PrePlanningManager:sync_load(data, ...)
 		end
 	end
 	return sync_load(self, data, ...)
+end
+
+-- Native code dereferences the location table for votes and execution.
+-- Guard those entry points, including delayed execution and host RPC.
+for _,name in ipairs({"register_element","unregister_element","execute_reserved_mission_elements",
+    "can_vote_on_plan","vote_on_plan","client_vote_on_plan","server_vote_on_plan",
+    "_server_vote_on_plan","mass_vote_on_plan","server_mass_vote_on_plan"}) do
+    local original=PrePlanningManager[name]
+    if original then
+        PrePlanningManager[name]=function(self,...)
+            if firestarter() then return false end
+            return original(self,...)
+        end
+    end
 end

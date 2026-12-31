@@ -2,6 +2,11 @@
 
 This working branch is based directly on the repository's `Update_2` branch, not on the experimental `PAYDAY2_Update2_Recreation 0.7.x` packages.
 
+
+## 0.1.44-dev — Firestarter test
+
+See [FIRESTARTER_U2_RU.md](FIRESTARTER_U2_RU.md) for clean installation on 0.1.43, authentic map-data audit, native lighting installer and game validation.
+
 ## 0.1.43-dev | Тестовая сборка
 
 Установка и проверка карт описаны в MAP_RESTORATION_ASSETS.md. Закрой игру, перенеси старую папку мода за пределы mods и установи архив коммита как mods/Original-Pack. Если устанавливал 0.1.41 или 0.1.42 с отдельной папкой assets/mod_overrides/Original-Pack-U2-Lobby, перенеси именно эту папку за пределы mod_overrides. Отдельный установщик анимаций больше не нужен.

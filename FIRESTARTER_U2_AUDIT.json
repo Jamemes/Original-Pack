@@ -1,0 +1,112 @@
+{
+  "1": {
+    "encoded_sha256": "4d0baf1a6990702b6ce4329f8789b114ab63ecb266ff65dbee0795f7c6837947",
+    "active_placed_records": 4118,
+    "world_wires": 16,
+    "mission_elements": 1333,
+    "links": 1025,
+    "random_elements": 58,
+    "unit_sequence_elements": 349,
+    "enemy_spawn_points": 153,
+    "enemy_spawn_groups": 34,
+    "brush_instances": 1144,
+    "cover_positions": 467,
+    "nav_version": 5.0,
+    "sky_rotation": 57.0,
+    "environment": "environments/pd2_env_night/pd2_env_night",
+    "layers": {
+      "editor_only": {
+        "records": 1075,
+        "excluded_by_source": false
+      },
+      "env": {
+        "records": 3,
+        "excluded_by_source": false
+      },
+      "pc_only": {
+        "records": 18,
+        "excluded_by_source": true
+      },
+      "world": {
+        "records": 3040,
+        "excluded_by_source": false
+      }
+    },
+    "unindexed_art": {
+      "records": 2940,
+      "duplicate_active_ids": 984,
+      "not_in_source_index": true
+    },
+    "texture_count": 112,
+    "weapon_case_records": 80,
+    "original_env_units": [
+      "units/test/jocke/oneplanetorulethemall",
+      "units/payday2/architecture/air_backdrop/air_backdrop",
+      "units/payday2/architecture/air_tower_control/air_ext_tower_control"
+    ]
+  },
+  "2": {
+    "encoded_sha256": "01ae753ba4069dc6bda0cf5499d46f35cd1c3452b8944108c0ce90b6bafd6767",
+    "active_placed_records": 4544,
+    "world_wires": 0,
+    "mission_elements": 1812,
+    "links": 1707,
+    "random_elements": 58,
+    "unit_sequence_elements": 215,
+    "enemy_spawn_points": 63,
+    "enemy_spawn_groups": 12,
+    "brush_instances": 63,
+    "cover_positions": 321,
+    "nav_version": 5.0,
+    "sky_rotation": 94.0,
+    "environment": "environments/pd2_env_night/pd2_env_night",
+    "layers": {
+      "background": {
+        "records": 37,
+        "excluded_by_source": false
+      },
+      "editor_only": {
+        "records": 611,
+        "excluded_by_source": true
+      },
+      "world": {
+        "records": 4507,
+        "excluded_by_source": false
+      }
+    },
+    "unindexed_art": null,
+    "texture_count": 277
+  },
+  "3": {
+    "encoded_sha256": "6ed35e73ac747a3ea291c8005d74e968ed0003a226a603faff945bd69d046082",
+    "active_placed_records": 3518,
+    "world_wires": 0,
+    "mission_elements": 2132,
+    "links": 2091,
+    "random_elements": 53,
+    "unit_sequence_elements": 373,
+    "enemy_spawn_points": 77,
+    "enemy_spawn_groups": 7,
+    "brush_instances": 966,
+    "cover_positions": 396,
+    "nav_version": 5.0,
+    "sky_rotation": 222.0,
+    "environment": "environments/pd2_env_mid_day/pd2_env_mid_day",
+    "layers": {
+      "editor_only": {
+        "records": 850,
+        "excluded_by_source": true
+      },
+      "pc_only": {
+        "records": 412,
+        "excluded_by_source": false
+      },
+      "world": {
+        "records": 3106,
+        "excluded_by_source": false
+      }
+    },
+    "unindexed_art": null,
+    "texture_count": 57
+  }
+}

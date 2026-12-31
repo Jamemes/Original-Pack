@@ -1,3 +1,4 @@
+ModPath=""
 local function eq(a,b) assert(a==b,tostring(a).." ~= "..tostring(b)) end
 local calls={}
 local function record(name)
