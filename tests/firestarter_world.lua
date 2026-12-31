@@ -48,6 +48,7 @@ local unit=stub({unit_data=function(self)return self.data end,set_editor_id=func
     damage=function()return ext end,get_object=function()return object end,
     key=function(self)return self.id_ or tostring(self)end,
     visible=function(self)return self.shown~=false end,
+    occluded=function(self)return true end,
     set_visible=function(self,value)visible_changes=visible_changes+1;self.shown=value end,
     get_objects_by_type=function(self,kind)self.model=rawget(self,"model") or new_model();return {self.model} end,
     wire_data=function()return {}end,orientation_object=function()return object end,
@@ -126,18 +127,30 @@ for _,role in ipairs({"host","client"}) do
         local cover=world:get_cover_data()
         if day==3 then
             local cfg=assert(world._op_u2_bank_visibility)
-            assert(cfg.protected>1000 and cfg.removed>0)
+            assert(cfg.protected==1445 and cfg.removed>0)
             assert(data["world.world"].portal.unit_groups.escape_long.ids[103600])
             assert(not counts.portal_groups.escape_long[103600])
             assert(counts.portal_groups.back_hall[102526])
             local facade=assert(world:get_unit(103600))
             assert(facade.model.skip)
+            for _,id in ipairs({100000,100001,100552,102698,103318}) do
+                local street=assert(world:get_unit(id))
+                assert(cfg.ids[id]:match("/architecture/str/"))
+                assert(street.model.skip and not occlusion:is_occluded(street))
+                assert(occlusion:skip_units()[street:key()]==1)
+                -- Simulate the native post-world activation resetting the flag.
+                street.model.skip=false
+            end
             -- A real mission hide stays hidden. No set_visible(true) or
             -- script/slot changes are made by the rendering compatibility.
             facade:set_visible(false)
             local changes=visible_changes
             world:init_done()
             assert(not facade:visible() and changes==visible_changes)
+            for _,id in ipairs({100000,100001,100552,102698,103318}) do
+                local street=assert(world:get_unit(id))
+                assert(street.model.skip and occlusion:skip_units()[street:key()]==1)
+            end
         else
             assert(not world._op_u2_bank_visibility)
             assert(not next(occlusion:skip_units()))

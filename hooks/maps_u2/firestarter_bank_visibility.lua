@@ -3,7 +3,10 @@
 -- Old visibility volumes are tied to the original mesh extents.
 OriginalPackU2Maps = OriginalPackU2Maps or {}
 local B={}
-local categories={bnk=true,lcm_b=true,lcm=true,hcm=true,res=true,com_ext_parking_garage=true}
+-- The runtime report also reproduced distant roadway/sidewalk loss:
+-- IDs 100552, 102698, 103318 etc use str, omitted by the first diagnostic.
+local categories={bnk=true,lcm_b=true,lcm=true,hcm=true,res=true,com_ext_parking_garage=true,str=true}
+local street_samples={[100000]=true,[100001]=true,[100552]=true,[102698]=true,[103318]=true}
 local function exists(root,name)
     local f=io.open(root..name,"rb")
     if f then f:close(); return true end
@@ -65,13 +68,35 @@ end
 function B.report(world,note)
     local cfg=world._op_u2_bank_visibility
     if not cfg then return end
-    local count,present,hidden=0,0,0
+    local count,present,hidden,street,late=0,0,0,0,0
+    local manager=managers and managers.occlusion
+    -- GameSetup configures native world occlusion after create_world, and
+    -- mission activation happens before init_done. Reapply the model flag
+    -- once at that point using the same verified native API, without adding
+    -- references to the manager's counted skip table.
+    if cfg.occlusion and manager and manager.skip_units then
+        local skips=manager:skip_units()
+        for _,unit in pairs(cfg.units) do
+            if alive(unit) and skips[unit:key()] then
+                for _,obj in pairs(unit:get_objects_by_type(Idstring("model")) or {}) do
+                    obj:set_skip_occlusion(true)
+                    late=late+1
+                end
+            end
+        end
+    end
     for id,name in pairs(cfg.ids) do
         count=count+1
+        if name:match("^units/payday2/architecture/str/") then street=street+1 end
         local unit=world._all_units and world._all_units[id]
         if alive(unit) then
             present=present+1
             if unit.visible and not unit:visible() then hidden=hidden+1 end
+            if street_samples[id] then
+                local managed=manager and manager.skip_units and manager:skip_units()[unit:key()] or false
+                note("BANK_RENDER street "..id.." / manager skip "..tostring(managed~=false and managed~=nil)..
+                    " / visible "..tostring(unit:visible()).." / raw occluded "..tostring(unit:occluded()))
+            end
             -- Record the individual original ceiling-panel IDs, not
             -- lamps or trim. An existing unit with no visible model is
             -- distinct from portal/occlusion rejection.
@@ -87,7 +112,8 @@ function B.report(world,note)
         end
     end
     note("BANK_RENDER geometry IDs "..present.."/"..count.." / invisible at init "..hidden..
-        " / portal bypass "..cfg.removed.." / native occlusion bypass "..cfg.protected.." (not visual validation)")
+        " / portal bypass "..cfg.removed.." / native occlusion bypass "..cfg.protected..
+        " / street IDs "..street.." / late model flags "..late.." (not visual validation)")
 end
 function B.restore(world)
     local cfg=world._op_u2_bank_visibility

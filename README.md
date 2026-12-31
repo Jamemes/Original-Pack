@@ -250,3 +250,5 @@ Update 2's CopLogicIdle.on_intimidated gates new police surrender on `police_hos
 ## Local checks for 0.1.39-dev
 
 Run `luajit tests/santa_reference.lua /path/to/250.1` and `luajit tests/ownership_reference.lua /path/to/250.1` from the mod folder. The former uses native AI table initialization with the Santa's Workshop level settings. The latter uses 250.1 mask and package definitions and simulated entitlements. Use `texlua tests/four_stores_atm.lua` for both placement records. These tests cannot confirm game rendering, physical spawns or live platform ownership responses.
+
+**0.1.49-dev test:** The confirmed U2 bank ceiling model is bundled as an optional native override; run `Install_Firestarter_Bank_Ceiling.cmd` with the game closed unless the identical ceiling test override is already installed. Day-three street occlusion follow-up requires in-game verification. See FIRESTARTER_U2_RU.md.
