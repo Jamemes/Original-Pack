@@ -9,7 +9,7 @@ local project=E.project_instigators
 function E:project_instigators(...)
     local world=managers and managers.worlddefinition
     local id=world and world._op_u2_id
-    if (id=="firestarter_1" or id=="firestarter_2")
+    if (id=="firestarter_1" or id=="firestarter_2" or id=="firestarter_3")
         and self._values and self._values.instigator=="loot" then
         local old=E.carry_list
         E.carry_list=loot

@@ -6,11 +6,13 @@ dofile(root.."hooks/maps_u2/decode.lua")
 local paths,decode = OriginalPackU2Maps.paths, OriginalPackU2Maps.decode
 -- Firestarter is the only scope of the new compatibility path. Keep the
 -- 0.1.43 behavior intact for all other level IDs, including branchbank.
-local firestarter = {firestarter_1 = true, firestarter_2 = true}
+local firestarter = {firestarter_1 = true, firestarter_2 = true, firestarter_3 = true}
 dofile(root .. "hooks/maps_u2/firestarter_lighting.lua")
 local light_ids = OriginalPackU2Maps.firestarter_light_ids or {}
 dofile(root .. "hooks/maps_u2/firestarter_interactions.lua")
 local fs_interactions = OriginalPackU2Maps.firestarter_interactions
+dofile(root.."hooks/maps_u2/firestarter3_native.lua")
+local bank_native=OriginalPackU2Maps.firestarter3_native
 local W = WorldDefinition
 local unit_type = Idstring("unit")
 local package = "packages/dyn_resources"
@@ -173,7 +175,7 @@ local function prepare(self,path,id)
         end
     end
     if #missing_required>0 then return nil,missing_reason() end
-    if is_fire then
+    if is_fire and id~="firestarter_3" then
         for original in pairs(data.brush) do
             local name=self._massunit_replace_names and self._massunit_replace_names[original] or original
             local asset = Idstring(name)
@@ -228,6 +230,13 @@ local function prepare(self,path,id)
         for _ in pairs(missing_scenery) do omitted=omitted+1 end
         note("Firestarter preflight accepted; unavailable optional resource types "..omitted)
     end
+    if id=="firestarter_3" then
+        local merged,portal,stats=bank_native.prepare(self,data,definitions)
+        if not merged then return nil,portal end
+        data._op_bank_native_portal=portal
+        data._op_bank_native_stats=stats
+        definitions=merged
+    end
     return data,definitions,excluded
 end
 
@@ -257,18 +266,30 @@ function W:_insert_instances(...)
     self._op_u2_data, self._op_u2_id = map,id
     self._op_u2_firestarter_fallback = nil
     self._op_u2_prepare_step=nil
-    self._definition = map["world.world"]
-    self._continents = map["continents.continents"]
-    self._continent_definitions,self._excluded_continents = defs,excluded
+    if id=="firestarter_3" then
+        self._definition.portal=map._op_bank_native_portal
+        self._continent_definitions=defs
+        self._op_bank_native_stats=map._op_bank_native_stats
+        local s=self._op_bank_native_stats
+        note("BANK_NATIVE native occluder 104326 (-3200,2800,-350), matched "..s.same..
+            " / restored "..s.changed.." / removed current "..s.removed..
+            " / relocated projectors skipped "..s.projections..
+            " / native massunit and environment")
+    else
+        self._definition = map["world.world"]
+        self._continents = map["continents.continents"]
+        self._continent_definitions,self._excluded_continents = defs,excluded
+    end
     self._op_u2_cover = map["cover_data.cover_data"]
     if firestarter[id] and fs_interactions then fs_interactions.activate(self) end
     note("ACTIVE "..id.." / "..path.." / extra units "..#self._op_u2_resources)
+    if id=="firestarter_3" then return insert(self,...) end
 end
 
 local serialize = W._serialize_to_script
 function W:_serialize_to_script(kind,path)
     local map = self._op_u2_data
-    if map then
+    if map and (self._op_u2_id~="firestarter_3" or kind=="nav_data" or kind=="cover_data" or kind=="mission") then
         local prefix = self:world_dir()
         if path:sub(1,#prefix) == prefix then
             local entry = map[path:sub(#prefix+1).."."..kind]
@@ -284,7 +305,7 @@ function W:get_cover_data()
 end
 local mass = W._create_massunit
 function W:_create_massunit(data,offset)
-    if not self._op_u2_data then return mass(self,data,offset) end
+    if not self._op_u2_data or self._op_u2_id=="firestarter_3" then return mass(self,data,offset) end
     MassUnitManager:delete_all_units()
     local spawned,missing = 0,0
     for original,records in pairs(self._op_u2_data.brush) do
@@ -307,7 +328,7 @@ end
 -- Suppress time-of-day overrides on the shared modern stage variants.
 local set_env = W._set_environment
 function W:_set_environment(name)
-    if not self._op_u2_data then return set_env(self,name) end
+    if not self._op_u2_data or self._op_u2_id=="firestarter_3" then return set_env(self,name) end
     if name ~= "none" then
         managers.viewport:preload_environment(name)
         managers.viewport:set_default_environment(name,nil,nil)
@@ -315,7 +336,7 @@ function W:_set_environment(name)
 end
 local grade = W._set_default_color_grading
 function W:_set_default_color_grading(name)
-    if not self._op_u2_data then return grade(self,name) end
+    if not self._op_u2_data or self._op_u2_id=="firestarter_3" then return grade(self,name) end
     managers.environment_controller:set_default_color_grading(name,true)
     managers.environment_controller:refresh_render_settings()
 end
@@ -375,6 +396,7 @@ function W:unload_packages(...)
     release(self)
     self._op_u2_id, self._op_u2_cover, self._op_u2_data = nil,nil,nil
     self._op_u2_firestarter_fallback = nil
+    self._op_bank_native_stats=nil
     return unload(self,...)
 end
 W._op_u2_world = true

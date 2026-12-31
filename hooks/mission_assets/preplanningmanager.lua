@@ -6,8 +6,8 @@ local F=OriginalPackU2Firestarter
 local function firestarter()
     return F and F.current and F.current() ~= nil
 end
--- Only the two reconstructed Firestarter stages use historical assets.
--- The native third day and branchbank keep their normal planning.
+-- The reconstructed Firestarter stages use historical assets.
+-- A native fallback and standalone branchbank retain native planning.
 local location=PrePlanningManager._current_location_data
 if location then
     function PrePlanningManager:_current_location_data(...)

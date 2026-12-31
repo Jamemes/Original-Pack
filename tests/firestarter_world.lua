@@ -48,7 +48,7 @@ local function spawn(name,pos,rot)
 end
 CoreUnit={safe_spawn_unit=spawn}
 CoreMath={wire_set_midpoint=function()counts.wires=counts.wires+1 end}
-MassUnitManager={delete_all_units=noop,can_spawn_unit=function(_,name)return data.brush[name]~=nil end,
+MassUnitManager={delete_all_units=noop,load=function(_,path)assert(path:match("stage_3/massunit$"));counts.native_brush=(counts.native_brush or 0)+1 end,can_spawn_unit=function(_,name)return data.brush[name]~=nil end,
     spawn_unit=function(_,name,p,r)counts.brush=counts.brush+1 return spawn(name,p,r)end}
 local wire="units/wire/wire_01"
 DB={has=yes,is_bundled=yes}
@@ -207,25 +207,68 @@ assert(not w._op_u2_data and w._op_u2_firestarter_fallback=="firestarter_1")
 assert(logged("REQUIRED missing "..weapon) and logged("REQUIRED missing "..wall))
 assert(logged("FALLBACK firestarter_1 / missing required resources (2)"))
 w:init_done();w:unload_packages()
--- Day 3 is completely native, not a legacy fallback. Even an absent
--- legacy resource does not initiate the historical preflight.
+-- Day 3 with an unexpected native world must stay native before any
+-- historical placement or renderer field is committed.
 local linked="units/payday2/vegetation/com_veg_plant_green/com_veg_plant_green_potted"
 missing={[linked]=true}
 w=select_day(3)
-assert(not w._op_u2_data and not w._op_u2_id and not w._op_u2_firestarter_fallback)
-assert(not logged("SELECT") and not logged("FALLBACK") and not next(loaded))
-assert(w._definition.environment and w._continent_definitions.world)
-local native={}
-PackageManager.script_data=function(_,kind,path)
-    assert(path:find("levels/narratives/h_firestarter/stage_3/",1,true)==1)
-    return native
-end
-assert(w:get_cover_data()==native)
-assert(w:_serialize_to_script("nav_data",w:world_dir().."nav_manager_data")==native)
-MissionManager={_serialize_to_script=function(_,kind,path) return native end}
-stock_dofile("hooks/maps_u2/mission.lua")
-assert(MissionManager:_serialize_to_script("mission",w:world_dir().."mission")==native)
+assert(not w._op_u2_data and not w._op_u2_id and w._op_u2_firestarter_fallback=="firestarter_3")
+assert(logged("REQUIRED missing "..linked))
 w:init_done();w:unload_packages()
-print("PASS: Firestarter day 3 uses native world, cover, navigation and mission data; no U2 preflight")
+missing={}
+w=select_day(3)
+assert(not w._op_u2_id and logged("native bank continents unavailable"))
+w:init_done();w:unload_packages()
+-- An optional fixture is built offline from the user-supplied current
+-- stage_3 files, without including modern game data in the mod.
+if arg[2] then
+    for _,role in ipairs({"host","client"}) do
+        Network={is_server=function()return role=="host"end}
+        local modern=OriginalPackU2Maps.decode(arg[2],"narratives/h_firestarter/stage_3")
+        PackageManager.script_data=function(_,kind,path)
+            local filename=path:sub(#"levels/narratives/h_firestarter/stage_3/"+1).."."..kind
+            return assert(modern[filename],filename)
+        end
+        managers.worldcamera.load=function(_,cam) assert(cam==modern["world_cameras.world_cameras"]) end
+        local native_world=modern["world.world"]
+        local native_env,native_portal=native_world.environment,native_world.portal
+        local native_continents=modern["continents.continents"]
+        Global={level_data={level_id="firestarter_3"},game_settings={level_id="firestarter_3"}}
+        tweak_data={levels={firestarter_3={}}}
+        counts,loaded={light=0,brush=0,groups=0,wires=0,sounds=0},{}
+        logs={}
+        local world=setmetatable({_world_dir="levels/narratives/h_firestarter/stage_3/",_definition=native_world,
+            _continents=native_continents,_continent_definitions={world=modern["world/world.continent"],pc_only=modern["pc_only/pc_only.continent"]},
+            _ignore_spawn_list={},_replace_names={},_all_units={},_trigger_units={},_synced_unit_interactions={},
+            _use_unit_callbacks={},_termination_counter=0,_continent_packages={}},W)
+        managers.worlddefinition=world
+        data={brush={}}
+        world:_insert_instances()
+        data=assert(world._op_u2_data)
+        assert(world._op_u2_id=="firestarter_3" and world._definition==native_world)
+        assert(world._definition.environment==native_env and world._continents==native_continents)
+        assert(world._definition.portal~=native_portal and world._definition.portal.unit_groups.back_hall.shapes==native_portal.unit_groups.back_hall.shapes)
+        assert(world._op_bank_native_stats.same>=3200 and world._op_bank_native_stats.occluders==1)
+        assert(#world._continent_definitions.world.statics==3106 and #world._continent_definitions.pc_only.statics==412)
+        assert(#data["world/world.mission"].default.elements>0)
+        assert(world:create("all",Vector3()))
+        assert(not world:get_unit(104496))
+        local occ=assert(world:get_unit(104326))
+        assert(occ.pos.x==-3200 and occ.pos.y==2800 and occ.pos.z==-350 and occ.name_=="units/payday2/mockup/occluder_branchbank")
+        assert(count(world._all_units)==3518 and counts.native_brush==1 and counts.brush==0 and counts.groups==8)
+        assert(world:get_cover_data()==data["cover_data.cover_data"])
+        assert(logged("BANK_NATIVE native occluder 104326"))
+        local old_mm=MissionManager
+        MissionManager={_serialize_to_script=function(_,kind,path) return modern["mission.mission"] end}
+        stock_dofile("hooks/maps_u2/mission.lua")
+        assert(MissionManager:_serialize_to_script("mission",world:world_dir().."mission")==data["mission.mission"])
+        assert(MissionManager:_serialize_to_script("mission",world:world_dir().."world/world")==data["world/world.mission"])
+        MissionManager=old_mm
+        print("BANK_NATIVE",world._op_bank_native_stats.same,world._op_bank_native_stats.changed,world._op_bank_native_stats.projections)
+        world:init_done();world:unload_packages()
+        assert(not world._op_bank_native_stats and not next(loaded))
+        print("PASS actual 250.1 bank fixture",role,"3518 placements, current occluder, native massunit and environment")
+    end
+end
 PackageManager.has,DB.has=oldhas,olddb
 print("PASS: reported missing bush keeps 4117 original statics and 1333 mission elements; multi-decor/multi-required paths and referenced plants protected")

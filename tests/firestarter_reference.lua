@@ -71,7 +71,7 @@ OriginalPackU2Maps={}
 dofile("hooks/maps_u2/decode.lua")
 dofile("hooks/maps_u2/worlds.lua")
 local triggerCount=0
-for day=1,2 do
+for day=1,3 do
     stage="firestarter_"..day
     assert(not pp:has_current_level_preplanning() and not pp:can_reserve_mission_element("ammo_bag"))
     assert(not pp:can_vote_on_plan("test") and not pp:get_can_rebuy_assets())
@@ -116,7 +116,7 @@ for day=1,2 do
     a:check_triggers("asset")
     a:check_triggers("asset")
     for id in pairs(expected) do
-        assert(fired[id]==1,id)
+        if day~=3 then assert(fired[id]==1,id) end
     end
     local data={}
     a:sync_save(data)
@@ -133,8 +133,8 @@ for day=1,2 do
 end
 assert(triggerCount==3)
 stage="firestarter_3"
-managers.worlddefinition={}
-assert(not OriginalPackU2Maps.paths[stage] and not OriginalPackU2Firestarter.current())
+managers.worlddefinition={_op_u2_firestarter_fallback=stage}
+assert(not OriginalPackU2Firestarter.current())
 assert(pp:has_current_level_preplanning() and pp:current_location_data()==locations.firestarter_3)
 stage="branchbank"
 assert(pp:has_current_level_preplanning() and pp:current_location_data()==bank)
@@ -184,7 +184,7 @@ assert(element:project_instigators()==cache)
 F.restore(w)
 assert(ElementAreaTrigger.carry_list==cache)
 for id,row in pairs(original) do assert(m[id]==row,id) end
-print("PASS days 1-2, 3 cards, 8 difficulty cases, 3 triggers, native day 3 planning, standalone bank,",checked,"interaction rows, loot filter and unload")
+print("PASS all days, 5 cards, 12 difficulty cases, 3 triggers, native day 3 fallback planning, standalone bank,",checked,"interaction rows, loot filter and unload")
 
 -- Use the native checks on the actual stored day transition and bank routes.
 core={import=function()end}
@@ -192,7 +192,7 @@ CoreMissionScriptElement={MissionScriptElement={}}
 dofile(modern.."managers/mission/elementmissionfilter.lua")
 dofile(modern.."managers/mission/elementjobvalue.lua")
 local map2=OriginalPackU2Maps.decode("assets/maps_u2/h_firestarter_stage_2.u2d",OriginalPackU2Maps.paths.firestarter_2)
-local map3=OriginalPackU2Maps.decode("assets/maps_u2/h_firestarter_stage_3.u2d",OriginalPackU2Maps.paths.branchbank)
+local map3=OriginalPackU2Maps.decode("assets/maps_u2/h_firestarter_stage_3.u2d",OriginalPackU2Maps.paths.firestarter_3)
 local value,escapes=nil,{}
 for _,x in ipairs(map2["world/world.mission"].default.elements) do
     if x.class=="ElementJobValue" and x.values.key=="stealthFailed" then value=x.values.value end

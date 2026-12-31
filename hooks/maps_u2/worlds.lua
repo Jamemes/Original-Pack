@@ -9,7 +9,7 @@ OriginalPackU2Maps.paths = {
     watchdogs_2 = "narratives/h_watchdogs/stage_2",
     firestarter_1 = "narratives/h_firestarter/stage_1",
     firestarter_2 = "narratives/h_firestarter/stage_2",
-    -- Firestarter day 3 deliberately uses the native current world.
+    firestarter_3 = "narratives/h_firestarter/stage_3",
     welcome_to_the_jungle_1 = "narratives/e_welcome_to_the_jungle/stage_1",
     welcome_to_the_jungle_2 = "narratives/e_welcome_to_the_jungle/stage_2",
     ukrainian_job = "narratives/vlad/ukrainian_job",
