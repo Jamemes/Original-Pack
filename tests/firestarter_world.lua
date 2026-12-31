@@ -37,8 +37,19 @@ local data,counts,loaded,requested
 local object=stub({name=function()return "a" end,properties=function()return "omni" end,
     set_projection_texture=function(_,texture) assert(texture) counts.light=counts.light+1 end})
 local ext={has_sequence=yes}
+local visible_changes=0
+local function new_model()
+    return {skip=false,set_skip_occlusion=function(self,v)self.skip=v end}
+end
+stock_dofile(game.."lib/managers/occlusionmanager.lua")
+local occlusion=setmetatable({},{__index=_OcclusionManager})
+occlusion:init()
 local unit=stub({unit_data=function(self)return self.data end,set_editor_id=function(self,id)self.id_=id end,
     damage=function()return ext end,get_object=function()return object end,
+    key=function(self)return self.id_ or tostring(self)end,
+    visible=function(self)return self.shown~=false end,
+    set_visible=function(self,value)visible_changes=visible_changes+1;self.shown=value end,
+    get_objects_by_type=function(self,kind)self.model=rawget(self,"model") or new_model();return {self.model} end,
     wire_data=function()return {}end,orientation_object=function()return object end,
     id=function()return -1 end})
 local function spawn(name,pos,rot)
@@ -58,7 +69,12 @@ Wind=stub()
 LightIntensityDB=stub()
 managers={dyn_resource={load=function(_,_,name)assert(name==wire) loaded[name]=true end,
     unload=function(_,_,name)assert(loaded[name])loaded[name]=nil end},
-    portal=stub({add_unit_group=function()counts.groups=counts.groups+1 return stub()end}),
+    portal=stub({add_unit_group=function(_,name)
+        counts.groups=counts.groups+1
+        counts.portal_groups=counts.portal_groups or {}
+        return stub({set_ids=function(_,ids)counts.portal_groups[name]=ids end})
+    end}),
+    occlusion=occlusion,
     groupai=stub(),ai_data=stub(),sequence=stub(),
     sound_environment=stub({add_area=function()counts.sounds=counts.sounds+1 end}),
     environment_controller=stub({set_dome_occ_params=function(_,corner,size,path)assert(path:match("dome_occlusion$")) counts.dome=true end}),
@@ -108,9 +124,28 @@ for _,role in ipairs({"host","client"}) do
         assert(counts.light==projected and counts.dome)
         assert(world:sky_rotation_modifier()==({57,94,222})[day] and counts.env==map.environment.environment_values.environment)
         local cover=world:get_cover_data()
-        world:init_done()
+        if day==3 then
+            local cfg=assert(world._op_u2_bank_visibility)
+            assert(cfg.protected>1000 and cfg.removed>0)
+            assert(data["world.world"].portal.unit_groups.escape_long.ids[103600])
+            assert(not counts.portal_groups.escape_long[103600])
+            assert(counts.portal_groups.back_hall[102526])
+            local facade=assert(world:get_unit(103600))
+            assert(facade.model.skip)
+            -- A real mission hide stays hidden. No set_visible(true) or
+            -- script/slot changes are made by the rendering compatibility.
+            facade:set_visible(false)
+            local changes=visible_changes
+            world:init_done()
+            assert(not facade:visible() and changes==visible_changes)
+        else
+            assert(not world._op_u2_bank_visibility)
+            assert(not next(occlusion:skip_units()))
+            world:init_done()
+        end
         assert(world:get_cover_data()==cover)
         world:unload_packages()
+        assert(not next(occlusion:skip_units()))
         assert(not next(loaded))
         print("PASS",role,id,got,"statics",counts.wires,"wires",counts.brush,"brush",counts.light,"projectors",#cover.positions,"covers")
     end

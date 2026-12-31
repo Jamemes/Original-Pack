@@ -11,6 +11,8 @@ dofile(root .. "hooks/maps_u2/firestarter_lighting.lua")
 local light_ids = OriginalPackU2Maps.firestarter_light_ids or {}
 dofile(root .. "hooks/maps_u2/firestarter_interactions.lua")
 local fs_interactions = OriginalPackU2Maps.firestarter_interactions
+dofile(root.."hooks/maps_u2/firestarter_bank_visibility.lua")
+local bank_visibility=OriginalPackU2Maps.firestarter_bank_visibility
 local W = WorldDefinition
 local unit_type = Idstring("unit")
 local package = "packages/dyn_resources"
@@ -261,8 +263,18 @@ function W:_insert_instances(...)
     self._continents = map["continents.continents"]
     self._continent_definitions,self._excluded_continents = defs,excluded
     self._op_u2_cover = map["cover_data.cover_data"]
+    if bank_visibility then bank_visibility.configure(self,defs,root,note) end
     if firestarter[id] and fs_interactions then fs_interactions.activate(self) end
     note("ACTIVE "..id.." / "..path.." / extra units "..#self._op_u2_resources)
+end
+
+-- Keep historical visibility data on disk and the decoded map unchanged;
+-- feed filtered groups to the native engine only on the affected stage.
+local create_portal=W._create_portal
+if create_portal and bank_visibility then
+    function W:_create_portal(data,offset)
+        return create_portal(self,bank_visibility.portal_data(self,data,note),offset)
+    end
 end
 
 local serialize = W._serialize_to_script
@@ -367,10 +379,12 @@ function W:init_done(...)
         end
         note("WORLD_READY "..self._op_u2_id.." / static IDs present "..spawned.."/"..total.." (includes editor-only and network-filtered records)")
     end
+    if bank_visibility then bank_visibility.report(self,note) end
     self._op_u2_data = nil
     return done(self,...)
 end
 function W:unload_packages(...)
+    if bank_visibility then bank_visibility.restore(self) end
     if fs_interactions and self._op_fire_interactions then fs_interactions.restore(self) end
     release(self)
     self._op_u2_id, self._op_u2_cover, self._op_u2_data = nil,nil,nil
@@ -387,6 +401,7 @@ local vault = {[100476]=true,[100490]=true,[100421]=true,
 local assign = W._project_assign_unit_data
 function W:_project_assign_unit_data(unit,data)
     assign(self,unit,data)
+    if bank_visibility then bank_visibility.assigned(self,unit,data) end
     if self._op_u2_id == "framing_frame_3" and vault[data.unit_id] and unit.attention then
         local handler = unit:attention()
         if handler and type(handler) == "table" and handler.set_attention then
