@@ -29,8 +29,71 @@ local function stage_for(self)
         return path,id
     end
 end
+-- A missing decorative unit must not invalidate an entire historical
+-- level. Classify only source-authored static plants, editor navigation
+-- helpers and the three isolated first-day environment objects. A
+-- mission reference, dynamic/wire placement, spawn reference or sequence
+-- makes the entire resource required. Never treat walls, doors, loot,
+-- cameras, collisions or ordinary mission props as optional.
+local function firestarter_optional(self,data,id)
+    local referenced,resource_refs,seen = {},{},{}
+    local function scan(v)
+        if type(v)=="table" then
+            if seen[v] then return end
+            seen[v]=true
+            for _,value in pairs(v) do scan(value) end
+        elseif type(v)=="number" then referenced[v]=true
+        elseif type(v)=="string" then
+            if v:match("^%d+$") then referenced[tonumber(v)]=true end
+            if v:match("^units/") or v:match("^core/units/") then resource_refs[v]=true end
+        end
+    end
+    local layers={}
+    for name,meta in pairs(data["continents.continents"]) do
+        if not self:_continent_editor_only(meta) then
+            local layer=data[name.."/"..name..".continent"]
+            layers[name]=layer
+            local scripts=data[data["mission.mission"][name].file..".mission"]
+            for _,script in pairs(scripts) do
+                for _,element in ipairs(script.elements or {}) do scan(element.values) end
+            end
+            for _,kind in ipairs({"statics","dynamics","wires"}) do
+                for _,r in ipairs(layer[kind] or {}) do scan(r.unit_data.triggers) end
+            end
+        end
+    end
+    local optional,required={},{}
+    local function candidate(name,layer)
+        if name:match("^units/world/vegetation/") or name:match("^units/payday2/vegetation/") then return true end
+        if name=="units/dev_tools/level_tools/ai_coverpoint"
+            or name:match("^units/dev_tools/level_tools/navigation_splitter[%w_]*$")
+            or name:match("^units/dev_tools/level_tools/navigation_blocker[%w_]*$") then return true end
+        if id=="firestarter_1" and layer=="editor_only" and name=="units/test/jocke/plane_black_temp" then return true end
+        return id=="firestarter_1" and layer=="env" and (
+            name=="units/test/jocke/oneplanetorulethemall"
+            or name=="units/payday2/architecture/air_backdrop/air_backdrop"
+            or name=="units/payday2/architecture/air_tower_control/air_ext_tower_control")
+    end
+    for layer,rows in pairs(layers) do
+        for _,kind in ipairs({"statics","dynamics","wires"}) do
+            for _,r in ipairs(rows[kind] or {}) do
+                local u=r.unit_data
+                if kind=="statics" and candidate(u.name,layer) and not referenced[u.unit_id]
+                    and not resource_refs[u.name] and not (u.triggers and next(u.triggers))
+                    and not u.delayed_load and not u.projection_light and not u.editable_gui
+                    and not u.lights then
+                    optional[u.name]=true
+                else required[u.name]=true end
+            end
+        end
+    end
+    for _,r in ipairs(data["world.world"].wires or {}) do required[r.unit_data.name]=true end
+    for name in pairs(required) do optional[name]=nil end
+    return optional
+end
+
 local function prepare(self,path,id)
-    assert(MissionManager and MissionManager._op_u2_mission, "mission hook not loaded")
+    if not (MissionManager and MissionManager._op_u2_mission) then return nil,"mission hook not loaded" end
     local file = path:sub(#"narratives/"+1):gsub("/","_")
     local data = decode(root.."assets/maps_u2/"..file..".u2d",path)
     -- Native modern packages can exclude the historical env/background
@@ -53,53 +116,55 @@ local function prepare(self,path,id)
         end
     end
     local dependencies = data.dependencies
-    -- These three day-1 env objects are isolated backgrounds (the source
-    -- mission graph has no references to their IDs). If a later engine
-    -- removed one, preserve the rest of the authored map instead of
-    -- silently replacing the entire heist or inventing a substitute.
-    local optional_original = id=="firestarter_1" and {
-        ["units/test/jocke/oneplanetorulethemall"]=true,
-        ["units/payday2/architecture/air_backdrop/air_backdrop"]=true,
-        ["units/payday2/architecture/air_tower_control/air_ext_tower_control"]=true
-    } or {}
-    local optional_resolved, missing_scenery = {}, {}
+    local optional_original = is_fire and firestarter_optional(self,data,id) or {}
+    local originals_by_resolved, required_resolved, missing_scenery = {}, {}, {}
+    local missing_required={}
+    local function skip_optional(original,reason)
+        missing_scenery[original]=true
+        note("Firestarter optional original unavailable "..original.." ("..reason..")")
+    end
+    local function required_missing(name,reason)
+        missing_required[#missing_required+1]=name.." ("..reason..")"
+    end
     if is_fire then
         dependencies = {}
         local function include(name)
-            -- The native make_unit uses the current engine replacement map.
-            -- Preload that exact resolved resource, not the obsolete name.
             local resolved = self._replace_names and self._replace_names[name] or name
-            if optional_original[name] then
-                if type(resolved)~="string" or resolved=="" then
-                    missing_scenery[name]=true; note("Firestarter original scenery unavailable "..name); return
-                end
-                optional_resolved[resolved]=name
+            if type(resolved)~="string" or resolved=="" then
+                if optional_original[name] then skip_optional(name,"native replacement missing")
+                else required_missing(name,"native replacement missing") end
+                return
             end
-            assert(type(resolved) == "string" and resolved ~= "", "unresolved unit " .. name)
-            dependencies[resolved] = true
+            originals_by_resolved[resolved]=originals_by_resolved[resolved] or {}
+            originals_by_resolved[resolved][name]=true
+            if not optional_original[name] then required_resolved[resolved]=true end
+            dependencies[resolved]=true
             if resolved ~= name then note("Firestarter replacement " .. name .. " -> " .. resolved) end
         end
         for name in pairs(data.dependencies) do include(name) end
-        -- The old world-level wires are independent of continent static
-        -- lists (16 in day 1); they use the native make_unit path as well.
         for _,record in ipairs(data["world.world"].wires or {}) do include(record.unit_data.name) end
     end
+    local function unavailable(name,reason)
+        if is_fire and not required_resolved[name] and originals_by_resolved[name] then
+            for original in pairs(originals_by_resolved[name]) do skip_optional(original,reason) end
+        else required_missing(name,reason) end
+    end
+    local function missing_reason()
+        table.sort(missing_required)
+        for _,msg in ipairs(missing_required) do note("REQUIRED missing "..msg) end
+        return "missing required resources ("..#missing_required.."): "..table.concat(missing_required,"; ")
+    end
     local extra,optional = {},{}
+    -- Complete the whole DB preflight first, rather than assert on the
+    -- first missing asset (SuperBLT logs even caught assertions as FATAL).
     for name in pairs(dependencies) do
-        local asset = Idstring(name)
-        if not PackageManager:has(unit_type, asset) then
-            if not DB:has(unit_type, asset) and optional_resolved[name] then
-                local original=optional_resolved[name]
-                missing_scenery[original]=true
-                note("Firestarter original scenery unavailable "..original)
-            else
-            assert(DB:has(unit_type, asset), "unit not in database: " .. name)
-            -- Clients call PackageManager:unit_data before trying the mass
-            -- representation, so require unit metadata even for mass units.
-            if is_fire or not MassUnitManager:can_spawn_unit(asset) then extra[#extra+1] = name end
-            end
+        local asset=Idstring(name)
+        if not PackageManager:has(unit_type,asset) then
+            if not DB:has(unit_type,asset) then unavailable(name,"not in database")
+            elseif is_fire or not MassUnitManager:can_spawn_unit(asset) then extra[#extra+1]=name end
         end
     end
+    if #missing_required>0 then return nil,missing_reason() end
     if is_fire then
         for original in pairs(data.brush) do
             local name=self._massunit_replace_names and self._massunit_replace_names[original] or original
@@ -113,29 +178,25 @@ local function prepare(self,path,id)
     end
     table.sort(extra)
     for i,name in ipairs(extra) do
-        local asset = Idstring(name)
+        local asset=Idstring(name)
+        self._op_u2_prepare_step="loading "..name
         managers.dyn_resource:load(unit_type,asset,package,false)
-        self._op_u2_resources[#self._op_u2_resources+1] = asset
-        if not optional[name] and not PackageManager:has(unit_type,asset) then
-            if optional_resolved[name] then
-                missing_scenery[optional_resolved[name]]=true
-                note("Firestarter original scenery failed preload "..optional_resolved[name])
-            else
-                error("unit not loaded: "..name)
-            end
-        end
-        if i%32 == 0 then Application:check_termination() end
+        self._op_u2_resources[#self._op_u2_resources+1]=asset
+        if not optional[name] and not PackageManager:has(unit_type,asset) then unavailable(name,"not loaded") end
+        if i%32==0 then Application:check_termination() end
     end
+    if #missing_required>0 then return nil,missing_reason() end
     local definitions,excluded = {},{}
     for name,meta in pairs(data["continents.continents"]) do
         if self:_continent_editor_only(meta) then
             excluded[name] = true
         else
             local layer=data[name.."/"..name..".continent"]
-            if id=="firestarter_1" and name=="env" and next(missing_scenery) then
+            if is_fire and next(missing_scenery) then
                 local records={}
                 for _,r in ipairs(layer.statics or {}) do
-                    if not missing_scenery[r.unit_data.name] then records[#records+1]=r end
+                    if not missing_scenery[r.unit_data.name] then records[#records+1]=r
+                    end
                 end
                 layer.statics=records
             end
@@ -154,6 +215,11 @@ local function prepare(self,path,id)
     for _,area in ipairs(env.environment_areas) do
         if not available(area.environment) then area.environment = env.environment_values.environment end
     end
+    if is_fire then
+        local omitted=0
+        for _ in pairs(missing_scenery) do omitted=omitted+1 end
+        note("Firestarter preflight accepted; unavailable optional resource types "..omitted)
+    end
     return data,definitions,excluded
 end
 
@@ -169,15 +235,20 @@ function W:_insert_instances(...)
     local path,id = stage_for(self)
     if not path then return insert(self,...) end
     self._op_u2_resources = {}
+    self._op_u2_prepare_step="decode "..path
+    note("SELECT "..id.." / "..path)
     local ok,map,defs,excluded = pcall(prepare,self,path,id)
-    if not ok then
+    if not ok or not map then
         release(self)
         if firestarter[id] then self._op_u2_firestarter_fallback = id end
-        note("FALLBACK "..id.." / "..tostring(map))
+        local reason=ok and defs or map
+        note("FALLBACK "..id.." / "..(reason and tostring(reason) or ("native error while "..tostring(self._op_u2_prepare_step))))
+        self._op_u2_prepare_step=nil
         return insert(self,...)
     end
     self._op_u2_data, self._op_u2_id = map,id
     self._op_u2_firestarter_fallback = nil
+    self._op_u2_prepare_step=nil
     self._definition = map["world.world"]
     self._continents = map["continents.continents"]
     self._continent_definitions,self._excluded_continents = defs,excluded
@@ -268,10 +339,13 @@ end
 local done, unload = W.init_done, W.unload_packages
 function W:init_done(...)
     if firestarter[self._op_u2_id] and self._continent_definitions and self._all_units then
+        local total,spawned=0,0
         for name,layer in pairs(self._continent_definitions) do
             local requested,present,missing = 0,0,0
             for _,record in ipairs(layer.statics or {}) do
                 local u = record.unit_data
+                total=total+1
+                if alive(self._all_units[u.unit_id]) then spawned=spawned+1 end
                 if name=="env" or name=="background" or u.name:find("backdrop",1,true) then
                     requested = requested+1
                     if alive(self._all_units[u.unit_id]) then present=present+1
@@ -283,6 +357,7 @@ function W:init_done(...)
             end
             if requested>0 then note("Firestarter scenery "..name.." "..present.."/"..requested.." (unit presence, not renderer)") end
         end
+        note("WORLD_READY "..self._op_u2_id.." / static IDs present "..spawned.."/"..total.." (includes editor-only and network-filtered records)")
     end
     self._op_u2_data = nil
     return done(self,...)

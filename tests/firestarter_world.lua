@@ -120,26 +120,72 @@ end
 -- sky/backdrop won't discard the whole world; missing gameplay geometry
 -- must select the native path before spawning any authored placements.
 local oldhas, olddb = PackageManager.has, DB.has
-local missing="units/test/jocke/oneplanetorulethemall"
-PackageManager.has=function(self,kind,name) if name==missing then return false end return oldhas(self,kind,name) end
-DB.has=function(self,kind,name) return name~=missing end
-local function first()
-    Global={level_data={level_id="firestarter_1"}}
+local missing={}
+PackageManager.has=function(self,kind,name) if missing[name] then return false end return oldhas(self,kind,name) end
+DB.has=function(self,kind,name) return not missing[name] end
+local logs={}
+log=function(msg) logs[#logs+1]=msg end
+local function logged(term)
+    for _,message in ipairs(logs) do if message:find(term,1,true) then return true end end
+    return false
+end
+local function select_day(day)
+    Global={level_data={level_id="firestarter_"..day}}
     counts,loaded={light=0,brush=0,groups=0,wires=0,sounds=0},{}
     data={brush={}}
-    local w=setmetatable({_world_dir="levels/narratives/h_firestarter/stage_1/",_definition={environment={}},
+    logs={}
+    local w=setmetatable({_world_dir="levels/narratives/h_firestarter/stage_"..day.."/",_definition={environment={}},
         _continent_definitions={world={}},_ignore_spawn_list={},_replace_names={},_all_units={},_trigger_units={},
         _synced_unit_interactions={},_use_unit_callbacks={},_termination_counter=0,_continent_packages={}},W)
     managers.worlddefinition=w
     w:_insert_instances()
     return w
 end
-local w=first()
+local planet="units/test/jocke/oneplanetorulethemall"
+missing={[planet]=true}
+local w=select_day(1)
 assert(w._op_u2_id=="firestarter_1" and #w._continent_definitions.env.statics==2)
 w:init_done();w:unload_packages()
-missing="units/payday2/equipment/gen_interactable_weapon_case_2x1/gen_interactable_weapon_case_2x1"
-w=first()
+-- Exact user log: the single unavailable bush is static unit ID 100132.
+-- Other 3039 world statics, all 3 env objects, other layers, mission and
+-- 16 wires must still be selected and constructed by the native entry.
+local bush="units/world/vegetation/bush/bushthickleaves/bush_thickleaves_02"
+missing={[bush]=true}
+w=select_day(1)
+assert(w._op_u2_id=="firestarter_1" and #w._continent_definitions.world.statics==3039)
+assert(logged("optional original unavailable "..bush) and logged("ACTIVE firestarter_1") and not logged("FALLBACK"))
+data=assert(w._op_u2_data)
+assert(#data["world/world.mission"].default.elements==1333)
+assert(w:create("all",Vector3()))
+assert(not w:get_unit(100132) and count(w._all_units)==4117+16)
+assert(counts.wires==16 and counts.brush==1144 and #w:get_cover_data().positions==467)
+w:init_done();w:unload_packages()
+-- Concurrent missing other bush and baked nav helper cannot reset the
+-- whole world either; preserve the authentic records for available units.
+missing={[bush]=true,["units/world/vegetation/bush/bushthickleaves/bush_thickleaves_03"]=true,
+    ["units/dev_tools/level_tools/ai_coverpoint"]=true}
+w=select_day(1)
+assert(w._op_u2_id=="firestarter_1" and not logged("FALLBACK"))
+assert(#w._continent_definitions.world.statics==3037 and #w._continent_definitions.editor_only.statics==609)
+assert(logged("unavailable optional resource types 3"))
+w:init_done();w:unload_packages()
+-- Collect every missing critical dependency in a single normal result
+-- instead of a FATAL assert and nil error under SuperBLT's pcall.
+local weapon="units/payday2/equipment/gen_interactable_weapon_case_2x1/gen_interactable_weapon_case_2x1"
+local wall="units/payday2/architecture/ind/ind_cinderblock_wall_4m_a"
+missing={[weapon]=true,[wall]=true}
+w=select_day(1)
 assert(not w._op_u2_data and w._op_u2_firestarter_fallback=="firestarter_1")
+assert(logged("REQUIRED missing "..weapon) and logged("REQUIRED missing "..wall))
+assert(logged("FALLBACK firestarter_1 / missing required resources (2)"))
+w:init_done();w:unload_packages()
+-- Day 3 potted vegetation participates in a navigation-obstacle and
+-- disable-unit mission sequence. It must never be removed as decor.
+local linked="units/payday2/vegetation/com_veg_plant_green/com_veg_plant_green_potted"
+missing={[linked]=true}
+w=select_day(3)
+assert(not w._op_u2_data and w._op_u2_firestarter_fallback=="firestarter_3")
+assert(logged("REQUIRED missing "..linked))
 w:init_done();w:unload_packages()
 PackageManager.has,DB.has=oldhas,olddb
-print("PASS: unavailable isolated original sky preserves map; missing required weapon-case unit falls back before spawn")
+print("PASS: reported missing bush keeps 4117 original statics and 1333 mission elements; multi-decor/multi-required paths and referenced plants protected")
