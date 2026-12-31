@@ -220,7 +220,7 @@ if arg[2]=='host' or arg[2]=='client' then
     local seen={}
     local num=0
     for id,path in pairs(OriginalPackU2Maps.paths) do
-     if id~="firestarter_3" and not seen[path] then
+     if id~="firestarter_3" and id~="branchbank" and not seen[path] then
      seen[path]=true
      local w=sample(id,path)
      local map=w._op_u2_data
@@ -246,7 +246,7 @@ if arg[2]=='host' or arg[2]=='client' then
      end
      end
     end
-    assert(num==27174)
+    assert(num==25042)
     print('Initialized + activated',arg[2],num)
     return
 end
@@ -315,7 +315,7 @@ local function apartments(m,e)
 end
 local stages,total,links,brush,placed={},0,0,0,0
 for id,path in pairs(OriginalPackU2Maps.paths) do
-    if id~="firestarter_3" then
+    if id~="firestarter_3" and id~="branchbank" then
     local w=sample(id,path)
     assert(w._op_u2_id==id,id)
     assert(not w._continent_definitions.modern)
@@ -401,8 +401,9 @@ for id,path in pairs(OriginalPackU2Maps.paths) do
     assert(not w._op_u2_id)
     end
 end
-assert(total==27174 and links==24725 and placed==69367 and brush==23359)
+assert(total==25042 and links==22634 and placed==65849 and brush==22393)
 assert(sample("firestarter_3","narratives/h_firestarter/stage_3").native)
+assert(sample("branchbank","narratives/h_firestarter/stage_3").native)
 assert(sample("rat","narratives/h_alex_must_die/stage_1").native)
 assert(sample("gallery","narratives/e_framing_frame/stage_1").native)
 assert(sample("alex_1","narratives/e_framing_frame/stage_1").native)
@@ -425,4 +426,4 @@ PackageManager.has=no
 DB.has=function(_,kind) return kind~="unit" end
 assert(sample("alex_1","narratives/h_alex_must_die/stage_1").native)
 assert(M:_serialize_to_script("mission","levels/narratives/h_alex_must_die/stage_1/mission")=="native")
-print("PASS: 24 worlds, 28 generic level IDs, bank native merge tested separately",total,links,placed,brush)
+print("PASS: 23 worlds, 27 generic level IDs, shared bank native merge tested separately",total,links,placed,brush)

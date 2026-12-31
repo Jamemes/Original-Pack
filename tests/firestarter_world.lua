@@ -222,6 +222,7 @@ w:init_done();w:unload_packages()
 -- An optional fixture is built offline from the user-supplied current
 -- stage_3 files, without including modern game data in the mod.
 if arg[2] then
+    for _,level in ipairs({"firestarter_3","branchbank"}) do
     for _,role in ipairs({"host","client"}) do
         Network={is_server=function()return role=="host"end}
         local modern=OriginalPackU2Maps.decode(arg[2],"narratives/h_firestarter/stage_3")
@@ -233,8 +234,8 @@ if arg[2] then
         local native_world=modern["world.world"]
         local native_env,native_portal=native_world.environment,native_world.portal
         local native_continents=modern["continents.continents"]
-        Global={level_data={level_id="firestarter_3"},game_settings={level_id="firestarter_3"}}
-        tweak_data={levels={firestarter_3={}}}
+        Global={level_data={level_id=level},game_settings={level_id=level}}
+        tweak_data={levels={[level]={}}}
         counts,loaded={light=0,brush=0,groups=0,wires=0,sounds=0},{}
         logs={}
         local world=setmetatable({_world_dir="levels/narratives/h_firestarter/stage_3/",_definition=native_world,
@@ -245,12 +246,19 @@ if arg[2] then
         data={brush={}}
         world:_insert_instances()
         data=assert(world._op_u2_data)
-        assert(world._op_u2_id=="firestarter_3" and world._definition==native_world)
+        assert(world._op_u2_id==level and world._definition==native_world)
         assert(world._definition.environment==native_env and world._continents==native_continents)
         assert(world._definition.portal~=native_portal and world._definition.portal.unit_groups.back_hall.shapes==native_portal.unit_groups.back_hall.shapes)
         assert(world._op_bank_native_stats.same>=3200 and world._op_bank_native_stats.occluders==1)
         assert(#world._continent_definitions.world.statics==3106 and #world._continent_definitions.pc_only.statics==412)
-        assert(#data["world/world.mission"].default.elements>0)
+        local script=level=="branchbank" and "standalone" or "default"
+        local found=false
+        for path,mission in pairs(data) do
+            if path:match("%.mission$") and type(mission)=="table" and mission[script] and mission[script].elements then
+                found=found or #mission[script].elements>0
+            end
+        end
+        assert(found,script)
         assert(world:create("all",Vector3()))
         assert(not world:get_unit(104496))
         local occ=assert(world:get_unit(104326))
@@ -267,7 +275,8 @@ if arg[2] then
         print("BANK_NATIVE",world._op_bank_native_stats.same,world._op_bank_native_stats.changed,world._op_bank_native_stats.projections)
         world:init_done();world:unload_packages()
         assert(not world._op_bank_native_stats and not next(loaded))
-        print("PASS actual 250.1 bank fixture",role,"3518 placements, current occluder, native massunit and environment")
+        print("PASS actual 250.1 bank fixture",level,role,"3518 placements, current occluder, native massunit and environment")
+    end
     end
 end
 PackageManager.has,DB.has=oldhas,olddb

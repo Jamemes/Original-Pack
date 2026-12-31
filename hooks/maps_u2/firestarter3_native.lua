@@ -1,5 +1,5 @@
--- Firestarter day 3 restart: merge original authored placements into the
--- current native world. Never spawn the current occluder at its old origin.
+-- Firestarter day 3 and standalone Bank Heist: merge original authored
+-- placements into the current native world. Never spawn the current occluder at its old origin.
 -- The user-supplied 250.1 comparison identified the exact mismatched
 -- occluder: U2 ID 104496 (-2798,-11,-347) versus current ID 104326
 -- (-3200,2800,-350). Neither is mission- or portal-referenced.

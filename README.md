@@ -251,4 +251,4 @@ Update 2's CopLogicIdle.on_intimidated gates new police surrender on `police_hos
 
 Run `luajit tests/santa_reference.lua /path/to/250.1` and `luajit tests/ownership_reference.lua /path/to/250.1` from the mod folder. The former uses native AI table initialization with the Santa's Workshop level settings. The latter uses 250.1 mask and package definitions and simulated entitlements. Use `texlua tests/four_stores_atm.lua` for both placement records. These tests cannot confirm game rendering, physical spawns or live platform ownership responses.
 
-**0.1.54-dev test:** Firestarter day 3 retains the visually confirmed native-layer reconstruction. The verified bank ceiling model is registered directly from the mod via native DB:create_entry; remove the old native bank-ceiling mod_overrides folder. See FIRESTARTER_U2_RU.md.
+**0.1.55-dev test:** Firestarter day 3 and standalone Bank Heist variants use the visually confirmed native-layer reconstruction. The verified bank ceiling model is registered directly from the mod via native DB:create_entry; remove the old native bank-ceiling mod_overrides folder. See FIRESTARTER_U2_RU.md.
