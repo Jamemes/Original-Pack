@@ -7,8 +7,8 @@
     },
     {
         "ident": "og_pack_update_2",
-        "version": "0.1.22-dev",
-        "patchnotes_url": "https://github.com/Jamemes/Original-Pack/blob/1b4694dc32b7ca0ce9cd27896fe88561d9f339b1/RELEASE_NOTES.md",
-        "download_url": "https://github.com/Jamemes/Original-Pack/archive/1b4694dc32b7ca0ce9cd27896fe88561d9f339b1.zip"
+        "version": "0.1.99-dev",
+        "patchnotes_url": "https://github.com/Jamemes/Original-Pack/blob/bd11fc2affa199980b56f98cbf40d9e0afbd1c06/RELEASE_NOTES.md",
+        "download_url": "https://github.com/Jamemes/Original-Pack/archive/bd11fc2affa199980b56f98cbf40d9e0afbd1c06.zip"
     }
 ]
