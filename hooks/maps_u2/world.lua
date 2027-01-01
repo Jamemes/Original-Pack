@@ -8,6 +8,17 @@ local paths,decode = OriginalPackU2Maps.paths, OriginalPackU2Maps.decode
 -- native bank world merge. All standalone Bank Heist job variants use branchbank.
 local firestarter = {firestarter_1 = true, firestarter_2 = true, firestarter_3 = true}
 local native_bank = {firestarter_3=true, branchbank=true}
+local rats = {alex_1=true, alex_2=true, alex_3=true}
+dofile(root.."hooks/maps_u2/watchdogs_native.lua")
+local watchdogs_native=OriginalPackU2Maps.watchdogs_native
+local watchdogs=watchdogs_native.days
+dofile(root.."hooks/maps_u2/classic_native.lua")
+local classic_native=OriginalPackU2Maps.classic_native
+local classic=classic_native.levels
+local function native_merge(id) return native_bank[id] or rats[id] or watchdogs[id] or classic[id] end
+local function map_label(id) return classic[id] and classic[id].label or watchdogs[id] and "Watchdogs" or rats[id] and "Rats" or "Firestarter" end
+dofile(root.."hooks/maps_u2/rats_native.lua")
+local rats_native=OriginalPackU2Maps.rats_native
 dofile(root .. "hooks/maps_u2/firestarter_lighting.lua")
 local light_ids = OriginalPackU2Maps.firestarter_light_ids or {}
 dofile(root .. "hooks/maps_u2/firestarter_interactions.lua")
@@ -67,10 +78,17 @@ local function firestarter_optional(self,data,id)
     end
     local optional,required={},{}
     local function candidate(name,layer,unit_id)
-        if name:match("^units/world/vegetation/") or name:match("^units/payday2/vegetation/") then return true end
+        if name:match("^units/world/vegetation/") or name:match("^units/payday2/vegetation/") or
+            ((rats[id] or classic[id]) and name:match("^units/payday2/nature/")) then return true end
         if name=="units/dev_tools/level_tools/ai_coverpoint"
             or name:match("^units/dev_tools/level_tools/navigation_splitter[%w_]*$")
             or name:match("^units/dev_tools/level_tools/navigation_blocker[%w_]*$") then return true end
+        if classic[id] and classic_native.optional(id,{unit_id=unit_id,name=name}) then return true end
+        -- Rats 1: a single original decorative can (300005) was removed
+        -- from the native asset DB. It has no mission links, lights or
+        -- triggers. Keep it if installed; never fall back for that can.
+        if id=="alex_1" and layer=="interior_01" and unit_id==300005
+            and name=="units/world/architecture/secret_stash/props/secret_stash_can_1" then return true end
         if id=="firestarter_1" and layer=="editor_only" and name=="units/test/jocke/plane_black_temp" then return true end
         -- Real 0.1.45 runtime report: this removed airport fixture is
         -- exactly two unreferenced static meshes (100637, 101633).
@@ -111,7 +129,18 @@ local function prepare(self,path,id)
     -- continents through world_setting. Load any published matching layer
     -- packages while the engine is still preparing the world; never load
     -- an old Diesel 2 binary .world/.unit.
-    local is_fire = firestarter[id] or native_bank[id]
+    local is_fire = firestarter[id] or native_merge(id)
+    local label = map_label(id)
+    if rats[id] then
+        local ok,reason=rats_native.adapt(self,data,id)
+        if not ok then return nil,reason end
+    elseif watchdogs[id] then
+        local ok,reason=watchdogs_native.adapt(self,data,id)
+        if not ok then return nil,reason end
+    elseif classic[id] then
+        local ok,reason=classic_native.adapt(self,data,id)
+        if not ok then return nil,reason end
+    end
     if is_fire then
         for name,meta in pairs(data["continents.continents"]) do
             if not self:_continent_editor_only(meta) and not (self._continent_definitions or {})[name] then
@@ -119,9 +148,9 @@ local function prepare(self,path,id)
                 if PackageManager.package_exists and PackageManager:package_exists(p) then
                     if PackageManager:package_exists(p .. "_init") then self:_load_continent_init_package(p .. "_init") end
                     self:_load_continent_package(p)
-                    note("Firestarter historical layer package " .. p)
+                    note(label.." historical layer package " .. p)
                 else
-                    note("Firestarter no matching layer package " .. p .. "; preloading its units individually")
+                    note(label.." no matching layer package " .. p .. "; preloading its units individually")
                 end
             end
         end
@@ -132,7 +161,7 @@ local function prepare(self,path,id)
     local missing_required={}
     local function skip_optional(original,reason)
         missing_scenery[original]=true
-        note("Firestarter optional original unavailable "..original.." ("..reason..")")
+        note(label.." optional original unavailable "..original.." ("..reason..")")
     end
     local function required_missing(name,reason)
         missing_required[#missing_required+1]=name.." ("..reason..")"
@@ -150,9 +179,10 @@ local function prepare(self,path,id)
             originals_by_resolved[resolved][name]=true
             if not optional_original[name] then required_resolved[resolved]=true end
             dependencies[resolved]=true
-            if resolved ~= name then note("Firestarter replacement " .. name .. " -> " .. resolved) end
+            if resolved ~= name then note(label.." replacement " .. name .. " -> " .. resolved) end
         end
         for name in pairs(data.dependencies) do include(name) end
+        if id=="firestarter_3" then include(bank_native.recording_helper) end
         for _,record in ipairs(data["world.world"].wires or {}) do include(record.unit_data.name) end
     end
     local function unavailable(name,reason)
@@ -170,7 +200,9 @@ local function prepare(self,path,id)
     -- first missing asset (SuperBLT logs even caught assertions as FATAL).
     for name in pairs(dependencies) do
         local asset=Idstring(name)
-        if not PackageManager:has(unit_type,asset) then
+        local asset_failure=OriginalPackU2BigOilUnavailable and OriginalPackU2BigOilUnavailable[name]
+        if asset_failure then unavailable(name,asset_failure)
+        elseif not PackageManager:has(unit_type,asset) then
             if not DB:has(unit_type,asset) then unavailable(name,"not in database")
             elseif is_fire or not MassUnitManager:can_spawn_unit(asset) then extra[#extra+1]=name end
         end
@@ -229,10 +261,10 @@ local function prepare(self,path,id)
     if is_fire then
         local omitted=0
         for _ in pairs(missing_scenery) do omitted=omitted+1 end
-        note("Firestarter preflight accepted; unavailable optional resource types "..omitted)
+        note(label.." preflight accepted; unavailable optional resource types "..omitted)
     end
     if native_bank[id] then
-        local merged,portal,stats=bank_native.prepare(self,data,definitions)
+        local merged,portal,stats=bank_native.prepare(self,data,definitions,id)
         if not merged then return nil,portal end
         data._op_bank_native_portal=portal
         data._op_bank_native_stats=stats
@@ -275,7 +307,42 @@ function W:_insert_instances(...)
         note("BANK_NATIVE native occluder 104326 (-3200,2800,-350), matched "..s.same..
             " / restored "..s.changed.." / removed current "..s.removed..
             " / relocated projectors skipped "..s.projections..
-            " / native massunit and environment")
+            " / recording helper "..s.recording_helper.." / native massunit and environment")
+    elseif classic[id] then
+        self._definition.portal=map._op_classic_native_portal
+        self._definition.environment=map._op_classic_native_environment
+        self._definition.wires=map["world.world"].wires
+        self._continent_definitions=defs
+        self._op_classic_native_stats=map._op_classic_native_stats
+        local s=self._op_classic_native_stats
+        note("CLASSIC_NATIVE "..classic[id].key.." matched "..s.same.." / renumbered "..s.renumbered..
+            " / restored "..s.restored.." / renamed "..s.renamed.." / current-only removed "..s.removed..
+            " / historical projection set "..tostring(s.original_lighting).." / relocated projections skipped "..s.projection_skipped)
+        if s.sky_fallback then note("CLASSIC_NATIVE original sky unavailable; native sky retained") end
+        if s.pickup_events then note("BIG_OIL_PICKUP_EVENTS pku_folder / pku_weapons (original mission links retained)") end
+        if s.unused_robe then note("BIG_OIL_DORMANT_HOSTAGES disabled "..s.unused_robe.." unused robe spawns (no reachable roots)") end
+    elseif watchdogs[id] then
+        self._definition.portal=map._op_watchdogs_native_portal
+        self._definition.wires=map["world.world"].wires
+        self._continent_definitions=defs
+        self._op_watchdogs_native_stats=map._op_watchdogs_native_stats
+        local s=self._op_watchdogs_native_stats
+        note("WATCHDOGS_NATIVE matched "..s.same.." / restored "..s.changed.." / moved lights reused "..s.aliases..
+            " / renamed "..s.renamed.." / civil resource "..s.civ.." / shield resources "..s.shields.." / current-only removed "..s.removed..
+            " / native portal/environment, original brush")
+    elseif rats[id] then
+        self._definition.portal=map._op_rats_native_portal
+        if map._op_rats_native_environment then
+            self._definition.environment=map._op_rats_native_environment
+        end
+        self._definition.wires=map["world.world"].wires
+        self._continent_definitions=defs
+        self._op_rats_native_stats=map._op_rats_native_stats
+        local s=self._op_rats_native_stats
+        note("RATS_NATIVE matched "..s.same.." / restored "..s.changed.." / modern bulbs "..s.bulbs..
+            " / renamed "..s.renamed.." / sniper resources "..s.snipers.." / current-only removed "..s.removed..
+            " / reusable spot textures "..(s.spot_textures or 0).." / relocated projections skipped "..s.projections.." / native portal shapes/environment, original brush")
+        if id=="alex_3" then note("RATS_TOWER_SMOKE removed "..(s.tower_smoke or 0)) end
     else
         self._definition = map["world.world"]
         self._continents = map["continents.continents"]
@@ -284,13 +351,13 @@ function W:_insert_instances(...)
     self._op_u2_cover = map["cover_data.cover_data"]
     if firestarter[id] and fs_interactions then fs_interactions.activate(self) end
     note("ACTIVE "..id.." / "..path.." / extra units "..#self._op_u2_resources)
-    if native_bank[id] then return insert(self,...) end
+    if native_merge(id) then return insert(self,...) end
 end
 
 local serialize = W._serialize_to_script
 function W:_serialize_to_script(kind,path)
     local map = self._op_u2_data
-    if map and (not native_bank[self._op_u2_id] or kind=="nav_data" or kind=="cover_data" or kind=="mission") then
+    if map and (not native_merge(self._op_u2_id) or kind=="nav_data" or kind=="cover_data" or kind=="mission") then
         local prefix = self:world_dir()
         if path:sub(1,#prefix) == prefix then
             local entry = map[path:sub(#prefix+1).."."..kind]
@@ -310,16 +377,17 @@ function W:_create_massunit(data,offset)
     MassUnitManager:delete_all_units()
     local spawned,missing = 0,0
     for original,records in pairs(self._op_u2_data.brush) do
-        local name=firestarter[self._op_u2_id] and self._massunit_replace_names and self._massunit_replace_names[original] or original
+        local guarded=firestarter[self._op_u2_id] or rats[self._op_u2_id] or watchdogs[self._op_u2_id] or classic[self._op_u2_id]
+        local name=guarded and self._massunit_replace_names and self._massunit_replace_names[original] or original
         local asset = Idstring(name)
-        if MassUnitManager:can_spawn_unit(asset) and (firestarter[self._op_u2_id] or DB:has(unit_type,asset)) then
+        if MassUnitManager:can_spawn_unit(asset) and (guarded or DB:has(unit_type,asset)) then
             for _,record in ipairs(records) do
                 MassUnitManager:spawn_unit(asset,record[1]+offset,record[2])
                 spawned = spawned+1
                 if spawned%256 == 0 then Application:check_termination() end
             end
         else
-            if firestarter[self._op_u2_id] then note("Firestarter missing brush "..name.." x"..#records) end
+            if guarded then note(map_label(self._op_u2_id).." missing brush "..name.." x"..#records) end
             missing = missing+#records
         end
     end
@@ -329,15 +397,16 @@ end
 -- Suppress time-of-day overrides on the shared modern stage variants.
 local set_env = W._set_environment
 function W:_set_environment(name)
-    if not self._op_u2_data or native_bank[self._op_u2_id] then return set_env(self,name) end
+    if not self._op_u2_data or (native_merge(self._op_u2_id) and not watchdogs[self._op_u2_id] and not classic[self._op_u2_id]) then return set_env(self,name) end
     if name ~= "none" then
+        if classic[self._op_u2_id] then note("CLASSIC_ENV "..tostring(self._op_u2_id).." / "..tostring(name)) end
         managers.viewport:preload_environment(name)
         managers.viewport:set_default_environment(name,nil,nil)
     end
 end
 local grade = W._set_default_color_grading
 function W:_set_default_color_grading(name)
-    if not self._op_u2_data or native_bank[self._op_u2_id] then return grade(self,name) end
+    if not self._op_u2_data or native_merge(self._op_u2_id) then return grade(self,name) end
     managers.environment_controller:set_default_color_grading(name,true)
     managers.environment_controller:refresh_render_settings()
 end
@@ -346,6 +415,26 @@ local projection = W._setup_projection_light
 function W:_setup_projection_light(unit,data)
     if self._op_u2_data and data.projection_light then
         if not unit:get_object(Idstring(data.projection_light)) then return end
+        if rats[self._op_u2_id] or watchdogs[self._op_u2_id] or classic[self._op_u2_id] then
+            local tex=Idstring("texture")
+            local explicit=data.projection_textures and data.projection_textures[data.projection_light]
+            local path=explicit or (self._cube_lights_path or self:world_dir()).."cube_lights/"..data.unit_id
+            if not DB:has(tex,Idstring(path)) then
+                if data.projection_light=="ls_spot" then
+                    local round="units/lights/spot_light_projection_textures/spotprojection_07_round_df"
+                    if DB:has(tex,Idstring(round)) then
+                        data.projection_textures={[data.projection_light]=round}
+                        note(map_label(self._op_u2_id).." missing spot texture "..path.." -> "..round)
+                    else
+                        note(map_label(self._op_u2_id).." unavailable spot texture "..path)
+                        return
+                    end
+                else
+                    note(map_label(self._op_u2_id).." unavailable baked projection "..path)
+                    return
+                end
+            end
+        end
         local ids = light_ids[self._op_u2_id]
         if ids and not data.projection_textures and not ids[data.unit_id] then
             -- The source has no projection with this ID; do not accidentally
@@ -368,26 +457,56 @@ end
 
 local done, unload = W.init_done, W.unload_packages
 function W:init_done(...)
-    if (firestarter[self._op_u2_id] or native_bank[self._op_u2_id]) and self._continent_definitions and self._all_units then
+    if (firestarter[self._op_u2_id] or native_merge(self._op_u2_id)) and self._continent_definitions and self._all_units then
         local total,spawned=0,0
+        local audit=(rats[self._op_u2_id] or watchdogs[self._op_u2_id] or classic[self._op_u2_id]) and {editor=0,delayed=0,network=0,unexplained=0} or nil
+        local audit_label=classic[self._op_u2_id] and "CLASSIC" or watchdogs[self._op_u2_id] and "WATCHDOGS" or "RATS"
         for name,layer in pairs(self._continent_definitions) do
             local requested,present,missing = 0,0,0
             for _,record in ipairs(layer.statics or {}) do
                 local u = record.unit_data
                 total=total+1
-                if alive(self._all_units[u.unit_id]) then spawned=spawned+1 end
+                if alive(self._all_units[u.unit_id]) then
+                    spawned=spawned+1
+                elseif audit then
+                    local resolved=self._replace_names and self._replace_names[u.name] or u.name
+                    if self._delayed_units and self._delayed_units[u.unit_id] then
+                        audit.delayed=audit.delayed+1
+                    elseif self._ignore_spawn_list and (self._ignore_spawn_list[Idstring(u.name):key()]
+                        or self._ignore_spawn_list[Idstring(resolved):key()]) then
+                        audit.editor=audit.editor+1
+                    else
+                        local network_filtered=false
+                        -- Native make_unit already queried this same loaded
+                        -- resource on clients; do not inspect absent entries.
+                        if not Network:is_server() and PackageManager:has(Idstring("unit"),Idstring(resolved)) then
+                            local entry=PackageManager:unit_data(Idstring(resolved))
+                            local sync=entry and entry:network_sync()
+                            network_filtered=sync and sync~="none" and sync~="client"
+                        end
+                        if network_filtered then audit.network=audit.network+1
+                        else
+                            audit.unexplained=audit.unexplained+1
+                            if audit.unexplained<=12 then note(audit_label.."_STATIC_UNEXPLAINED "..u.unit_id.." "..u.name) end
+                        end
+                    end
+                end
                 if name=="env" or name=="background" or u.name:find("backdrop",1,true) then
                     requested = requested+1
                     if alive(self._all_units[u.unit_id]) then present=present+1
                     else
                         missing=missing+1
-                        if missing<=8 then note("Firestarter scenery missing "..name.." "..u.unit_id.." "..u.name) end
+                        if missing<=8 then note(map_label(self._op_u2_id).." scenery missing "..name.." "..u.unit_id.." "..u.name) end
                     end
                 end
             end
-            if requested>0 then note("Firestarter scenery "..name.." "..present.."/"..requested.." (unit presence, not renderer)") end
+            if requested>0 then note(map_label(self._op_u2_id).." scenery "..name.." "..present.."/"..requested.." (unit presence, not renderer)") end
         end
         note("WORLD_READY "..self._op_u2_id.." / static IDs present "..spawned.."/"..total.." (includes editor-only and network-filtered records)")
+        if audit then
+            note(audit_label.."_STATIC_AUDIT editor-filtered "..audit.editor.." / delayed "..audit.delayed..
+                " / network-filtered "..audit.network.." / unexplained "..audit.unexplained.." / total "..total)
+        end
     end
     self._op_u2_data = nil
     return done(self,...)
@@ -398,6 +517,10 @@ function W:unload_packages(...)
     self._op_u2_id, self._op_u2_cover, self._op_u2_data = nil,nil,nil
     self._op_u2_firestarter_fallback = nil
     self._op_bank_native_stats=nil
+    self._op_rats_native_stats=nil
+    self._op_watchdogs_native_stats=nil
+    self._op_classic_native_stats=nil
+    self._op_rats3_bus_probe=nil
     return unload(self,...)
 end
 W._op_u2_world = true

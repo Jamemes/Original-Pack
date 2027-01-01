@@ -250,7 +250,9 @@ if arg[2] then
         assert(world._definition.environment==native_env and world._continents==native_continents)
         assert(world._definition.portal~=native_portal and world._definition.portal.unit_groups.back_hall.shapes==native_portal.unit_groups.back_hall.shapes)
         assert(world._op_bank_native_stats.same>=3200 and world._op_bank_native_stats.occluders==1)
-        assert(#world._continent_definitions.world.statics==3106 and #world._continent_definitions.pc_only.statics==412)
+        local camera_extra=level=="firestarter_3" and 1 or 0
+        assert(#world._continent_definitions.world.statics==3106+camera_extra and #world._continent_definitions.pc_only.statics==412)
+        assert(world._op_bank_native_stats.recording_helper==camera_extra)
         local script=level=="branchbank" and "standalone" or "default"
         local found=false
         for path,mission in pairs(data) do
@@ -263,7 +265,23 @@ if arg[2] then
         assert(not world:get_unit(104496))
         local occ=assert(world:get_unit(104326))
         assert(occ.pos.x==-3200 and occ.pos.y==2800 and occ.pos.z==-350 and occ.name_=="units/payday2/mockup/occluder_branchbank")
-        assert(count(world._all_units)==3518 and counts.native_brush==1 and counts.brush==0 and counts.groups==8)
+        assert(count(world._all_units)==3518+camera_extra and counts.native_brush==1 and counts.brush==0 and counts.groups==8)
+        if camera_extra==1 then
+            local helper=assert(world:get_unit(105651))
+            assert(helper.name_=="units/world/props/gym/stn_prop_camera/stn_int_take_camera")
+            assert(helper.pos.z==100)
+            local elements={}
+            for _,e in ipairs(data["world/world.mission"].default.elements) do elements[e.id]=e end
+            assert(elements[102144].values.on_executed[1].id==102146 and elements[102144].values.on_executed[1].delay==90)
+            local t=elements[102146].values.trigger_list
+            assert(#t==2 and t[1].notify_unit_id==100785 and t[2].notify_unit_id==105651
+                and t[2].notify_unit_sequence=="interaction_enable")
+            local l=elements[102149].values.sequence_list
+            assert(#l==1 and l[1].unit_id==105651 and l[1].sequence=="interact")
+            assert(elements[102149].values.on_executed[1].id==102073 and elements[102149].values.on_executed[4].id==101320)
+        else
+            assert(not world:get_unit(105651))
+        end
         assert(world:get_cover_data()==data["cover_data.cover_data"])
         assert(logged("BANK_NATIVE native occluder 104326"))
         local old_mm=MissionManager
@@ -275,7 +293,7 @@ if arg[2] then
         print("BANK_NATIVE",world._op_bank_native_stats.same,world._op_bank_native_stats.changed,world._op_bank_native_stats.projections)
         world:init_done();world:unload_packages()
         assert(not world._op_bank_native_stats and not next(loaded))
-        print("PASS actual 250.1 bank fixture",level,role,"3518 placements, current occluder, native massunit and environment")
+        print("PASS actual 250.1 bank fixture",level,role,3518+camera_extra,"placements, current occluder, recording compatibility and native massunit")
     end
     end
 end

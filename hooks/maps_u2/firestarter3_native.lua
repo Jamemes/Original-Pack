@@ -6,6 +6,8 @@
 OriginalPackU2Maps = OriginalPackU2Maps or {}
 local B={}
 local OCC="units/payday2/mockup/occluder_branchbank"
+local RECORDING_HELPER=105651
+B.recording_helper="units/world/props/gym/stn_prop_camera/stn_int_take_camera"
 local function copy(t)
     local out={}
     for k,v in pairs(t or {}) do out[k]=v end
@@ -62,7 +64,45 @@ local function merge_record(old,native,stats)
     stats.changed=stats.changed+1
     return r
 end
-function B.prepare(world,map,defs)
+-- On current Diesel 3 the camera model no longer owns the take-recording
+-- interaction. The current mission places a separate interaction unit
+-- 105651, enables it from 102146, and listens to its interact sequence in
+-- 102149. Restore exactly this compatibility edge without changing the
+-- historical 90-second delay, objectives, or completion/escape branches.
+local function prepare_recording(map,native,old)
+    local helper=native[RECORDING_HELPER]
+    local u=helper and helper.unit_data
+    if not u or old[RECORDING_HELPER] or u.name~=B.recording_helper
+        or u.mesh_variation~="interaction_disable" or not close(u.position,{x=-2300,y=2400,z=100},0.1) then
+        return nil,"native recording interaction helper mismatch"
+    end
+    local mission=map["world/world.mission"]
+    local default=mission and mission.default
+    local enable,complete
+    for _,e in ipairs(default and default.elements or {}) do
+        if e.id==102146 then enable=e
+        elseif e.id==102149 then complete=e end
+    end
+    if not enable or enable.class~="ElementUnitSequence" or enable.editor_name~="takeRecording"
+        or not complete or complete.class~="ElementUnitSequenceTrigger" or complete.editor_name~="tookRecording" then
+        return nil,"historical recording mission elements mismatch"
+    end
+    local t=enable.values.trigger_list
+    local l=complete.values.sequence_list
+    if not t or #t~=1 or t[1].notify_unit_id~=100785 or t[1].notify_unit_sequence~="state_materaial_outlined"
+        or not l or #l~=1 or l[1].unit_id~=100785 or l[1].sequence~="interact" then
+        return nil,"historical recording trigger mismatch"
+    end
+    return {helper=helper,enable=enable,complete=complete}
+end
+local function apply_recording(r)
+    local enable=r.enable.values
+    local complete=r.complete.values
+    enable.trigger_list={enable.trigger_list[1],
+        {id=2,name="run_sequence",notify_unit_id=RECORDING_HELPER,notify_unit_sequence="interaction_enable",time=0}}
+    complete.sequence_list={{guis_id=2,sequence="interact",unit_id=RECORDING_HELPER}}
+end
+function B.prepare(world,map,defs,level)
     local native=world._continent_definitions or {}
     local nw,np=native.world,native.pc_only
     local ow,op=defs.world,defs.pc_only
@@ -79,8 +119,14 @@ function B.prepare(world,map,defs)
     if not (world._definition and world._definition.portal and map["world.world"].portal) then
         return nil,"bank portal data unavailable"
     end
+    local recording
+    if level=="firestarter_3" then
+        local err
+        recording,err=prepare_recording(map,ni,oi)
+        if not recording then return nil,err end
+    end
     local merged=copy(native)
-    local stats={same=0,changed=0,projections=0,occluders=0,removed=0}
+    local stats={same=0,changed=0,projections=0,occluders=0,removed=0,recording_helper=0}
     for _,layer in ipairs({"world","pc_only"}) do
         local old,current=defs[layer],native[layer]
         local byid=index(old.statics)
@@ -91,6 +137,8 @@ function B.prepare(world,map,defs)
             local id=r.unit_data.unit_id
             if layer=="world" and id==104326 then
                 rows[#rows+1]=r; stats.occluders=stats.occluders+1
+            elseif layer=="world" and recording and id==RECORDING_HELPER then
+                rows[#rows+1]=recording.helper; stats.recording_helper=stats.recording_helper+1
             elseif byid[id] and not (layer=="world" and id==104496) then
                 rows[#rows+1]=merge_record(byid[id],r,stats);used[id]=true
             else
@@ -103,7 +151,8 @@ function B.prepare(world,map,defs)
                 rows[#rows+1]=merge_record(r,nil,stats)
             end
         end
-        if #rows~=#old.statics then return nil,"bank static merge count mismatch" end
+        local extras=layer=="world" and recording and 1 or 0
+        if #rows~=#old.statics+extras then return nil,"bank static merge count mismatch" end
         local layer_data=copy(current);layer_data.statics=rows
         -- Both source layers have no dynamic/wire/instance records.
         if next(old.dynamics or {}) or next(old.wires or {}) or next(old.instances or {})
@@ -132,6 +181,10 @@ function B.prepare(world,map,defs)
         if k~="_meta" and not og[k] then return nil,"unexpected native bank group "..tostring(k) end
     end
     portal.unit_groups=groups
+    if recording then
+        if stats.recording_helper~=1 then return nil,"recording helper not retained" end
+        apply_recording(recording)
+    end
     return merged,portal,stats
 end
 OriginalPackU2Maps.firestarter3_native=B

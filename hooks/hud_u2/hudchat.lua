@@ -5,6 +5,20 @@ if _G.IS_VR then return end
 if HUDChat._u2_classic_chat_installed then return end
 HUDChat._u2_classic_chat_installed = true
 
+-- SuperBLT's global ModPath changes whenever another mod's hook runs.
+-- Load our helper during our own hook, not when a player later types.
+-- Checking existence also avoids a native BLT fatal for an incomplete install.
+if not OriginalPackU2ChatFont then
+    local path=(ModPath or "").."hooks/hud_u2/chat_font_entry.lua"
+    local file=io.open(path,"rb")
+    if file then
+        file:close()
+        dofile(path)
+    elseif log then
+        log("[Original Pack U2 Cyrillic] Helper missing; using native Cyrillic fallback")
+    end
+end
+
 -- Native 250.1 multifont for every row containing Cyrillic, without
 -- custom outline/shadow layers. Adjust its size from the actual engine
 -- text metrics of equivalent Latin/Cyrillic capital glyphs.
@@ -58,9 +72,17 @@ local function classic_font(parent,text,shadow,use_cyrillic)
     font=font or (shadow and "fonts/font_small_shadow_mf" or "fonts/font_small_noshadow_mf")
     local size=menu.small_font_size or 14
     if use_cyrillic then
-        local vanilla=menu.pd2_small_font or "fonts/font_small_mf"
-        size=cyrillic_size(parent,font,vanilla,size,menu.pd2_small_font_size or 20)
-        font=vanilla
+        -- Both alphabets now share the original 14px DIN atlas and
+        -- original advances; do not run the vanilla-size workaround
+        -- when the new Cyrillic resource is available.
+        local custom=OriginalPackU2ChatFont and OriginalPackU2ChatFont.font(shadow)
+        if custom then
+            font=custom
+        else
+            local vanilla=menu.pd2_small_font or "fonts/font_small_mf"
+            size=cyrillic_size(parent,font,vanilla,size,menu.pd2_small_font_size or 20)
+            font=vanilla
+        end
     end
     text:set_font(Idstring(font))
     text:set_font_size(size)

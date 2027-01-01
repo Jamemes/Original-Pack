@@ -2,6 +2,7 @@
 dofile(ModPath .. "lib/tweak_data/tweakdata.lua")
 dofile(ModPath .. "hooks/skills/tweakdata.lua")
 dofile(ModPath .. "hooks/armor/tweak_values.lua")
+dofile(ModPath .. "hooks/armor/carry_types.lua")
 
 -- U2 Firestarter used the bank cubemap and had no later stealth XP bonus.
 -- Keep modern max_bags / networking / DLC compatibility fields.

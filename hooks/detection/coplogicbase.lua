@@ -78,7 +78,11 @@ function CopLogicBase._upd_attention_obj_detection(data, min_reaction, max_react
 	local my_key = data.key
 	local my_pos = data.unit:movement():m_head_pos()
 	local my_access = data.SO_access
-	local all_attention_objects = managers.groupai:state():get_AI_attention_objects_by_filter(data.SO_access_str, data.team)
+	local ai_state = managers.groupai:state()
+	if OriginalPackU2RatsUpdateAttention then
+		OriginalPackU2RatsUpdateAttention(ai_state)
+	end
+	local all_attention_objects = ai_state:get_AI_attention_objects_by_filter(data.SO_access_str, data.team)
 	local my_head_fwd
 	local my_tracker = data.unit:movement():nav_tracker()
 	local chk_vis_func = my_tracker.check_visibility

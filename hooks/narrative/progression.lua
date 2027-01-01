@@ -212,6 +212,25 @@ Hooks:PostHook(NarrativeTweakData, "init", "OriginalPackUpdate2NarrativeProgress
 		end
 	end
 
+	-- Preserve historical time of day without removing modern job indices.
+	local function canonical_chain(base, variant, first, second)
+		local normal, alternate = self.jobs[base], self.jobs[variant]
+		local chain = normal and normal.chain
+		if alternate and chain and #chain == 2 and chain[1].level_id == first
+			and chain[2].level_id == second then
+			local restored = {}
+			for i, stage in ipairs(chain) do
+				local row = {}
+				for k,v in pairs(stage) do row[k]=v end
+				restored[i]=row
+			end
+			alternate.chain = restored
+		end
+	end
+	canonical_chain("watchdogs","watchdogs_night","watchdogs_1","watchdogs_2")
+	canonical_chain("welcome_to_the_jungle","welcome_to_the_jungle_night","welcome_to_the_jungle_1","welcome_to_the_jungle_2")
+	canonical_chain("welcome_to_the_jungle_prof","welcome_to_the_jungle_night_prof","welcome_to_the_jungle_1","welcome_to_the_jungle_2")
+
 	for level, tier in pairs(later_tiers) do
 		for id, jc in pairs(tier) do
 			local job = self.jobs[id]

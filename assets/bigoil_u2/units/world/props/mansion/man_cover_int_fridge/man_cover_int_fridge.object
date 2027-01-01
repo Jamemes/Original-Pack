@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<dynamic_object>
+  <diesel materials="units/world/props/mansion/man_cover_int_fridge/originalpack_u2_man_cover_int_fridge" orientation_object="rp_man_cover_int_fridge" />
+  <bodies>
+    <body name="static_body" enabled="true" template="static">
+      <object name="c_man_cover_int_fridge" collision_type="mesh_mopp" />
+    </body>
+  </bodies>
+  <decal_surfaces>
+    <decal_mesh name="g_man_cover_int_fridge" enabled="true" />
+  </decal_surfaces>
+  <graphics>
+    <object name="g_man_cover_int_fridge" enabled="true" shadow_caster="false" />
+  </graphics>
+</dynamic_object>

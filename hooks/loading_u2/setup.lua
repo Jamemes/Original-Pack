@@ -1,5 +1,6 @@
 -- Register a native model entry before any level package loads.
-dofile(ModPath .. "hooks/maps_u2/bank_ceiling_entry.lua")
+dofile((ModPath or "") .. "hooks/maps_u2/bank_ceiling_entry.lua")
+dofile((ModPath or "") .. "hooks/maps_u2/bigoil_asset_entry.lua")
 
 -- Classic U2 generic level loading screen. The original level GUI has no tip
 -- panel and uses loading_bg when there is no level-specific image.

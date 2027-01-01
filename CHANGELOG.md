@@ -1,3 +1,24 @@
+## 0.1.75-dev (test only)
+- Port both Big Oil days using the original U2 geometry, scripts, nav, cover, brush and wires. Restore the original morning first day and historical day 2 lighting. Native renderer and identical portal shapes retained; identical placements use current render flags. Restore 5496 static objects, 2708 mission elements, 2999 brush instances. Optional original Day 1 DDS package restores the relocated projection lamps and correct dome, without risky late native texture registration.
+
+## 0.1.74-dev (test only)
+- Fix Watchdogs day 1 fallback reported in-game: map the two retired shield dummy assets to the exact U2 CS_shield native resource if the original is absent. Retain their positions and script links.
+
+## 0.1.73-dev (test only)
+- Port both Watchdogs stages using the supplied U2 and native 250.1 data. Restore 6432 original static placements, 150 wires, 2283 brush instances and 1543 mission elements. Preserve native renderer, portal shapes, unchanged projection data and original daytime/night sequence. Use verified native substitutes only when the old pole/wall/light/civilian name is unavailable. Restore 9 starting bags, original doors and paths; later-only warehouse power, high-difficulty geometry, modern collectibles, and alternate day/night geometry are excluded by the restored original scripts/placements. No unrelated maps or audio modified.
+
+## 0.1.72-dev (test only)
+- Adapt the classic carry frame to the measured localized loot name. The minimum stays 142x56, the box expands left for longer names and shrinks back for shorter names, preserving the old font, corners, throw prompt and native animation.
+
+## 0.1.71-dev (test only)
+- Enable the same historical U2 Bain ingredient voices on Cook Off (rat), which shares the native narr_alex1 package with Rats day 1. Lab Rats (nail), unrelated voices, native mission scripts and mute rules remain untouched.
+
+## 0.1.70-dev (test only)
+- Rats day 1: restore the exact six native 250.1 can_not_be_muted flags on the historical ingredient dialogue mission elements. Cooking instructions are audible with Mute Contractor VO enabled; optional dialogue, Lab Rats and other contracts retain native mute behavior.
+
+## 0.1.69-dev (test only)
+- Added 28 original Update 2 English Bain cooking recordings from the supplied streams. Six additive Wwise 145 events are selected only on Rats day 1 (alex_1); Lab Rats, Cook Off and all other native dialogue retain original event IDs. No external streamed WEM lookups are required. In-game validation pending.
+
 # Changelog
 
 ## 0.1.0-dev - Update_2-250.1-Recreation
@@ -412,3 +433,85 @@
 
 - User reported the same missing architecture on ordinary Bank Heist variants. These variants all use level ID branchbank and the same stage_3 world. The previous branchbank route still replaced the entire world and placed the current occluder at the old U2 transform. Select the already visually confirmed native bank merge for branchbank, retaining the current occluder 104326, native environment/massunit, portal shapes and projection flags; preserve the standalone mission script, preplanning and the existing general U2 gameplay. Do not apply Firestarter-only interaction/asset filters to branchbank.
 - Extend the native source fixture to both level IDs and host/client, verify vanilla fallback with incompatible native definitions, and keep generic graph tests scoped to the other 23 worlds. No new renderer bypass, asset override or public metadata change. Runtime validation pending.
+
+## 0.1.56-dev - Firestarter recording pickup softlock (local test archive)
+
+- The exact supplied modern mission and placement data show that recording pickup moved from the old camera prop (100785) to a separate current interaction unit (105651, stn_int_take_camera). Retain that native unit in the Firestarter third-day merge, initially in its authored interaction_disable state. Add it to required resource preflight. Restore the current interaction_enable sequence in takeRecording element 102146 and listen to the helper's interact sequence in tookRecording element 102149. Preserve the original historical 90-second delay, objective flow, waypoint and escape links. The visual camera prop and native rendering are unchanged.
+- Apply only to firestarter_3, not standalone bank; its existing standalone script and 3518 placements are untouched. On incompatible current unit/mission data, use the native fallback before mutating the world. Test actual U2/250.1 source fixtures for both bank IDs on host/client (3519 placements on Firestarter, 3518 on ordinary bank). Real game completion remains to be checked.
+- Distributed as a local test archive only per user's instruction; no GitHub branch or public auto-updater change.
+
+## 0.1.57-dev - Rats Update 2 location merge (local test archive)
+
+- Compare all three user-supplied PAYDAY 2 250.1 Rats stages with the authored Update 2 source. Restore the historical placed objects, original wires, brush instances, mission scripts, navigation and cover data through the modern WorldDefinition entry point. Keep native environment/dome-occlusion/camera/sound data and portal shapes, with the old unit memberships. Preserve current render flags and light data for matching placements. Avoid applying modern projection textures to moved historical lights. No old engine binary map override or forced visibility.
+- Day 1: restore original player van 101474 at (-1392.010, -2549.560, 982.171) with the original open rear doors instead of the new scripted van. Restore original police cars, building layout, lights and old mission graph. Use the ten spatially matched modern hanging_lightbulb2 units with their original U2 IDs and transforms to retain original switch and break-sequence compatibility; removed lamp names may use the verified contemporary equivalent only if the original resource is unavailable. Do not replace required geometry with guessed assets.
+- Day 2: restore the 3,442 historical placements, ceiling panels, mission and apartment suspicion elements. Preserve all five native portal group shapes (including expanded corr_04 and far_apartment), using historical membership.
+- Day 3: restore the original bridge scenery/roads/sidewalks and surroundings, original mission and navigation. Retain the modern renderer and original U2 massunit brush positions. Cook Off and the previously fixed Firestarter/Bank paths remain separate.
+- Native source fixture tests pass all three days as host and client: 6,436 static placements, 62 world wires, 3,519 brush instances and 3,033 mission elements in total; original van, bulb chains, resource preflight/fallback, portal and mission load checks. Core modern mission constructors and activation pass 25,042 non-bank historical elements on host and client, including Rats. Full visual rendering, actual resource DB and mission completion still require in-game testing. No commit or public auto-update.
+
+## 0.1.58-dev - Rats day 1 obsolete resource compatibility (local test archive)
+
+- Fix the exact runtime preflight failure reported in 0.1.57. The original and modern Rats mission both retain the legacy sniper placeholder at elements 100891 and 100892; if that resource does not exist, replace those two spawn-unit values with the verified native 250.1 sniper unit (ene_sniper_1), retaining original spawn actions and mission links. The replacement remains required.
+- Treat only the isolated removed decorative can at original placement 300005 (interior_01) as optional, provided it has no references/triggers/lights. No structural or mission unit is treated as optional. Preserve original can when available.
+- Reproduce both missing resources simultaneously with the real modern stage fixture: 2,245 historic static placements, all 981 mission elements, original van, 42 wires and 2,036 brush objects remain active. No public or test branch commit.
+
+## 0.1.59-dev - Rats projected-light placeholder correction (local test archive)
+
+- User confirmed day 1 now loads and reported missing-texture lettering projected on the environment. The prior merge cleared every projection on relocated lights; ten explicit 2D spot gobo textures were mistakenly dropped along with the positional baked data. Keep each source-authored reusable spot texture (including the round, square, wall, ceiling and flashlight patterns) on historical placements. Continue to omit stale positional cubemap metadata on relocated lights.
+- Verify texture availability before invoking native projection setup. If an active Rats spot projection has no available baked/named texture, use the confirmed native round pattern; report missing baked omni textures without assigning a 2D pattern to an omni light. Do not alter non-Rats render paths. Actual source tests cover all ten spot records and missing stage-1 cube_lights/100962. Real visual verification still required.
+
+## 0.1.60-dev - Native-style Cyrillic HUD chat atlas (local test archive)
+
+- Extend the supplied original DINEngschrift LT 256x256 shadow/no-shadow DXT5 atlases. All 185 original glyph records and old texture blocks are preserved exactly. Add the 66 Russian letters (including Ё/ё), using 21 exact visual homographs and 45 glyphs composed from the supplied Latin stems, bowls, diagonals and accents. Fit the original directional shadow from the paired source textures. Use the original 14px scaled chat size for mixed Cyrillic/Latin, with the same advances and original Latin kerning (plus corresponding visual homograph pairs).
+- Convert the legacy supplied 32-bit .font table to the verified Diesel 3 64-bit section layout: 168-byte header, 12-byte glyphs, 251 codepoints and 106 kerning pairs. Keep original atlas blocks bit-for-bit. Use unique font/texture/merged_font paths through native DB:create_entry and synchronous package loading, only for the HUD chat row/input containing Cyrillic. Original Latin-only chat and unrelated UI still use the stock font. No BeardLib or Wren plain-file hooks. If custom resources cannot be registered/loaded, retain the previous native Cyrillic fallback. Disable the new font with disable_chat_font_override.txt.
+- Visual preview generated directly from the encoded DDS. Native-style mocked registration, load ordering, chat output, size, UTF-8/name colors, input selection and fallback tests pass. Actual Diesel 3 game rendering remains to be tested. This font-only patch is independent of Rats day-two gameplay changes.
+
+## 0.1.61-dev - Rats day 2 initial neutral attention (local test archive)
+
+- User reported instant detection and alarm on day two despite successfully loading the original stage. Compare the source U2 standing/crouch attention-overrides (104059/104060), applied after an initial area poll, with the modern version's startup neutral-team relation. Install the two historical masked-player attention overrides synchronously before the first host AI attention query, so the game does not begin with full hostile awareness. Preserve the original curious outdoor/suspicious apartment semantics, authored restricted/hostile elements 104066/104067 and global betrayal trigger 104058. Clear overrides once the native hostile branch or loud state begins, and handle late joiners/state changes without touching other heists.
+- Regression tests using the actual stage-two mission/native fixture and current mission classes cover initial attention before area polling, restricted/apartment transitions, legitimate betrayal, loud cleanup and late join. Full historical map suite (25,042 elements) and the seven independent casing/attention checks pass. Requires real gameplay verification.
+- Includes the 0.1.60 Cyrillic font, 0.1.59 projector correction and all earlier test fixes; no Git publication.
+
+## 0.1.62-dev - Remove unsafe dynamic font loading (local test archive)
+
+- User confirmed the 0.1.59 projected-light correction works. The independent 0.1.60 Cyrillic test crashed in native PackageManager:load_temp_resource. Remove all custom font DB registration and dynamic loading from the mod. Preserve the prior safe native Cyrillic size fallback by default. Use classic font names and exact classic size only when the separate, explicitly installed stock-name font test override is present; an opt-out flag remains available.
+- Isolate the converted x64 font payload through the ordinary asset override startup path as a separate reversible test. This verifies font-file compatibility without the unsafe on-demand loader. No claim of in-game success until verified. Includes the Rats day-two 0.1.61 attention change. No Git publication.
+
+## 0.1.63-dev - Fix delayed chat helper path (local test archive)
+
+- Load the Cyrillic font helper once during Original-Pack’s HUDChat hook, while SuperBLT’s ModPath still points to Original-Pack, instead of doing so in a later input or receive callback. Verify the helper exists before calling dofile; a partial install uses the native fallback without a BLT fatal. Regression reproduces TimeSpeed changing ModPath before the first Cyrillic input. The optional bitmap override remains isolated from dynamic native loading. The user confirmed its complete in-game visual success after installing the chat hotfix.
+- Restore the verified native 250.1 startup ordering for Rats day 2. Historical mission area trigger 101133 spawned the gangsters before enabling whisper state 102187. U2 CopMovement kept them cool until weapons hot, but native 250.1 uncools them when whisper is false during post-init, reports alerted and shows red suspicion. Execute the exact historical whisper-on element at mission startup (same ordering as 250.1) and remove its duplicate later link. Keep the original no-meth objective path, betrayal, suspicion and whisper-off graph. Only active historical alex_2 changes. Native fixture and historical graph tests pass; in-game stealth verification pending.
+
+## 0.1.64-dev - Rats day 3 orphaned tower effect and load audit (local test archive)
+
+- User confirmed all three Rats days now load and the second-day instant alarm is fixed. The supplied 0.1.63 log confirms day three is ACTIVE, 299/299 brush objects and 60/60 scenery records; the required-resource preflight accepted. Three unavailable baked projection textures belong to the original dock crane units 100418, 100176 and 100179. No fatal or fallback from Original-Pack appears in the supplied log. The Beyond Cheats missing disable_skills_check file is unrelated.
+- The removed later sniper-pack tower at 16800,23050 still had an independently registered ambient chimney effect at 16600,22759,2981.88. Remove exactly native environment effect_004 (scene_apartm_mid_chimney), absent from U2, before calling native _create_environment. Preserve the three historical ambient effects, mission bus/fire/money effects, native sky/dome/portal/lighting and other maps. Native fixture confirms no chimney is registered on host/client.
+- Add read-only RATS_STATIC_AUDIT counts for editor exclusions, delayed and network-filtered static records and unexplained omissions (first twelve IDs/resources). The existing WORLD_READY count is not visual validation and cannot prove all mission triggers executed. Tests simulate each exclusion independently through native init_done.
+
+## 0.1.68-dev - Roll back unnecessary Rats day 3 experiments (local test archive)
+
+- User reproduced the bus-gangster behavior on the fully vanilla third day and confirmed that it is unrelated to Original-Pack. Restore the verified 0.1.64 historical map, mission, navigation, cover and exact tower-smoke fix; remove all subsequent bus defense, native-rebuild, team-relation and temporary vanilla-switch changes. Remove the read-only bus probes and their tests. Preserve the useful static placement audit. The prior vanilla comparison confirmed 784 native placements and 857 native mission elements without the historical port.
+- Preserve the unrelated, separately requested 0.1.65 custody correction: bots cannot automatically release the final human player from custody; native game-over occurs and ordinary human trades remain available. Do not undo the working font, first/second Rats days, or other fixes.
+- No Git history or public metadata change. Tests use the original native fixture path for the restored 0.1.64 map and the actual native custody entry points.
+
+## 0.1.76-dev (test only) — Big Oil Day 1 resource restoration
+
+- Restore five deleted U2 units using the supplied original models, materials and texture dependencies. Convert to Diesel 3 DODB models and BC5 normal maps; preserve exact original placement, meshes and named collision nodes.
+- Use the standard empty cooked_physics placeholder for custom units, allowing native collision cooking instead of loading legacy unverified PhysX cache files. Runtime collision verification remains necessary.
+- Register all dependency files before the unit, using native DB:create_entry. Gate the historical world on successful registration; retain the vanilla fallback if a required native material/mask is missing.
+- No changes to Big Oil Day 2 or other map logic.
+
+## 0.1.77-dev (test only) — Big Oil Day 1 environment crash fix
+
+- The runtime crash stack identified environment preload, despite the legacy morning environment being present in the asset database. Use the stage-native morning_02 environment rather than the unprepared legacy morning; original sky rotation, historical map, lights and all restored units remain.
+- Emit CLASSIC_ENV before preloading. Test both day-1 variant IDs with an environment stub that rejects the legacy path.
+
+## 0.1.78-dev (test only) — Big Oil Day 1 safe intel progression
+
+- Restore compatibility of the exact U2 pickup listeners with 250.1 loot events: 101007 objectiveDone special_event_c → pku_folder; 102058 pickedUpBag special_event_e → pku_weapons. Preserve the original escape, dialogue, waypoint removal and bag objective links; do not auto-complete the objective. Day 2 untouched.
+- Native ElementGlobalEventTrigger host/client listener and RPC tests verify the five original downstream links.
+- Day 2: remove the unnecessary dependency on a missing Italian robe NPC from a precisely identified unreachable legacy interrogation branch, present but unused in both the original and native missions. Preserve the disconnected IDs and actual scientists/civilians; disable only the five unavailable spawns and their five orphan roots.
+
+## 0.1.79-dev (test only) — historical bag movement and Big Oil engine weights
+
+- Audit all 24 original carry IDs and six weight classes against Update 2 and native 250.1. Twelve engines were reassigned from mega_heavy to heavy in modern PAYDAY 2; restore 25% walking/jump speed, no sprint, and 12.5% throw distance (rather than 50%). All other original bag classes already match. Retain all later bags and native data.
+- Restore U2 sprint and jump restrictions consistently with the existing U2 carry speed formula, without the later movement-penalty-nullifier perk. Transporter remains the original 1.5 multiplier, capped at normal speed.

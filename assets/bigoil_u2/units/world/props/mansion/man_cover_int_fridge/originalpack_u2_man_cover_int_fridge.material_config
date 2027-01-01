@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<materials version="3">
+    <material name="fridge" decal_material="sheet_metal" render_template="generic:DIFFUSE_TEXTURE:NORMALMAP" version="2">
+        <variable value="0" type="scalar" name="specular_power" />
+        <diffuse_texture file="units/world/props/mansion/man_cover_int_fridge/originalpack_u2_man_cover_int_fridge_df" />
+        <bump_normal_texture file="units/world/props/mansion/man_cover_int_fridge/originalpack_u2_man_cover_int_fridge_nm" />
+    </material>
+</materials>

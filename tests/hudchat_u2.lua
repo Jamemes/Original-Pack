@@ -56,7 +56,7 @@ tweak_data={menu={small_font="fonts/font_small_shadow_mf",small_font_noshadow="f
 HUDChat={}
 function HUDChat:enter_text(o, s)
  local t=self._input_panel:child("input_text")
- assert(t.fontv==(s:find("[\208-\211][\128-\191]") and "fonts/font_small_mf" or "fonts/font_small_noshadow_mf"))
+ assert(t.fontv==(s:find("[\208-\211][\128-\191]") and (_G._test_custom_font and "fonts/font_small_noshadow_mf" or "fonts/font_small_mf") or "fonts/font_small_noshadow_mf"))
  t.textv=s
  self:update_caret()
 end
@@ -89,7 +89,12 @@ function HUDChat:init()
  self:_layout_input_panel()
  self:_layout_output_panel()
 end
+-- The real BLT dispatch sets ModPath for each mod; another hook can
+-- replace it before the first keyboard or receive callback.
+ModPath="./"
 dofile("hooks/hud_u2/hudchat.lua")
+assert(OriginalPackU2ChatFont and OriginalPackU2ChatFont.font)
+ModPath="mods/timespeed_renew/"
 local h=setmetatable({},{__index=HUDChat});h:init()
 local input=h._input_panel
 eq(input:child("say").fontv,"fonts/font_small_shadow_mf")
@@ -179,3 +184,36 @@ failed:receive_message("Ёж","Привет","peer")
 near(failed._lines[1][1].sizev,22)
 eq(#failed._panel:child("output_panel"):child("scroll_panel").created,0)
 print("PASS equivalent measured glyph boxes; invalid metric falls back to native scaled nominal size")
+
+
+
+-- Test the safe replacement route after native load_temp_resource failed.
+-- No native resource registration/loading can be invoked by the module.
+DB={create_entry=function()error("unsafe DB registration")end}
+PackageManager={package=function()error("unsafe package load")end}
+local native_open=io.open
+io.open=function(path,mode)
+    local name=path:match("^assets/mod_overrides/Original%-Pack%-Cyrillic%-Test/fonts/font_small_(.+)$")
+    if name then return native_open("assets/chat_fonts/op_u2_chat_"..name,mode) end
+    return native_open(path,mode)
+end
+OriginalPackU2ChatFont=nil
+ModPath="./"
+dofile("hooks/hud_u2/chat_font_entry.lua")
+ModPath="mods/timespeed_renew/"
+_test_custom_font=true
+bad_probe=false
+tweak_data.menu.small_font_size=14
+local custom=setmetatable({russian_label=true},{__index=HUDChat});custom:init()
+eq(custom._input_panel:child("say").fontv,"fonts/font_small_shadow_mf")
+eq(custom._input_panel:child("say").sizev,14)
+custom:enter_text(nil,"Ёж James")
+eq(custom._input_panel:child("input_text").fontv,"fonts/font_small_noshadow_mf")
+eq(custom._input_panel:child("input_text").sizev,14)
+custom:receive_message("Дед динамо","po mete","green")
+local custom_line=custom._lines[1][1]
+eq(custom_line.fontv,"fonts/font_small_shadow_mf");eq(custom_line.sizev,14)
+eq(custom_line:text(),"Дед динамо: po mete")
+eq(custom_line.colors[1][3],"green")
+io.open=native_open
+print("PASS safe standard font-override selection, same 14px Cyrillic and Latin; no native dynamic loading or lookup in another mod")

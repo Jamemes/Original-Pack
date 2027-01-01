@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<unit type="apa" slot="1">
+  <object file="units/world/props/survivalist/stove/stove" />
+  <extensions>
+    <extension name="unit_data" class="ScriptUnitData" />
+  </extensions>
+</unit>

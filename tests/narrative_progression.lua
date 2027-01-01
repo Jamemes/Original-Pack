@@ -157,6 +157,7 @@ jobs.watchdogs_wrapper.job_wrapper={"watchdogs","watchdogs_night"}
 jobs.watchdogs_wrapper.variation_wrapper={{id="watchdogs_wrapper"},{id="watchdogs"},{id="watchdogs_night"}}
 jobs.watchdogs_wrapper.chain={{}}
 jobs.watchdogs.chain={{level_id="watchdogs_1"},{level_id="watchdogs_2"}}
+jobs.watchdogs_night.chain={{level_id="watchdogs_1_night"},{level_id="watchdogs_2_day"}}
 jobs.watchdogs.wrapped_to_job="watchdogs_wrapper"
 jobs.hox_wrapper.variation_wrapper={{id="hox"}}
 jobs.hox_wrapper.chain={{}}
@@ -314,6 +315,8 @@ assert(n.jobs["deep"].jc==80); assert(n.jobs["deep"]._u2_unlock_level==90)
 assert(n.jobs["auc"].jc==80); assert(n.jobs["auc"]._u2_unlock_level==90)
 assert(n.jobs.watchdogs_wrapper.jc==40)
 assert(n.jobs.watchdogs_night.jc==40)
+assert(n.jobs.watchdogs_night.chain[1].level_id=="watchdogs_1" and n.jobs.watchdogs_night.chain[2].level_id=="watchdogs_2")
+assert(n.jobs.watchdogs_night.chain~=n.jobs.watchdogs.chain)
 assert(n.jobs.welcome_to_the_jungle_wrapper_prof.jc==70)
 local max={50,70,80,90,100,100,100,100,100,100}
 for i=1,10 do assert(n.STARS[i].jcs[1]==max[i]);assert(n.INFAMY_STARS[i].jcs[1]==max[i]);assert(n:get_jcs_from_stars(i,true)[1]==max[i]) end

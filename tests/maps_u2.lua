@@ -95,12 +95,29 @@ dofile(mp.."elementaiattention.lua")
 dofile("hooks/maps_u2/world.lua")
 dofile("hooks/maps_u2/mission.lua")
 dofile("hooks/maps_u2/attention.lua")
+local rats_ids={alex_1=true,alex_2=true,alex_3=true}
+local rats_fixture=arg[3]
+local watchdogs_fixture=arg[4]
+local bigoil_fixture=arg[5]
+local oil_ids={welcome_to_the_jungle_1=1,welcome_to_the_jungle_1_night=1,welcome_to_the_jungle_2=2}
+local watchdogs_ids={watchdogs_1=1,watchdogs_1_night=1,watchdogs_2=2,watchdogs_2_day=2}
 local function sample(id,path)
     Global.level_data.level_id=id
     local w=setmetatable({_world_dir="levels/"..path.."/",_definition={world_data={continents_file="continents"},environment={}},
         _continent_definitions={},_excluded_continents={}},W)
     managers.worlddefinition=w
-    w:parse_continents()
+    local fixture= (rats_ids[id] and rats_fixture) or (watchdogs_ids[id] and watchdogs_fixture) or (oil_ids[id] and bigoil_fixture)
+    if fixture and path==OriginalPackU2Maps.paths[id] then
+        local native=OriginalPackU2Maps.decode(fixture.."/native_day_"..(watchdogs_ids[id] or oil_ids[id] or id:sub(-1))..".u2d",path)
+        w._definition=native["world.world"]
+        w._continents=native["continents.continents"]
+        for name,meta in pairs(w._continents) do
+            if not meta.editor_only then w._continent_definitions[name]=native[name.."/"..name..".continent"] end
+        end
+        w:_insert_instances()
+    else
+        w:parse_continents()
+    end
     return w
 end
 -- Isolate the class activation pass, because constructors consume and
@@ -141,7 +158,12 @@ if arg[2]=='host' or arg[2]=='client' then
     table.list_append=nop
     table.list_to_set=function()return {} end
     local function do_game(path)
-     if path:find("coreelementarea.lua") then CoreElementArea=setmetatable({},{__index=_G}) setfenv(assert(loadfile(game..path)),CoreElementArea)() return end
+     if path:find("coreelementarea.lua") then
+        CoreElementArea=setmetatable({},{__index=_G})
+        if setfenv then setfenv(assert(loadfile(game..path)),CoreElementArea)()
+        else assert(loadfile(game..path,"t",CoreElementArea))() end
+        return
+     end
      dofile(game..path)
     end
     do_game("core/lib/managers/mission/coreelementactivatescript.lua")
@@ -224,6 +246,12 @@ if arg[2]=='host' or arg[2]=='client' then
      seen[path]=true
      local w=sample(id,path)
      local map=w._op_u2_data
+     if (rats_ids[id] and not rats_fixture) or (watchdogs_ids[id] and not watchdogs_fixture)
+        or (oil_ids[id] and not bigoil_fixture) then
+         -- Exercise historical mission classes without claiming native merge succeeded.
+         local file=path:sub(#"narratives/"+1):gsub("/","_")
+         map=OriginalPackU2Maps.decode("assets/maps_u2/"..file..".u2d",path)
+     end
      assert(map,id)
      for name,meta in pairs(map["continents.continents"]) do
       if not meta.editor_only then
@@ -285,6 +313,33 @@ local function paintings(e)
     for i=6,9 do assert(results[i]) end
 end
 local function apartments(m,e)
+    -- Actual serialized U2 stage: the 250.1 engine treats newly spawned
+    -- cops as non-cool until whisper is enabled. Its vanilla Rats script
+    -- enables 102187 at startup, before the player-spawn area and gangs.
+    local on=e[102187]
+    local player_spawn=e[101133]
+    assert(on.class=="ElementWhisperState" and on.values.execute_on_startup and on.values.state)
+    assert(on.values.disable_hud==false)
+    assert(#player_spawn.values.on_executed==2 and player_spawn.values.on_executed[1].id==101134
+        and player_spawn.values.on_executed[2].id==104228)
+    -- Execute the real 250.1 whisper element before the real gang spawn
+    -- link, then verify the historical deal's OFF path remains untouched.
+    ai.whisper=false
+    ElementWhisperState:new({is_debug=no},on):on_executed()
+    assert(ai.whisper)
+    assert(e[102198].values.state==false and not e[102198].values.execute_on_startup)
+    local has_alarm,has_off=false,false
+    for _,link in ipairs(e[103680].values.on_executed) do
+        if link.id==101171 then has_alarm=true end
+        if link.id==102198 then has_off=true end
+    end
+    assert(has_alarm and has_off)
+    -- No meth branch is an objective/dialogue switch, not a betrayal.
+    assert(e[104094].values.on_executed[1].id==104050)
+    assert(e[104050].values.on_executed[2].id==104089 and e[104089].values.on_executed[1].id==100364)
+    assert(e[100364].values.dialogue=="pln_rats_stage2_08")
+    assert(e[104050].values.on_executed[3].id==104092 and e[104092].values.on_executed[1].id==103942)
+    assert(e[103942].values.objective=="h_alex_stage2_mission3alt")
     PlayerMovement={_create_attention_setting_from_descriptor=function(_,s,id)
         local d=clone(s) d.id=id return d end}
     local handler={_overrides={}}
@@ -294,7 +349,15 @@ local function apartments(m,e)
     local elem=ElementAIAttention:new({},e[104059])
     local key=elem._values.preset
     assert(key=="pl_mask_on_foe_combatant_whisper_mode_stand")
-    handler:override_attention(key,elem:_create_override_attention_settings(unit))
+    -- No authored area poll yet: the synchronous pre-detection entry
+    -- point must already have installed the masked standing/crouch pair.
+    ai.whisper=true
+    ai.players={{unit=unit}}
+    OriginalPackU2RatsUpdateAttention(ai)
+    assert(handler._overrides[key].reaction=="REACT_CURIOUS")
+    local crouch="pl_mask_on_foe_combatant_whisper_mode_crouch"
+    assert(handler._overrides[crouch].reaction=="REACT_CURIOUS")
+    elem:_apply_attention_on_unit(unit,handler)
     for id=103883,103886 do
         assert(e[id].class=="ElementAreaTrigger")
         e[id].is_inside=function(_,n) return id==n end
@@ -309,13 +372,35 @@ local function apartments(m,e)
         m:update(i+0.5,0.1)
         assert(handler._overrides[key].reaction=="REACT_CURIOUS")
     end
+    -- An original restricted-area release must not be undone by the
+    -- pre-detection guard or the later original friendly-area callback.
+    local release=ElementAIAttention:new({},e[104066])
+    release:_apply_attention_on_unit(unit,handler)
+    OriginalPackU2RatsUpdateAttention(ai)
+    assert(not handler._overrides[key] and not handler._overrides[crouch])
+    elem:_apply_attention_on_unit(unit,handler)
+    assert(not handler._overrides[key])
+    -- A teammate/drop-in outside restrictions stays friendly, until the
+    -- genuine authored global hostile area is enabled.
+    local late_handler={_overrides={}}
+    function late_handler:override_attention(id,s) self._overrides[id]=s end
+    local late_move={attention_handler=function()return late_handler end}
+    local late_unit={movement=function()return late_move end,position=function()return nil end}
+    ai.players[2]={unit=late_unit}
+    OriginalPackU2RatsUpdateAttention(ai)
+    assert(late_handler._overrides[key].reaction=="REACT_CURIOUS")
+    local hostile=false
+    e[104058].enabled=function()return hostile end
+    hostile=true
+    OriginalPackU2RatsUpdateAttention(ai)
+    assert(not late_handler._overrides[key] and not late_handler._overrides[crouch])
     ai.whisper=false
     m:update(10,0.1)
     assert(not handler._overrides[key])
 end
 local stages,total,links,brush,placed={},0,0,0,0
 for id,path in pairs(OriginalPackU2Maps.paths) do
-    if id~="firestarter_3" and id~="branchbank" then
+    if id~="firestarter_3" and id~="branchbank" and (not rats_ids[id] or rats_fixture) and (not watchdogs_ids[id] or watchdogs_fixture) and (not oil_ids[id] or bigoil_fixture) then
     local w=sample(id,path)
     assert(w._op_u2_id==id,id)
     assert(not w._continent_definitions.modern)
@@ -401,7 +486,12 @@ for id,path in pairs(OriginalPackU2Maps.paths) do
     assert(not w._op_u2_id)
     end
 end
-assert(total==25042 and links==22634 and placed==65849 and brush==22393)
+local et,el,ep,eb=22009,19658,59413,18874
+if rats_fixture then et,el,ep,eb=et+3033,el+2975,ep+6436,eb+3519 end
+if not watchdogs_fixture then et,el,ep,eb=et-1543,el-1432,ep-6432,eb-2283 end
+if not bigoil_fixture then et,el,ep,eb=et-2708,el-2462,ep-5496,eb-2999 end
+assert(total==et and links==el and placed==ep and brush==eb,
+    string.format("map totals got %d/%d/%d/%d expected %d/%d/%d/%d",total,links,placed,brush,et,el,ep,eb))
 assert(sample("firestarter_3","narratives/h_firestarter/stage_3").native)
 assert(sample("branchbank","narratives/h_firestarter/stage_3").native)
 assert(sample("rat","narratives/h_alex_must_die/stage_1").native)
@@ -418,12 +508,14 @@ managers.dyn_resource={
     end,
     unload=function(_,kind,asset) assert(asset==van) extra=extra-1 end
 }
-local temporary=sample("alex_1","narratives/h_alex_must_die/stage_1")
-assert(temporary._op_u2_id=="alex_1" and extra==1)
-temporary:unload_packages()
-assert(extra==0)
+if rats_fixture then
+    local temporary=sample("alex_1","narratives/h_alex_must_die/stage_1")
+    assert(temporary._op_u2_id=="alex_1" and extra==1)
+    temporary:unload_packages()
+    assert(extra==0)
+end
 PackageManager.has=no
 DB.has=function(_,kind) return kind~="unit" end
 assert(sample("alex_1","narratives/h_alex_must_die/stage_1").native)
 assert(M:_serialize_to_script("mission","levels/narratives/h_alex_must_die/stage_1/mission")=="native")
-print("PASS: 23 worlds, 27 generic level IDs, shared bank native merge tested separately",total,links,placed,brush)
+print("PASS: generic maps; native bank, Rats, Watchdogs and Big Oil fixtures tested separately",total,links,placed,brush)

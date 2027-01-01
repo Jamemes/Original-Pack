@@ -29,3 +29,11 @@ function GroupAIStateBase:spawn_one_teamAI(is_drop_in, char_name, pos, rotation,
  end
  return native_spawn(self, is_drop_in, char_name, pos, rotation, start)
 end
+
+-- U2 immediately starts the normal game-over check when the last human
+-- enters custody. The current engine's sole exception is AI hostage trade.
+-- Its predicate also controls automatic assault countdowns, negotiation
+-- HUD, and bots' hostage-guard objectives. Leave all other AI logic native.
+function GroupAIStateBase:is_ai_trade_possible()
+ return false
+end
