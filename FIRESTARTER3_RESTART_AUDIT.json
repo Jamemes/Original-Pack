@@ -1,0 +1,118 @@
+{
+  "comparison": {
+    "old_units": 3518,
+    "new_units": 3736,
+    "matching_id_and_transform": 3320,
+    "reused_or_changed_ids": 175,
+    "old_only_ids": 23,
+    "new_only_ids": 241,
+    "exact_transform_different_id": 6,
+    "old_instances": 0,
+    "new_instances": 0,
+    "old_mission_elements": 2132,
+    "new_mission_elements": 2517,
+    "same_mission_id_and_class": 2071
+  },
+  "old_layers": {
+    "pc_only:statics": 412,
+    "world:statics": 3106
+  },
+  "new_layers": {
+    "pc_only:statics": 421,
+    "world:statics": 3315
+  },
+  "old_portals": {
+    "polygons": 0,
+    "groups": {
+      "back_hall": 41,
+      "back_yard": 37,
+      "back_yard_cars": 30,
+      "deposit_box": 61,
+      "escape_long": 27,
+      "right_side_cars": 7,
+      "roof_room": 44,
+      "storage": 46
+    }
+  },
+  "new_portals": {
+    "polygons": 0,
+    "groups": {
+      "back_hall": 41,
+      "back_yard": 24,
+      "back_yard_cars": 30,
+      "deposit_box": 61,
+      "escape_long": 27,
+      "right_side_cars": 7,
+      "roof_room": 43,
+      "storage": 46
+    }
+  },
+  "source_hashes": {
+    "world.world": {
+      "u2_sha256": "8168e3d5bddeff1b691fd9c2eac70a113cdf5e1b3c46c6104dfe204c8c891d8d",
+      "modern_sha256": "831a618128cc8ff8b89243b1069d54df88d1dccea42b0348ebe60f8a20424b3a"
+    },
+    "world/world.continent": {
+      "u2_sha256": "6bf3bd482d43c107c0b5f551d753049fd802483b62aeda316dafc4ecf103c9ab",
+      "modern_sha256": "1b958239b62d3a174dee74502197cd177862254f425631786566936834bdc8bb"
+    },
+    "pc_only/pc_only.continent": {
+      "u2_sha256": "62e17dc70a44495e87563b516ead5fce351440e16869be0767c426aed8e5f948",
+      "modern_sha256": "80892d8a99d9608834e99d5a4dc81d0cf388f706b53af70a9619aee890bfabc0"
+    },
+    "world/world.mission": {
+      "u2_sha256": "962fca006c5c8526b7c2d9cbabd185d89c32b03d2c0da9551a02cf362e1a84fd",
+      "modern_sha256": "2b0a7d1ea5f85bc3ff40af362dd922e27c08869574eac960ccd5795d97afbdf3"
+    },
+    "continents.continents": {
+      "u2_sha256": "c3df7a8f38efb6460f5283e8980458337be59f4c5a99a5a914767937e07385dc",
+      "modern_sha256": "b7952244c32f0e33e631aed98b465f2eb760327e12c235f7fd24884f1007e697"
+    },
+    "massunit.massunit": {
+      "u2_sha256": "fa5c0ee6b37b26779fd63cc784e8a3b1cded6edc9608ac620448bb2f17cff860",
+      "modern_sha256": "21084359e0c9f720ca2d2b4251eaa8a66be0d5cc3b79e3fc25bbba9d136e1d73"
+    }
+  },
+  "occluder": {
+    "resource": "units/payday2/mockup/occluder_branchbank",
+    "U2": {
+      "id": 104496,
+      "position": [
+        -2798,
+        -11,
+        -347
+      ]
+    },
+    "native_250_1": {
+      "id": 104326,
+      "position": [
+        -3200,
+        2800,
+        -350
+      ]
+    },
+    "mission_or_portal_reference": false,
+    "decision": "keep current ID and transform; remove historical occluder instance"
+  },
+  "retained_native": [
+    "world definition",
+    "continent metadata/order",
+    "portal shapes",
+    "occluder",
+    "massunit",
+    "environment",
+    "unchanged position projection maps"
+  ],
+  "restored_U2": [
+    "other static placement IDs/transforms",
+    "portal memberships",
+    "mission scripts",
+    "nav",
+    "cover",
+    "historical assets and interactions"
+  ],
+  "pending": [
+    "real renderer and gameplay test",
+    "historical brush and lighting parity"
+  ]
+}

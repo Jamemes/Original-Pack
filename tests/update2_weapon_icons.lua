@@ -50,6 +50,7 @@ tweak_data={menu={pd2_small_font_size=12,pd2_small_font="font"},screen_colors={}
 managers={menu={is_pc_controller=function()return true end},weapon_factory={get_weapon_id_by_factory_id=function(_,f)return f end},blackmarket={get_perks_from_weapon_blueprint=function()return {silencer=true}end}}
 CriminalsManager={convert_old_to_new_character_workname=function(n)return n end}
 BoxGuiObject={new=function()return {} end}
+ModPath = "./"
 dofile("lib/managers/menu/missionbriefinggui.lua")
 local p=panel()
 local assets=setmetatable({_panel=p,_my_menu_component_data={},post_init=function()end},{__index=AssetsItem})

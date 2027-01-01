@@ -29,7 +29,7 @@ MenuCallbackHandler={choice_lobby_difficulty=function() called=called+1 end, cha
 local function callback_item(d) return {parameters=function() return {gui_node={node={parameters=function() return {menu_component_data=d} end}}} end} end
 MenuCrimeNetContractInitiator={modify_node=function(_,node,data) return node end}
 local function job(id) return {difficulty_id=id,difficulty=diffs[id]} end
-CrimeNetManager={get_jobs_by_player_stars=function() return {job(1),job(2),job(5),job(7)} end,_get_jobs_by_jc=function() return {[1]={job(7)},[2]={job(5),job(8)}} end,_setup=function() assert(filter==-1) end,update_difficulty_filter=function() end}
+CrimeNetManager={get_jobs_by_player_stars=function() return {job(1),job(2),job(5),job(7)} end,_get_jobs_by_jc=function() return {[1]={job(7)},[2]={job(5),job(8)}} end,_setup=function() assert(managers.user:get_setting("crimenet_filter_difficulty")==-1) end,update_difficulty_filter=function() end}
 CrimeNetGui={add_server_job=function() called=called+1 end,update_server_job=function() called=called+1 end}
 NetworkMatchMaking={add_lobby_filter=function(_,k,v) forwarded[k]=v end,load_user_filters=function() end}
 NetworkMatchMakingSTEAM={is_server_ok=function() return true end}
@@ -39,7 +39,7 @@ local policy = assert(_G.OriginalPackUpdate2DifficultyPolicy)
 assert(dofile(ModPath .. "hooks/difficulties/policy.lua") == nil)
 assert(policy == _G.OriginalPackUpdate2DifficultyPolicy)
 assert(#policy.enabled_ranks == 4 and policy.allowed(5) and not policy.allowed(7))
-local x=item("difficulty_filter",{-1,1,2,3,4,5,6,7,8});x:_show_options();assert(#x._options==5 and x._options[1]:value()==-1 and x._options[5]:value()==5)
+local x=item("difficulty_filter",{-1,1,2,3,4,5,6,7,8});x:_show_options();assert(#x._options==1 and x._options[1]:value()==-1)
 x=item("difficulty",{1,2,3,4,5,6,7,8},"change_contract_difficulty");x:_show_options();assert(#x._options==4 and x._options[1]:value()==2 and x._options[4]:value()==5)
 x=item("unrelated",{1,2,3,4,5,6,7,8});x:_show_options();assert(#x._options==8)
 assert(MenuCallbackHandler:choice_lobby_difficulty(option("overkill_290"))==false); MenuCallbackHandler:choice_lobby_difficulty(option("overkill"));assert(called==1)
@@ -50,7 +50,7 @@ MenuCallbackHandler:start_single_player_job(job(1));assert(forwarded.single.diff
 assert(MenuCallbackHandler:get_matchmake_attributes()=="overkill_145")
 assert(#CrimeNetManager:get_jobs_by_player_stars()==2)
 local rows=CrimeNetManager:_get_jobs_by_jc(); assert(rows[1]==nil and #rows[2]==1)
-CrimeNetManager:_setup();assert(filter==-1)
+CrimeNetManager:_setup();assert(filter==7)
 CrimeNetGui:add_server_job(job(7)); assert(called==2); CrimeNetGui:add_server_job(job(2));assert(called==3)
 assert(not NetworkMatchMakingSTEAM:is_server_ok(nil,nil,{numbers={0,7}},true)); assert(NetworkMatchMakingSTEAM:is_server_ok(nil,nil,{numbers={0,5}},true))
 assert(not NetworkMatchMakingEPIC:is_server_ok(nil,nil,{numbers={0,1}},true));assert(NetworkMatchMakingEPIC:is_server_ok(nil,nil,{numbers={0,2}},true))
@@ -60,9 +60,9 @@ table.insert(policy.enabled_ranks,7)
 assert(policy.allowed(7) and not policy.allowed(6))
 assert(policy.selection(6)==5 and policy.selection(7)==7 and policy.selection(8)==7)
 x=item("difficulty_filter",{-1,1,2,3,4,5,6,7,8});x:_show_options()
-assert(#x._options==6 and x._options[6]:value()==7)
+assert(#x._options==1 and x._options[1]:value()==-1)
 assert(NetworkMatchMakingSTEAM:is_server_ok(nil,nil,{numbers={0,7}},true))
 table.remove(policy.enabled_ranks)
 x:_show_options()
-assert(#x._options==5 and not policy.allowed(7))
+assert(#x._options==1 and not policy.allowed(7))
 print("PASS: cold menu boot with void dofile, shared policy, UI options, contract buy guards, hosting fallback, presets, filters, server UI, Steam/Epic invite guard and Death Wish gap")

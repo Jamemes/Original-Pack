@@ -47,25 +47,15 @@ function Node:animate(clbk,t)self.anim=t end
 local fakes={"masks","weapon_mods","cash","xp","materials","textures","weapon_bonus"}
 local rects={downcard_overkill_deck={0,0,128,180},upcard_cosmetic={768,180,128,180},upcard_mask={128,0,128,180},upcard_weapon={256,0,128,180},upcard_cash={384,0,128,180},upcard_xp={0,180,128,180},upcard_material={128,180,128,180},upcard_pattern={384,180,128,180},upcard_weapon_bonus={640,0,128,180},upcard_random={640,180,128,180}}
 local native_atlas="guis/textures/pd2/lootscreen/loot_cards"
-local classic_atlas="guis/textures/pd2/lootscreen/originalpack_u2_card_back"
-local asset="assets/"..classic_atlas..".texture"
 ModPath=""
+-- The game now uses its existing atlas identity, overridden at the
+-- early Wren loader; Lua must never create or retrieve a new DB entry.
 Idstring=function(s)return s end
-local created,retrieved=0,0
-local logs={}
-function log(msg) logs[#logs+1]=msg end
-local native_entry="native_game_asset"
-local fail_registration=true
-DB={entries={[native_atlas]=native_entry}}
-function DB:has(ty,id)assert(ty=="texture");return self.entries[id]~=nil end
-function DB:create_entry(ty,id,path)
- assert(ty=="texture" and id==classic_atlas and path==asset)
- if fail_registration then error("test unavailable asset") end
- local f=assert(io.open(path,"rb"));local data=f:read("*a");f:close()
- assert(#data==262272 and data:sub(1,4)=="DDS " and data:sub(85,88)=="DXT5")
- self.entries[id]=path;created=created+1
-end
-TextureCache={retrieve=function(self,id,kind)assert(id==classic_atlas and kind=="NORMAL");retrieved=retrieved+1 end}
+DB={
+ has=function()error("late DB access is not allowed")end,
+ create_entry=function()error("late texture creation is not allowed")end
+}
+TextureCache={retrieve=function()error("late texture retrieval is not allowed")end}
 tweak_data={menu={pd2_massive_font="font",pd2_large_font="font",pd2_medium_font="font",pd2_small_font="font",
  pd2_massive_font_size=40,pd2_large_font_size=32,pd2_medium_font_size=24,pd2_small_font_size=16},
  chat_colors={{},{},{},{}},screen_colors={text={},button_stage_3={},item_stage_2={}},hud_icons={get_icon_data=function(_,id)return "guis/textures/pd2/lootscreen/loot_cards",rects[id]end},
@@ -441,20 +431,13 @@ end
 
 
 dofile("hooks/hud_u2/hudlootscreen.lua")
-local unavailable=setmetatable({},{__index=HUDLootScreen});unavailable:init()
-assert(unavailable._peers_panel:child("peer1"):child("card1"):child("downcard").p.texture==native_atlas)
-assert(created==0 and retrieved==0 and DB.entries[native_atlas]==native_entry)
-assert(#logs==1 and logs[1]:find("unavailable",1,true))
-fail_registration=false
 local hud=setmetatable({},{__index=HUDLootScreen});hud:init()
-assert(created==1 and retrieved==1 and DB.entries[native_atlas]==native_entry)
-assert(#logs==2 and logs[2]:find("texture loaded",1,true))
 for i=1,4 do
  for j=1,3 do
   local row=hud._peers_panel:child("peer"..i):child("card"..j)
   for _,part in ipairs({"downcard","bg"}) do
    local obj=row:child(part)
-   assert(obj.p.texture==classic_atlas and obj.p.texture_rect[1]==0 and obj.p.texture_rect[3]==128 and obj.p.texture_rect[4]==180)
+   assert(obj.p.texture==native_atlas and obj.p.texture_rect[1]==0 and obj.p.texture_rect[3]==128 and obj.p.texture_rect[4]==180)
   end
  end
 end
@@ -477,7 +460,7 @@ for _,cat in ipairs({"weapon_skins","armor_skins"}) do
  hud:begin_choose_card(1,2)
  local up=p:child("card2"):child("upcard")
  assert(up.p.texture==native_atlas and up.rect[1]==768 and up.rect[2]==180 and up.rect[3]==128 and up.rect[4]==180)
- assert(p:child("card2"):child("downcard").p.texture==classic_atlas)
+ assert(p:child("card2"):child("downcard").p.texture==native_atlas)
  local pending={[7]=5,[8]=6}
  hud._peer_data[1]={active=true,wait_for_choice=true,wait_for_lootdrop=true,lootdrops=pending}
  hud:begin_choose_card(1,1)
@@ -500,4 +483,4 @@ assert(info:child("global_value_text").yv==info:child("quality_text"):bottom())
 local remote={id=function()return 2 end,name=function()return "Peer"end,level=function()return 55 end}
 hud:make_cards(remote)
 assert(hud._peers_panel:child("peer2"):child("peer_info"):child("peer_name").textv=="Peer (55)")
-print("PASS U2 cardback: vendor DDS on downcard/glow only for all peers; native skin faces and async reveal preserved; missing asset fallback; original card visual regression")
+print("PASS U2 cardback: native atlas on downcard/glow for all peers without late DB access; native skin faces and async reveal preserved; original card visual regression")

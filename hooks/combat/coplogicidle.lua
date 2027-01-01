@@ -123,3 +123,19 @@ function CopLogicIdle._get_priority_attention(data, attention_objects, reaction_
 	return best_target, best_target_priority_slot, best_target_reaction
 end
 
+
+-- Keep native attention/turning behavior and only restore the missing U2
+-- suspicious-reaction branch for Rats day 2's non-cool gangsters.
+local native_curious_reaction = CopLogicIdle._upd_curious_reaction
+function CopLogicIdle._upd_curious_reaction(data)
+    local attention_obj, my_data = data.attention_obj, data.internal_data
+    local restore = CopLogicBase.u2_is_rats2_casing_suspicion
+        and CopLogicBase.u2_is_rats2_casing_suspicion(data)
+    local result = native_curious_reaction(data)
+    if not result and restore and attention_obj == data.attention_obj
+        and my_data == data.internal_data
+        and CopLogicBase.u2_is_rats2_casing_suspicion(data) then
+        return CopLogicBase._upd_suspicion(data, my_data, attention_obj)
+    end
+    return result
+end

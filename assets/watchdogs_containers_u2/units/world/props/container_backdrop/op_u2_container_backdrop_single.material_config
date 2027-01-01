@@ -1,0 +1,5 @@
+<materials version="3">
+    <material name="con_backdrop" render_template="generic:DIFFUSE_TEXTURE:INSTANCED:RL_BACKDROP" version="2">
+        <diffuse_texture file="units/world/props/container_backdrop/op_u2_con_backdrop_df"/>
+    </material>
+</materials>

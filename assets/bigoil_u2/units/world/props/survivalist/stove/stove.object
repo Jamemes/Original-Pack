@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<dynamic_object>
+  <diesel materials="units/world/props/survivalist/stove/originalpack_u2_stove" orientation_object="rp_stove" />
+  <bodies>
+    <body name="static_body" enabled="true" template="static">
+      <object name="dm_metal" collision_type="mesh_mopp" />
+	</body>
+  </bodies>
+  <decal_surfaces>
+    <decal_mesh name="dm_metal" enabled="true" material="metal" />
+  </decal_surfaces>
+  <graphics>
+    <object name="g_stove" enabled="true" />
+  </graphics>
+</dynamic_object>

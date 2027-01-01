@@ -1,0 +1,7 @@
+<dynamic_object>
+    <diesel orientation_object="rp_quick_diamond_shadow" materials="units/payday2/architecture/shadow_meshes/op_u2_quick_diamond_shadow" />
+	
+	<graphics>
+        <object enabled="true" shadow_caster="true" name="s_s" />
+    </graphics>
+</dynamic_object>

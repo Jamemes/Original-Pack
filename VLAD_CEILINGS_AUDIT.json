@@ -1,0 +1,165 @@
+[
+  {
+    "vent": 102334,
+    "old_unit": 100357,
+    "modern_unit": 102918,
+    "old_name": "units/payday2/architecture/lcm/lcm_int_hallway_4x2m_c",
+    "modern_name": "units/payday2/architecture/lcm/lcm_int_hallway_4x2m_c_hole",
+    "old_center": [
+      325.0
+    ],
+    "modern_center": [],
+    "old_grid": [
+      "#########",
+      "#########",
+      "#########",
+      "#########",
+      "#########",
+      "#########",
+      "#########",
+      "#########",
+      "#########"
+    ],
+    "modern_grid": [
+      "#########",
+      "#########",
+      "##.....##",
+      "##.....##",
+      "##.....##",
+      "##.....##",
+      "##.....##",
+      "#########",
+      "#########"
+    ]
+  },
+  {
+    "vent": 102334,
+    "old_unit": 100362,
+    "modern_unit": 100362,
+    "old_name": "units/payday2/architecture/lcm/lcm_int_hallway_4x1m_end_a",
+    "modern_name": "units/payday2/architecture/lcm/lcm_int_hallway_4x1m_end_a",
+    "old_center": [],
+    "modern_center": [],
+    "old_grid": [
+      "#........",
+      "#........",
+      "#........",
+      "#........",
+      "#........",
+      "#........",
+      "#........",
+      "#........",
+      "#........"
+    ],
+    "modern_grid": [
+      "#........",
+      "#........",
+      "#........",
+      "#........",
+      "#........",
+      "#........",
+      "#........",
+      "#........",
+      "#........"
+    ]
+  },
+  {
+    "vent": 102343,
+    "old_unit": 100359,
+    "modern_unit": 100359,
+    "old_name": "units/payday2/architecture/lcm/lcm_int_room_8x8m_c",
+    "modern_name": "units/payday2/architecture/lcm/lcm_int_room_8x8m_c",
+    "old_center": [
+      325.0
+    ],
+    "modern_center": [],
+    "old_grid": [
+      "#########",
+      "#########",
+      "#########",
+      "#########",
+      "#########",
+      "#########",
+      "#########",
+      "#########",
+      "#########"
+    ],
+    "modern_grid": [
+      "#########",
+      "#########",
+      "##.....##",
+      "##.....##",
+      "##.....##",
+      "##.....##",
+      "##.....##",
+      "#########",
+      "#########"
+    ]
+  },
+  {
+    "vent": 102363,
+    "old_unit": 101653,
+    "modern_unit": 101653,
+    "old_name": "units/payday2/architecture/lcm/lcm_int_room_8x8m_c_blue",
+    "modern_name": "units/payday2/architecture/lcm/lcm_int_room_8x8m_c_blue",
+    "old_center": [
+      325.0
+    ],
+    "modern_center": [],
+    "old_grid": [
+      "#########",
+      "#########",
+      "#########",
+      "#########",
+      "#########",
+      "#########",
+      "#########",
+      "#########",
+      "#########"
+    ],
+    "modern_grid": [
+      "#########",
+      "#########",
+      "##.....##",
+      "##.....##",
+      "##.....##",
+      "##.....##",
+      "##.....##",
+      "#########",
+      "#########"
+    ]
+  },
+  {
+    "vent": 102369,
+    "old_unit": 101662,
+    "modern_unit": 101662,
+    "old_name": "units/payday2/architecture/res/res_corridor",
+    "modern_name": "units/payday2/architecture/res/res_corridor",
+    "old_center": [
+      325.0
+    ],
+    "modern_center": [],
+    "old_grid": [
+      "#########",
+      "#########",
+      "#########",
+      "#########",
+      "#########",
+      "#########",
+      "#########",
+      "#########",
+      "#########"
+    ],
+    "modern_grid": [
+      "#########",
+      "#########",
+      "##.....##",
+      "##.....##",
+      "##.....##",
+      "##.....##",
+      "##.....##",
+      "#########",
+      "#########"
+    ]
+  }
+]

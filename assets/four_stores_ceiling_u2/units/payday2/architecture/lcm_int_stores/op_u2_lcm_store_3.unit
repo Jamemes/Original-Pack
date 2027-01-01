@@ -1,0 +1,6 @@
+<unit type="lcm" slot="1" >
+    <object file="units/payday2/architecture/lcm_int_stores/op_u2_lcm_store_3" />
+    <extensions>
+        <extension class="ScriptUnitData" name="unit_data" />
+    </extensions>
+</unit>

@@ -27,6 +27,7 @@ assert 'DBManager.register_asset_hook(name, "animation")' in source
 assert 'hook.fallback = false' in source
 assert 'assets/x64/%(name).animation' in source
 assert 'disable_lobby_animations.txt' in source
+assert 'enable_lobby_animations.txt' not in source
 assert '/assets/%(name).animation' not in source
 X64 = {
     1: (8640, 'c2a0f96023fcaaff41d84c49c1c042f0a3322d13d5d5c8200d02a846ef6f858e'),
@@ -57,3 +58,69 @@ for i, name in enumerate(names, 1):
     else:
         raise AssertionError("Legacy 32-bit data passed x64 validation")
 print("PASS: all four original streams preserved; converted raw x64 assets and animation records verified")
+
+# Inspect the first authored frame, from the input streams themselves.
+# Smallest-three rotation packing and quantized position range are documented
+# by Cpone's io_scene_dieselanim, revision 7514d1c92496ffd94bdb39d36d6476ae1a372fc2.
+# This is a geometry check on the clip selection, not a rendered game test.
+from math import sqrt
+
+parents = {
+    "root_point": None, "Hips": "root_point", "Spine": "Hips",
+    "Spine1": "Spine", "Spine2": "Spine1", "Neck": "Spine2", "Head": "Neck",
+}
+for side in ("Left", "Right"):
+    parents.update({side + "Shoulder": "Spine2",
+                    side + "Arm": side + "Shoulder",
+                    side + "ForeArm": side + "Arm",
+                    side + "Hand": side + "ForeArm"})
+
+
+def multiply(a, b):
+    x,y,z,w = a
+    X,Y,Z,W = b
+    return (w*X+x*W+y*Z-z*Y, w*Y-x*Z+y*W+z*X,
+            w*Z+x*Y-y*X+z*W, w*W-x*X-y*Y-z*Z)
+
+
+def rotate(q, v):
+    return multiply(multiply(q, (*v, 0)), (-q[0], -q[1], -q[2], q[3]))[:3]
+
+
+def first_pose(i):
+    raw = legacy_raw((ROOT / f"assets/anims/shared/special/criminal_idle_{i}.animation").read_bytes())
+    _, _, names, _, positions, rotations = parse(raw, 32)
+    tracks = dict(zip((n.rstrip(b"\0").decode() for n in names), zip(positions, rotations)))
+    world, transforms = {}, {}
+    for name, parent in parents.items():
+        pos, rot = tracks[name]
+        assert pos[0] == 0x1DC686E0 and rot[0] == 0x96ECB85C
+        t, x, y, z = struct.unpack_from("<fHHH", pos[3])
+        assert t == 0
+        v = tuple(k*2000/65535-1000 for k in (x,y,z))
+        t, packed = struct.unpack_from("<fI", rot[3])
+        assert t == 0
+        index = packed & 3
+        values = [((packed >> shift) & 1023)*1.5/1023-.75 for shift in (2,12,22)]
+        q = [0.0]*4
+        q[index] = sqrt(max(0, 1-sum(k*k for k in values)))
+        for offset, value in enumerate(values, 1):
+            q[(index+offset)%4] = value
+        if parent:
+            displacement = rotate(transforms[parent], v)
+            world[name] = tuple(a+b for a,b in zip(world[parent], displacement))
+            transforms[name] = multiply(transforms[parent], q)
+        else:
+            world[name], transforms[name] = v, q
+    return world
+
+
+poses = [first_pose(i) for i in EXPECTED]
+hip_height = lambda p, name: p[name][1]-p["Hips"][1]
+hand_gap = lambda p: abs(p["LeftHand"][0]-p["RightHand"][0])
+assert all(25 < hip_height(poses[0], n) < 43 for n in ("LeftHand", "RightHand"))
+assert all(8 < hip_height(poses[1], n) < 20 for n in ("LeftHand", "RightHand"))
+assert hand_gap(poses[1]) < 20
+assert all(0 < hip_height(poses[2], n) < 8 for n in ("LeftHand", "RightHand"))
+assert hand_gap(poses[2]) > 45
+print("PASS: U2 clip 2 = low hands together; clip 1 = chest-height folded; clip 3 = arms lowered")

@@ -1,0 +1,4631 @@
+{
+  "summary": {
+    "old_units": 2243,
+    "new_units": 2298,
+    "matching_id_and_transform": 2164,
+    "reused_or_changed_ids": 71,
+    "old_only_ids": 8,
+    "new_only_ids": 63,
+    "exact_transform_different_id": 0,
+    "old_instances": 0,
+    "new_instances": 0,
+    "old_mission_elements": 1239,
+    "new_mission_elements": 1401,
+    "same_mission_id_and_class": 1224
+  },
+  "old_layers": {
+    "world:statics": 2243
+  },
+  "new_layers": {
+    "world:statics": 2298
+  },
+  "old_portals": {
+    "polygons": 0,
+    "groups": {}
+  },
+  "new_portals": {
+    "polygons": 0,
+    "groups": {}
+  },
+  "old_environment": {
+    "color_grading": "color_payday",
+    "dome_occ_resolution": 256,
+    "environment": "environments/pd2_env_mid_day/pd2_env_mid_day",
+    "sky_rot": 177
+  },
+  "new_environment": {
+    "color_grading": "color_payday",
+    "dome_occ_resolution": 256.0,
+    "environment": "environments/pd2_env_mid_day/pd2_env_mid_day",
+    "sky_rot": 177.0
+  },
+  "changed": [
+    {
+      "id": 100155,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/architecture/str/str_ext_sidewalk_8x8m_a",
+        "position": [
+          "v",
+          250.0,
+          -1800.0,
+          25.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "name_id": "str_ext_sidewalk_8x8m_a_008"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/architecture/str/str_ext_sidewalk_2x2m_a",
+        "position": [
+          "v",
+          650.0,
+          -1800.0,
+          25.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "name_id": "str_ext_sidewalk_2x2m_a_001"
+      }
+    },
+    {
+      "id": 100448,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/architecture/str/str_ext_sidewalk_4x4m_a",
+        "position": [
+          "v",
+          -150.0,
+          -4600.0,
+          25.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.7071070075035095,
+          -0.7071070075035095
+        ],
+        "name_id": "str_ext_sidewalk_4x4m_a_002"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/architecture/str/str_ext_sidewalk_2x2m_a_manhole",
+        "position": [
+          "v",
+          -150.0,
+          -4600.0,
+          25.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.7071070075035095,
+          -0.7071070075035095
+        ],
+        "name_id": "str_ext_sidewalk_2x2m_a_manhole_002"
+      }
+    },
+    {
+      "id": 100451,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/props/street/plywood_fence/plywood_fence_wide",
+        "position": [
+          "v",
+          -2400.0,
+          -3925.0,
+          25.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          1.0,
+          -1.1920899822825959e-07
+        ],
+        "name_id": "plywood_fence_wide_002"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/props/street/plywood_fence/plywood_fence_wide",
+        "position": [
+          "v",
+          -2400.0,
+          -3925.0,
+          25.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.7071070075035095,
+          -0.7071070075035095
+        ],
+        "name_id": "plywood_fence_wide_002"
+      }
+    },
+    {
+      "id": 100453,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/props/street/plywood_fence/plywood_fence_small",
+        "position": [
+          "v",
+          -2650.0,
+          -3925.0,
+          25.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "name_id": "plywood_fence_small_001"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/vehicles/anim_vehicle_van_swat/anim_vehicle_van_swat",
+        "position": [
+          "v",
+          -3600.0,
+          -7026.89990234375,
+          5.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "name_id": "anim_vehicle_van_swat_001"
+      }
+    },
+    {
+      "id": 101146,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/equipment/gen_interactable_sec_safe_2x05/gen_interactable_sec_safe_2x05",
+        "position": [
+          "v",
+          554.9099731445312,
+          -5310.89990234375,
+          -19.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.9986299872398376,
+          -0.052336398512125015
+        ],
+        "name_id": "gen_interactable_sec_safe_2x05_001"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/equipment/gen_interactable_sec_safe_2x05/gen_interactable_sec_safe_2x05",
+        "position": [
+          "v",
+          554.9099731445312,
+          -5288.89990234375,
+          -19.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.9986299872398376,
+          -0.05233589932322502
+        ],
+        "name_id": "gen_interactable_sec_safe_2x05_001"
+      }
+    },
+    {
+      "id": 101564,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/props/bank/money_wrap/money_wrap_single_bundle",
+        "position": [
+          "v",
+          577.0050048828125,
+          -5272.3701171875,
+          31.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.9986299872398376,
+          -0.052336398512125015
+        ],
+        "name_id": "money_wrap_single_bundle_039"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/props/bank/money_wrap/money_wrap_single_bundle",
+        "position": [
+          "v",
+          578.0050048828125,
+          -5251.3701171875,
+          31.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.9986299872398376,
+          -0.052336398512125015
+        ],
+        "name_id": "money_wrap_single_bundle_039"
+      }
+    },
+    {
+      "id": 101571,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/props/bank/money_wrap/money_wrap_single_bundle",
+        "position": [
+          "v",
+          578.156005859375,
+          -5283.31005859375,
+          31.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.9974690079689026,
+          -0.07110559940338135
+        ],
+        "name_id": "money_wrap_single_bundle_040"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/props/bank/money_wrap/money_wrap_single_bundle",
+        "position": [
+          "v",
+          579.156005859375,
+          -5262.31005859375,
+          31.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.9974690079689026,
+          -0.07110559940338135
+        ],
+        "name_id": "money_wrap_single_bundle_040"
+      }
+    },
+    {
+      "id": 101572,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/props/bank/money_wrap/money_wrap_single_bundle",
+        "position": [
+          "v",
+          579.3049926757812,
+          -5294.25,
+          31.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.9993489980697632,
+          -0.036084599792957306
+        ],
+        "name_id": "money_wrap_single_bundle_041"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/props/bank/money_wrap/money_wrap_single_bundle",
+        "position": [
+          "v",
+          580.3049926757812,
+          -5273.25,
+          31.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.9993489980697632,
+          -0.036084599792957306
+        ],
+        "name_id": "money_wrap_single_bundle_041"
+      }
+    },
+    {
+      "id": 101573,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/props/bank/money_wrap/money_wrap_single_bundle",
+        "position": [
+          "v",
+          579.3049926757812,
+          -5294.25,
+          35.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.9974679946899414,
+          -0.07111970335245132
+        ],
+        "name_id": "money_wrap_single_bundle_042"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/props/bank/money_wrap/money_wrap_single_bundle",
+        "position": [
+          "v",
+          580.3049926757812,
+          -5273.25,
+          35.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.9974679946899414,
+          -0.07111970335245132
+        ],
+        "name_id": "money_wrap_single_bundle_042"
+      }
+    },
+    {
+      "id": 101575,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/props/bank/money_wrap/money_wrap_single_bundle",
+        "position": [
+          "v",
+          579.3049926757812,
+          -5294.25,
+          39.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.999987006187439,
+          -0.005102059803903103
+        ],
+        "name_id": "money_wrap_single_bundle_043"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/props/bank/money_wrap/money_wrap_single_bundle",
+        "position": [
+          "v",
+          580.3049926757812,
+          -5273.25,
+          39.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.999987006187439,
+          -0.005102059803903103
+        ],
+        "name_id": "money_wrap_single_bundle_043"
+      }
+    },
+    {
+      "id": 101576,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/props/bank/money_wrap/money_wrap_single_bundle",
+        "position": [
+          "v",
+          579.3049926757812,
+          -5294.25,
+          43.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.9988870024681091,
+          -0.047169700264930725
+        ],
+        "name_id": "money_wrap_single_bundle_044"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/props/bank/money_wrap/money_wrap_single_bundle",
+        "position": [
+          "v",
+          580.3049926757812,
+          -5273.25,
+          43.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.9988870024681091,
+          -0.047169700264930725
+        ],
+        "name_id": "money_wrap_single_bundle_044"
+      }
+    },
+    {
+      "id": 101577,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/props/bank/money_wrap/money_wrap_single_bundle",
+        "position": [
+          "v",
+          579.3049926757812,
+          -5294.25,
+          47.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.9959579706192017,
+          -0.08982180058956146
+        ],
+        "name_id": "money_wrap_single_bundle_045"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/props/bank/money_wrap/money_wrap_single_bundle",
+        "position": [
+          "v",
+          580.3049926757812,
+          -5273.25,
+          47.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.9959579706192017,
+          -0.08982180058956146
+        ],
+        "name_id": "money_wrap_single_bundle_045"
+      }
+    },
+    {
+      "id": 101578,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/props/bank/money_wrap/money_wrap_single_bundle",
+        "position": [
+          "v",
+          579.3049926757812,
+          -5294.25,
+          52.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.9994270205497742,
+          -0.03385230153799057
+        ],
+        "name_id": "money_wrap_single_bundle_046"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/props/bank/money_wrap/money_wrap_single_bundle",
+        "position": [
+          "v",
+          580.3049926757812,
+          -5273.25,
+          52.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.9994270205497742,
+          -0.03385230153799057
+        ],
+        "name_id": "money_wrap_single_bundle_046"
+      }
+    },
+    {
+      "id": 101579,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/props/bank/money_wrap/money_wrap_single_bundle",
+        "position": [
+          "v",
+          579.3049926757812,
+          -5294.25,
+          56.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.9952459931373596,
+          -0.09738849848508835
+        ],
+        "name_id": "money_wrap_single_bundle_047"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/props/bank/money_wrap/money_wrap_single_bundle",
+        "position": [
+          "v",
+          580.3049926757812,
+          -5273.25,
+          56.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.9952459931373596,
+          -0.09738849848508835
+        ],
+        "name_id": "money_wrap_single_bundle_047"
+      }
+    },
+    {
+      "id": 101580,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/props/bank/money_wrap/money_wrap_single_bundle",
+        "position": [
+          "v",
+          578.156005859375,
+          -5283.31005859375,
+          35.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.9975910186767578,
+          -0.06936360150575638
+        ],
+        "name_id": "money_wrap_single_bundle_048"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/props/bank/money_wrap/money_wrap_single_bundle",
+        "position": [
+          "v",
+          579.156005859375,
+          -5262.31005859375,
+          35.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.9975910186767578,
+          -0.06936360150575638
+        ],
+        "name_id": "money_wrap_single_bundle_048"
+      }
+    },
+    {
+      "id": 101581,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/props/bank/money_wrap/money_wrap_single_bundle",
+        "position": [
+          "v",
+          578.156005859375,
+          -5283.31005859375,
+          39.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.9999939799308777,
+          -0.0033422301057726145
+        ],
+        "name_id": "money_wrap_single_bundle_049"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/props/bank/money_wrap/money_wrap_single_bundle",
+        "position": [
+          "v",
+          579.156005859375,
+          -5262.31005859375,
+          39.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.9999939799308777,
+          -0.0033422301057726145
+        ],
+        "name_id": "money_wrap_single_bundle_049"
+      }
+    },
+    {
+      "id": 101585,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/props/bank/money_wrap/money_wrap_single_bundle",
+        "position": [
+          "v",
+          578.156005859375,
+          -5283.31005859375,
+          43.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          -0.04541099816560745,
+          -0.9989680051803589
+        ],
+        "name_id": "money_wrap_single_bundle_050"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/props/bank/money_wrap/money_wrap_single_bundle",
+        "position": [
+          "v",
+          579.156005859375,
+          -5262.31005859375,
+          43.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          -0.04541099816560745,
+          -0.9989680051803589
+        ],
+        "name_id": "money_wrap_single_bundle_050"
+      }
+    },
+    {
+      "id": 101586,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/props/bank/money_wrap/money_wrap_single_bundle",
+        "position": [
+          "v",
+          577.0050048828125,
+          -5272.3701171875,
+          35.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          -0.10400500148534775,
+          -0.9945769906044006
+        ],
+        "name_id": "money_wrap_single_bundle_051"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/props/bank/money_wrap/money_wrap_single_bundle",
+        "position": [
+          "v",
+          578.0050048828125,
+          -5251.3701171875,
+          35.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          -0.10400500148534775,
+          -0.9945769906044006
+        ],
+        "name_id": "money_wrap_single_bundle_051"
+      }
+    },
+    {
+      "id": 101587,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/props/bank/money_wrap/money_wrap_single_bundle",
+        "position": [
+          "v",
+          577.0050048828125,
+          -5272.3701171875,
+          39.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          -0.07079190015792847,
+          -0.9974910020828247
+        ],
+        "name_id": "money_wrap_single_bundle_052"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/props/bank/money_wrap/money_wrap_single_bundle",
+        "position": [
+          "v",
+          578.0050048828125,
+          -5251.3701171875,
+          39.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          -0.07079190015792847,
+          -0.9974910020828247
+        ],
+        "name_id": "money_wrap_single_bundle_052"
+      }
+    },
+    {
+      "id": 101588,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/props/bank/money_wrap/money_wrap_single_bundle",
+        "position": [
+          "v",
+          577.0050048828125,
+          -5272.3701171875,
+          42.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          -0.10154200345277786,
+          -0.9948310256004333
+        ],
+        "name_id": "money_wrap_single_bundle_053"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/props/bank/money_wrap/money_wrap_single_bundle",
+        "position": [
+          "v",
+          578.0050048828125,
+          -5251.3701171875,
+          42.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          -0.10154200345277786,
+          -0.9948310256004333
+        ],
+        "name_id": "money_wrap_single_bundle_053"
+      }
+    },
+    {
+      "id": 101589,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/props/bank/money_wrap/money_wrap_single_bundle",
+        "position": [
+          "v",
+          576.010986328125,
+          -5272.47998046875,
+          45.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          -0.10154200345277786,
+          -0.9948310256004333
+        ],
+        "name_id": "money_wrap_single_bundle_054"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/props/bank/money_wrap/money_wrap_single_bundle",
+        "position": [
+          "v",
+          577.010986328125,
+          -5251.47998046875,
+          45.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          -0.10154200345277786,
+          -0.9948310256004333
+        ],
+        "name_id": "money_wrap_single_bundle_054"
+      }
+    },
+    {
+      "id": 101590,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/props/bank/money_wrap/money_wrap_single_bundle",
+        "position": [
+          "v",
+          577.0050048828125,
+          -5272.3701171875,
+          49.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          -0.13609500229358673,
+          -0.9906960129737854
+        ],
+        "name_id": "money_wrap_single_bundle_055"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/props/bank/money_wrap/money_wrap_single_bundle",
+        "position": [
+          "v",
+          578.0050048828125,
+          -5251.3701171875,
+          49.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          -0.13609500229358673,
+          -0.9906960129737854
+        ],
+        "name_id": "money_wrap_single_bundle_055"
+      }
+    },
+    {
+      "id": 101591,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/props/bank/money_wrap/money_wrap_single_bundle",
+        "position": [
+          "v",
+          578.156005859375,
+          -5283.31005859375,
+          47.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          -0.09692150354385376,
+          -0.9952920079231262
+        ],
+        "name_id": "money_wrap_single_bundle_056"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/props/bank/money_wrap/money_wrap_single_bundle",
+        "position": [
+          "v",
+          579.156005859375,
+          -5262.31005859375,
+          47.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          -0.09692150354385376,
+          -0.9952920079231262
+        ],
+        "name_id": "money_wrap_single_bundle_056"
+      }
+    },
+    {
+      "id": 101592,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/props/bank/money_wrap/money_wrap_single_bundle",
+        "position": [
+          "v",
+          578.156005859375,
+          -5283.31005859375,
+          51.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          -0.051224399358034134,
+          -0.9986870288848877
+        ],
+        "name_id": "money_wrap_single_bundle_057"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/props/bank/money_wrap/money_wrap_single_bundle",
+        "position": [
+          "v",
+          579.156005859375,
+          -5262.31005859375,
+          51.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          -0.051224399358034134,
+          -0.9986870288848877
+        ],
+        "name_id": "money_wrap_single_bundle_057"
+      }
+    },
+    {
+      "id": 101593,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/props/bank/money_wrap/money_wrap_single_bundle",
+        "position": [
+          "v",
+          578.156005859375,
+          -5283.31005859375,
+          55.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          -0.08670350164175034,
+          -0.9962339997291565
+        ],
+        "name_id": "money_wrap_single_bundle_058"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/props/bank/money_wrap/money_wrap_single_bundle",
+        "position": [
+          "v",
+          579.156005859375,
+          -5262.31005859375,
+          55.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          -0.08670350164175034,
+          -0.9962339997291565
+        ],
+        "name_id": "money_wrap_single_bundle_058"
+      }
+    },
+    {
+      "id": 101628,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/props/bank/money_wrap/money_wrap_single_bundle",
+        "position": [
+          "v",
+          576.010986328125,
+          -5272.47998046875,
+          53.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          -0.11469200253486633,
+          -0.9934009909629822
+        ],
+        "name_id": "money_wrap_single_bundle_059"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/props/bank/money_wrap/money_wrap_single_bundle",
+        "position": [
+          "v",
+          577.010986328125,
+          -5251.47998046875,
+          53.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          -0.11469200253486633,
+          -0.9934009909629822
+        ],
+        "name_id": "money_wrap_single_bundle_059"
+      }
+    },
+    {
+      "id": 101629,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/props/bank/money_wrap/money_wrap_single_bundle",
+        "position": [
+          "v",
+          578.156005859375,
+          -5283.31005859375,
+          59.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.9919989705085754,
+          -0.12624800205230713
+        ],
+        "name_id": "money_wrap_single_bundle_060"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/props/bank/money_wrap/money_wrap_single_bundle",
+        "position": [
+          "v",
+          579.156005859375,
+          -5262.31005859375,
+          59.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.9919989705085754,
+          -0.12624800205230713
+        ],
+        "name_id": "money_wrap_single_bundle_060"
+      }
+    },
+    {
+      "id": 102217,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/equipment/gen_interactable_door_reinforced/gen_interactable_door_reinforced",
+        "position": [
+          "v",
+          -107.0,
+          -1103.0,
+          25.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          1.0,
+          -1.1920899822825959e-07
+        ],
+        "name_id": "gen_interactable_door_reinforced_001"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/equipment/gen_interactable_door_reinforced/gen_interactable_door_reinforced",
+        "position": [
+          "v",
+          -107.0,
+          -1103.0,
+          25.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          1.0,
+          4.3711398944878965e-08
+        ],
+        "name_id": "gen_interactable_door_reinforced_001"
+      }
+    },
+    {
+      "id": 102476,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/equipment/gen_equipment_security_camera/gen_equipment_security_camera",
+        "position": [
+          "v",
+          1075.0,
+          -2125.0,
+          273.6449890136719
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.7071070075035095,
+          -0.7071070075035095
+        ],
+        "name_id": "gen_equipment_security_camera_001"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/equipment/gen_equipment_security_camera/gen_equipment_security_camera",
+        "position": [
+          "v",
+          1075.0,
+          -2125.0,
+          274.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.7071070075035095,
+          -0.7071070075035095
+        ],
+        "name_id": "gen_equipment_security_camera_001"
+      }
+    },
+    {
+      "id": 102478,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/equipment/gen_equipment_security_camera/gen_equipment_security_camera",
+        "position": [
+          "v",
+          1075.0,
+          -5971.0,
+          225.125
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          -0.7071070075035095,
+          -0.7071070075035095
+        ],
+        "name_id": "gen_equipment_security_camera_003"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/equipment/gen_equipment_security_camera/gen_equipment_security_camera",
+        "position": [
+          "v",
+          1075.0,
+          -5971.0,
+          220.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          -0.7071070075035095,
+          -0.7071070075035095
+        ],
+        "name_id": "gen_equipment_security_camera_003"
+      }
+    },
+    {
+      "id": 102479,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/equipment/gen_equipment_security_camera/gen_equipment_security_camera",
+        "position": [
+          "v",
+          375.0,
+          -4490.0,
+          211.71099853515625
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "name_id": "china_cam_1_var2"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/equipment/gen_equipment_security_camera/gen_equipment_security_camera",
+        "position": [
+          "v",
+          375.0,
+          -4490.0,
+          210.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "name_id": "china_cam_1_var2"
+      }
+    },
+    {
+      "id": 102480,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/equipment/gen_equipment_security_camera/gen_equipment_security_camera",
+        "position": [
+          "v",
+          -523.0,
+          -1151.0,
+          273.2969970703125
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          -0.7071070075035095,
+          -0.7071070075035095
+        ],
+        "name_id": "gen_equipment_security_camera_005"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/equipment/gen_equipment_security_camera/gen_equipment_security_camera",
+        "position": [
+          "v",
+          -523.0,
+          -1151.0,
+          270.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          -0.7071070075035095,
+          -0.7071070075035095
+        ],
+        "name_id": "gen_equipment_security_camera_005"
+      }
+    },
+    {
+      "id": 102046,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/equipment/gen_interactable_door_hcm/gen_interactable_door_hcm_double",
+        "position": [
+          "v",
+          1450.0,
+          -2375.0,
+          24.999500274658203
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.7071070075035095,
+          -0.7071070075035095
+        ],
+        "name_id": "gen_interactable_door_hcm_double_002"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/equipment/gen_interactable_door_hcm/gen_interactable_door_hcm_double",
+        "position": [
+          "v",
+          1450.0,
+          -2392.0,
+          24.999500274658203
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.7071070075035095,
+          -0.7071070075035095
+        ],
+        "name_id": "gen_interactable_door_hcm_double_002"
+      }
+    },
+    {
+      "id": 100353,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/architecture/str/str_ext_deco_asphalt_patch_b",
+        "position": [
+          "v",
+          -125.0,
+          -3225.0,
+          5.000120162963867
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          1.0,
+          -8.940700269022273e-08
+        ],
+        "name_id": "str_ext_deco_asphalt_patch_b_001"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/architecture/str/str_ext_deco_asphalt_patch_b",
+        "position": [
+          "v",
+          -25.0,
+          -3225.0,
+          5.000120162963867
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          1.0,
+          -8.940700269022273e-08
+        ],
+        "name_id": "str_ext_deco_asphalt_patch_b_001"
+      }
+    },
+    {
+      "id": 100396,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/brushes/puddle/puddle_7",
+        "position": [
+          "v",
+          -550.0,
+          -3050.0,
+          7.000100135803223
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "name_id": "puddle_7_002"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/brushes/puddle/puddle_7",
+        "position": [
+          "v",
+          -350.0,
+          -2950.0,
+          7.000100135803223
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "name_id": "puddle_7_002"
+      }
+    },
+    {
+      "id": 100571,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/brushes/puddle/puddle_7",
+        "position": [
+          "v",
+          650.0,
+          -1050.0,
+          26.000099182128906
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.7071070075035095,
+          -0.7071070075035095
+        ],
+        "name_id": "puddle_7_005"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/brushes/puddle/puddle_7",
+        "position": [
+          "v",
+          550.0,
+          -850.0,
+          26.000099182128906
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.7071070075035095,
+          -0.7071070075035095
+        ],
+        "name_id": "puddle_7_005"
+      }
+    },
+    {
+      "id": 100573,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/brushes/puddle/puddle_7",
+        "position": [
+          "v",
+          231.0659942626953,
+          -552.5130004882812,
+          26.000099182128906
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.38268300890922546,
+          -0.9238799810409546
+        ],
+        "name_id": "puddle_7_006"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/brushes/puddle/puddle_7",
+        "position": [
+          "v",
+          89.64450073242188,
+          -411.0920104980469,
+          26.000099182128906
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.38268300890922546,
+          -0.9238799810409546
+        ],
+        "name_id": "puddle_7_006"
+      }
+    },
+    {
+      "id": 100537,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/props/gen_prop_bank_atm_standing/gen_prop_bank_atm_standing",
+        "position": [
+          "v",
+          527.0,
+          -1853.0,
+          25.000099182128906
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          -0.7071070075035095,
+          -0.7071070075035095
+        ],
+        "name_id": "gen_prop_bank_atm_standing_002"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/props/gen_prop_bank_atm_standing/gen_prop_bank_atm_standing",
+        "position": [
+          "v",
+          588.0,
+          -1879.0,
+          25.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          -0.38268300890922546,
+          -0.9238799810409546
+        ],
+        "name_id": "ATM002"
+      }
+    },
+    {
+      "id": 101064,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/props/com_prop_store_counter/com_prop_store_counterstraight_end_right",
+        "position": [
+          "v",
+          -494.0,
+          -1470.0,
+          25.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          -0.7071070075035095,
+          -0.7071070075035095
+        ],
+        "name_id": "com_prop_store_counterstraight_end_right_002"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/props/com_prop_store_counter/com_prop_store_counterstraight_end_right",
+        "position": [
+          "v",
+          -492.0,
+          -1470.0,
+          25.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          -0.7071070075035095,
+          -0.7071070075035095
+        ],
+        "name_id": "com_prop_store_counterstraight_end_right_002"
+      }
+    },
+    {
+      "id": 102307,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/equipment/gen_equipment_security_camera/gen_equipment_security_camera",
+        "position": [
+          "v",
+          1177.0,
+          -2421.0,
+          360.13299560546875
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          1.0,
+          -1.1920899822825959e-07
+        ],
+        "name_id": "gen_equipment_security_camera_002"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/equipment/gen_equipment_security_camera/gen_equipment_security_camera",
+        "position": [
+          "v",
+          1284.0,
+          -2384.0,
+          286.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          1.0,
+          -1.1920899822825959e-07
+        ],
+        "name_id": "gen_equipment_security_camera_002"
+      }
+    },
+    {
+      "id": 102314,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/equipment/gen_equipment_security_camera/gen_equipment_security_camera",
+        "position": [
+          "v",
+          225.0,
+          -1375.0,
+          282.82501220703125
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.7071070075035095,
+          -0.7071070075035095
+        ],
+        "name_id": "gen_equipment_security_camera_009"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/equipment/gen_equipment_security_camera/gen_equipment_security_camera",
+        "position": [
+          "v",
+          225.0,
+          -1375.0,
+          280.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.7071070075035095,
+          -0.7071070075035095
+        ],
+        "name_id": "gen_equipment_security_camera_009"
+      }
+    },
+    {
+      "id": 102315,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/equipment/gen_equipment_security_camera/gen_equipment_security_camera",
+        "position": [
+          "v",
+          -205.0,
+          -5100.0,
+          285.6510009765625
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.7071070075035095,
+          -0.7071070075035095
+        ],
+        "name_id": "gen_equipment_security_camera_010"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/equipment/gen_equipment_security_camera/gen_equipment_security_camera",
+        "position": [
+          "v",
+          -205.0,
+          -5100.0,
+          280.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.7071070075035095,
+          -0.7071070075035095
+        ],
+        "name_id": "gen_equipment_security_camera_010"
+      }
+    },
+    {
+      "id": 102316,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/equipment/gen_equipment_security_camera/gen_equipment_security_camera",
+        "position": [
+          "v",
+          -775.0,
+          -5350.0,
+          284.2959899902344
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          -0.7071070075035095,
+          -0.7071070075035095
+        ],
+        "name_id": "gen_equipment_security_camera_007"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/equipment/gen_equipment_security_camera/gen_equipment_security_camera",
+        "position": [
+          "v",
+          -775.0,
+          -5350.0,
+          280.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          -0.7071070075035095,
+          -0.7071070075035095
+        ],
+        "name_id": "gen_equipment_security_camera_007"
+      }
+    },
+    {
+      "id": 102323,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/equipment/gen_equipment_security_camera/gen_equipment_security_camera",
+        "position": [
+          "v",
+          465.0,
+          -5204.0,
+          219.56199645996094
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          1.0,
+          -1.1920899822825959e-07
+        ],
+        "name_id": "china_cam_1"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/equipment/gen_equipment_security_camera/gen_equipment_security_camera",
+        "position": [
+          "v",
+          465.0,
+          -5204.0,
+          220.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          1.0,
+          -1.1920899822825959e-07
+        ],
+        "name_id": "china_cam_1"
+      }
+    },
+    {
+      "id": 102624,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/architecture/str/str_ext_road_16x16m_a",
+        "position": [
+          "v",
+          1850.0,
+          2975.0,
+          24.995100021362305
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          1.0,
+          -1.1920899822825959e-07
+        ],
+        "name_id": "str_ext_road_16x16m_a_020"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/architecture/str/str_ext_road_16x16m_a",
+        "position": [
+          "v",
+          1850.0,
+          2975.0,
+          24.995100021362305
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          1.0,
+          -8.940700269022273e-08
+        ],
+        "name_id": "str_ext_road_16x16m_a_020"
+      }
+    },
+    {
+      "id": 100762,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/architecture/res/res_bdrop_01_32x32",
+        "position": [
+          "v",
+          4178.0,
+          -14652.0,
+          25.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          -0.7071070075035095,
+          -0.7071070075035095
+        ],
+        "name_id": "res_bdrop_01_32x32_010"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/architecture/res/res_bdrop_01_32x32",
+        "position": [
+          "v",
+          4163.0,
+          -14652.0,
+          25.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          -0.7071070075035095,
+          -0.7071070075035095
+        ],
+        "name_id": "res_bdrop_01_32x32_010"
+      }
+    },
+    {
+      "id": 102816,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/props/com_prop_barista_coffee_bag/com_prop_barista_coffee_bag_a",
+        "position": [
+          "v",
+          -516.0,
+          -5553.0,
+          185.13900756835938
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "name_id": "com_prop_barista_coffee_bag_a_017"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/props/com_prop_barista_coffee_bag/com_prop_barista_coffee_bag_a",
+        "position": [
+          "v",
+          -516.0,
+          -5553.0,
+          182.13900756835938
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "name_id": "com_prop_barista_coffee_bag_a_017"
+      }
+    },
+    {
+      "id": 102893,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/props/office/magazinerack/office_magazinepile_01",
+        "position": [
+          "v",
+          -608.0,
+          -5841.0,
+          98.22830200195312
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          1.0,
+          -1.1920899822825959e-07
+        ],
+        "name_id": "office_magazinepile_01_002"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/world/props/office/magazinerack/office_magazinepile_01",
+        "position": [
+          "v",
+          -608.0,
+          -5841.0,
+          95.22830200195312
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          1.0,
+          -1.1920899822825959e-07
+        ],
+        "name_id": "office_magazinepile_01_002"
+      }
+    },
+    {
+      "id": 102894,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/props/com_prop_barista_cup/com_prop_barista_cup_stack_medium",
+        "position": [
+          "v",
+          -573.0,
+          -5846.0,
+          98.22830200195312
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "name_id": "com_prop_barista_cup_stack_medium_005"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/props/com_prop_barista_cup/com_prop_barista_cup_stack_medium",
+        "position": [
+          "v",
+          -573.0,
+          -5846.0,
+          95.22830200195312
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "name_id": "com_prop_barista_cup_stack_medium_005"
+      }
+    },
+    {
+      "id": 102805,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/equipment/gen_equipment_security_camera/gen_equipment_security_camera",
+        "position": [
+          "v",
+          -205.0,
+          -5775.0,
+          283.5740051269531
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.7071070075035095,
+          -0.7071070075035095
+        ],
+        "name_id": "gen_equipment_security_camera_008"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/equipment/gen_equipment_security_camera/gen_equipment_security_camera",
+        "position": [
+          "v",
+          -205.0,
+          -5675.0,
+          280.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.7071070075035095,
+          -0.7071070075035095
+        ],
+        "name_id": "gen_equipment_security_camera_008"
+      }
+    },
+    {
+      "id": 100541,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/props/str_prop_street_signs/str_prop_street_signs_lamppost_b",
+        "position": [
+          "v",
+          375.0,
+          -2848.0,
+          400.0
+        ],
+        "rotation": [
+          "q",
+          0.7071070075035095,
+          0.7071070075035095,
+          -3.090859834742332e-08,
+          3.090859834742332e-08
+        ],
+        "name_id": "str_prop_street_signs_lamppost_b_005"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/props/str_prop_street_signs/str_prop_street_signs_lamppost_b",
+        "position": [
+          "v",
+          375.0,
+          -2848.0,
+          300.0
+        ],
+        "rotation": [
+          "q",
+          6.181719669484664e-08,
+          6.181719669484664e-08,
+          0.7071070075035095,
+          -0.7071070075035095
+        ],
+        "name_id": "str_prop_street_signs_lamppost_b_005"
+      }
+    },
+    {
+      "id": 100330,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/vehicles/str_vehicle_car_compact/str_vehicle_car_compact",
+        "position": [
+          "v",
+          -722.0,
+          -3000.0,
+          0.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.7071070075035095,
+          -0.7071070075035095
+        ],
+        "name_id": "str_vehicle_car_compact_002"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/vehicles/str_vehicle_car_compact/str_vehicle_car_compact",
+        "position": [
+          "v",
+          -722.0,
+          -3000.0,
+          3.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.7071070075035095,
+          -0.7071070075035095
+        ],
+        "name_id": "str_vehicle_car_compact_002"
+      }
+    },
+    {
+      "id": 102637,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/dev_tools/level_tools/shadow_caster_5x5",
+        "position": [
+          "v",
+          875.0,
+          -2275.0,
+          363.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          1.0,
+          -5.96045985901128e-08
+        ],
+        "name_id": "shadow_caster_5x5_030"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/dev_tools/level_tools/shadow_caster_5x5",
+        "position": [
+          "v",
+          844.0,
+          -2275.0,
+          363.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          1.0,
+          -5.96045985901128e-08
+        ],
+        "name_id": "shadow_caster_5x5_030"
+      }
+    },
+    {
+      "id": 103321,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/equipment/gen_equipment_security_camera/gen_equipment_security_camera",
+        "position": [
+          "v",
+          -525.0,
+          -1400.0,
+          284.2909851074219
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          -0.7071070075035095,
+          -0.7071070075035095
+        ],
+        "name_id": "gen_equipment_security_camera_013"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/equipment/gen_equipment_security_camera/gen_equipment_security_camera",
+        "position": [
+          "v",
+          -525.0,
+          -1400.0,
+          280.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          -0.7071070075035095,
+          -0.7071070075035095
+        ],
+        "name_id": "gen_equipment_security_camera_013"
+      }
+    },
+    {
+      "id": 103322,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/equipment/gen_equipment_security_camera/gen_equipment_security_camera",
+        "position": [
+          "v",
+          -86.0,
+          -1158.0,
+          281.510986328125
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          -0.7071070075035095,
+          -0.7071070075035095
+        ],
+        "name_id": "gen_equipment_security_camera_014"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/equipment/gen_equipment_security_camera/gen_equipment_security_camera",
+        "position": [
+          "v",
+          -86.0,
+          -1158.0,
+          280.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          -0.7071070075035095,
+          -0.7071070075035095
+        ],
+        "name_id": "gen_equipment_security_camera_014"
+      }
+    },
+    {
+      "id": 103323,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/equipment/gen_equipment_security_camera/gen_equipment_security_camera",
+        "position": [
+          "v",
+          675.0,
+          -2125.0,
+          280.8320007324219
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          -0.7071070075035095,
+          -0.7071070075035095
+        ],
+        "name_id": "gen_equipment_security_camera_015"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/equipment/gen_equipment_security_camera/gen_equipment_security_camera",
+        "position": [
+          "v",
+          875.0,
+          -1975.0,
+          290.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "name_id": "gen_equipment_security_camera_015"
+      }
+    },
+    {
+      "id": 103324,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/equipment/gen_equipment_security_camera/gen_equipment_security_camera",
+        "position": [
+          "v",
+          1100.0,
+          -1825.0,
+          342.3269958496094
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          -0.7071070075035095,
+          -0.7071070075035095
+        ],
+        "name_id": "gen_equipment_security_camera_016"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/equipment/gen_equipment_security_camera/gen_equipment_security_camera",
+        "position": [
+          "v",
+          1100.0,
+          -1770.0,
+          278.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          -0.7071070075035095,
+          -0.7071070075035095
+        ],
+        "name_id": "gen_equipment_security_camera_016"
+      }
+    },
+    {
+      "id": 103325,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/equipment/gen_equipment_security_camera/gen_equipment_security_camera",
+        "position": [
+          "v",
+          1775.0,
+          -5975.0,
+          222.26300048828125
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.7071070075035095,
+          -0.7071070075035095
+        ],
+        "name_id": "gen_equipment_security_camera_017"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/equipment/gen_equipment_security_camera/gen_equipment_security_camera",
+        "position": [
+          "v",
+          1775.0,
+          -5975.0,
+          220.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.7071070075035095,
+          -0.7071070075035095
+        ],
+        "name_id": "gen_equipment_security_camera_017"
+      }
+    },
+    {
+      "id": 103326,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/equipment/gen_equipment_security_camera/gen_equipment_security_camera",
+        "position": [
+          "v",
+          -208.0,
+          -5375.0,
+          303.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.7071070075035095,
+          -0.7071070075035095
+        ],
+        "name_id": "gen_equipment_security_camera_018"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/equipment/gen_equipment_security_camera/gen_equipment_security_camera",
+        "position": [
+          "v",
+          -308.0,
+          -5275.0,
+          280.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "name_id": "gen_equipment_security_camera_018"
+      }
+    },
+    {
+      "id": 103327,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/equipment/gen_equipment_security_camera/gen_equipment_security_camera",
+        "position": [
+          "v",
+          -775.0,
+          -5700.0,
+          284.2959899902344
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          -0.7071070075035095,
+          -0.7071070075035095
+        ],
+        "name_id": "gen_equipment_security_camera_019"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/equipment/gen_equipment_security_camera/gen_equipment_security_camera",
+        "position": [
+          "v",
+          -775.0,
+          -5700.0,
+          280.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          -0.7071070075035095,
+          -0.7071070075035095
+        ],
+        "name_id": "gen_equipment_security_camera_019"
+      }
+    },
+    {
+      "id": 103333,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/equipment/gen_equipment_security_camera/gen_equipment_security_camera",
+        "position": [
+          "v",
+          -1000.0,
+          -5125.0,
+          285.697998046875
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          -0.7071070075035095,
+          -0.7071070075035095
+        ],
+        "name_id": "gen_equipment_security_camera_004"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/payday2/equipment/gen_equipment_security_camera/gen_equipment_security_camera",
+        "position": [
+          "v",
+          -1000.0,
+          -5125.0,
+          280.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          -0.7071070075035095,
+          -0.7071070075035095
+        ],
+        "name_id": "gen_equipment_security_camera_004"
+      }
+    },
+    {
+      "id": 100505,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/dev_tools/level_tools/dev_collision_1m_2_bag",
+        "position": [
+          "v",
+          748.0,
+          -2375.0,
+          25.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "name_id": "dev_collision_1m_2_bag_109"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/dev_tools/level_tools/dev_collision_1m_2_bag",
+        "position": [
+          "v",
+          728.0,
+          -2375.0,
+          25.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "name_id": "dev_collision_1m_2_bag_109"
+      }
+    },
+    {
+      "id": 100506,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/dev_tools/level_tools/dev_collision_1m_2_bag",
+        "position": [
+          "v",
+          748.0,
+          -2275.0,
+          25.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "name_id": "dev_collision_1m_2_bag_110"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/dev_tools/level_tools/dev_collision_1m_2_bag",
+        "position": [
+          "v",
+          717.0,
+          -2275.0,
+          25.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "name_id": "dev_collision_1m_2_bag_110"
+      }
+    },
+    {
+      "id": 100520,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/dev_tools/level_tools/dev_collision_1m_2_bag",
+        "position": [
+          "v",
+          748.0,
+          -2175.0,
+          25.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "name_id": "dev_collision_1m_2_bag_111"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/dev_tools/level_tools/dev_collision_1m_2_bag",
+        "position": [
+          "v",
+          717.0,
+          -2175.0,
+          25.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "name_id": "dev_collision_1m_2_bag_111"
+      }
+    },
+    {
+      "id": 100527,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/dev_tools/level_tools/dev_collision_1m_2_bag",
+        "position": [
+          "v",
+          748.0,
+          -2075.0,
+          25.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "name_id": "dev_collision_1m_2_bag_112"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/dev_tools/level_tools/dev_collision_1m_2_bag",
+        "position": [
+          "v",
+          717.0,
+          -2075.0,
+          25.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "name_id": "dev_collision_1m_2_bag_112"
+      }
+    },
+    {
+      "id": 100530,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/dev_tools/level_tools/dev_collision_1m_2_bag",
+        "position": [
+          "v",
+          -253.0,
+          -5768.0,
+          27.398399353027344
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          1.0,
+          -1.1920899822825959e-07
+        ],
+        "name_id": "dev_collision_1m_2_bag_116"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/dev_tools/level_tools/dev_collision_1m_2_bag",
+        "position": [
+          "v",
+          -235.0,
+          -5760.0,
+          27.398399353027344
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          1.0,
+          -1.1920899822825959e-07
+        ],
+        "name_id": "dev_collision_1m_2_bag_116"
+      }
+    },
+    {
+      "id": 100531,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/dev_tools/level_tools/dev_collision_1m_2_bag",
+        "position": [
+          "v",
+          -208.0,
+          -5708.0,
+          27.398399353027344
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          -0.7071070075035095,
+          -0.7071070075035095
+        ],
+        "name_id": "dev_collision_1m_2_bag_117"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/dev_tools/level_tools/dev_collision_1m_2_bag",
+        "position": [
+          "v",
+          -191.0,
+          -5708.0,
+          27.398399353027344
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          -0.7071070075035095,
+          -0.7071070075035095
+        ],
+        "name_id": "dev_collision_1m_2_bag_117"
+      }
+    },
+    {
+      "id": 101038,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/dev_tools/level_tools/dev_collision_1m_2_bag",
+        "position": [
+          "v",
+          -280.0,
+          -5476.0,
+          26.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "name_id": "dev_collision_1m_2_bag_119"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/dev_tools/level_tools/dev_collision_1m_2_bag",
+        "position": [
+          "v",
+          -239.0,
+          -5467.0,
+          26.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "name_id": "dev_collision_1m_2_bag_119"
+      }
+    },
+    {
+      "id": 101067,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/dev_tools/level_tools/dev_collision_1m_2_bag",
+        "position": [
+          "v",
+          -280.0,
+          -5375.0,
+          26.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "name_id": "dev_collision_1m_2_bag_120"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/dev_tools/level_tools/dev_collision_1m_2_bag",
+        "position": [
+          "v",
+          -239.0,
+          -5375.0,
+          26.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "name_id": "dev_collision_1m_2_bag_120"
+      }
+    },
+    {
+      "id": 101248,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/dev_tools/level_tools/dev_collision_1m_2_bag",
+        "position": [
+          "v",
+          -280.0,
+          -5300.0,
+          26.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "name_id": "dev_collision_1m_2_bag_121"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/dev_tools/level_tools/dev_collision_1m_2_bag",
+        "position": [
+          "v",
+          -239.0,
+          -5300.0,
+          26.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "name_id": "dev_collision_1m_2_bag_121"
+      }
+    },
+    {
+      "id": 101251,
+      "old": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/dev_tools/level_tools/dev_collision_1m_2_bag",
+        "position": [
+          "v",
+          -230.10499572753906,
+          -5519.0,
+          26.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          -0.7253749966621399,
+          -0.6883540153503418
+        ],
+        "name_id": "dev_collision_1m_2_bag_122"
+      },
+      "new": {
+        "layer": "world",
+        "kind": "statics",
+        "name": "units/dev_tools/level_tools/dev_collision_1m_2_bag",
+        "position": [
+          "v",
+          -192.94200134277344,
+          -5502.02978515625,
+          26.0
+        ],
+        "rotation": [
+          "q",
+          0.0,
+          0.0,
+          -0.7253749966621399,
+          -0.6883540153503418
+        ],
+        "name_id": "dev_collision_1m_2_bag_122"
+      }
+    }
+  ],
+  "removed": [
+    {
+      "id": 100454,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/world/props/street/plywood_fence/plywood_fence_wide",
+      "position": [
+        "v",
+        -2650.0,
+        -3925.0,
+        25.0
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        1.0,
+        -1.1920899822825959e-07
+      ],
+      "name_id": "plywood_fence_wide_003"
+    },
+    {
+      "id": 100455,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/world/props/street/plywood_fence/plywood_fence_varia",
+      "position": [
+        "v",
+        -2800.0,
+        -3925.0,
+        25.0
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        1.0,
+        1.1920899822825959e-07
+      ],
+      "name_id": "plywood_fence_varia_003"
+    },
+    {
+      "id": 102850,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/payday2/props/ind_prop_alley_garbage_bags/ind_prop_alley_garbage_bags_01",
+      "position": [
+        "v",
+        -2625.0,
+        -4150.0,
+        25.0
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        1.0,
+        -1.1920899822825959e-07
+      ],
+      "name_id": "ind_prop_alley_garbage_bags_01_005"
+    },
+    {
+      "id": 102849,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/payday2/props/str_prop_alley_trash_container/str_prop_alley_trash_container",
+      "position": [
+        "v",
+        -2625.0,
+        -4300.0,
+        25.0
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        0.7071070075035095,
+        -0.7071070075035095
+      ],
+      "name_id": "str_prop_alley_trash_container_002"
+    },
+    {
+      "id": 103328,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/payday2/equipment/gen_equipment_security_camera/gen_equipment_security_camera",
+      "position": [
+        "v",
+        450.0,
+        -5400.0,
+        244.16400146484375
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "name_id": "gen_equipment_security_camera_020"
+    },
+    {
+      "id": 103330,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/payday2/equipment/gen_equipment_security_camera/gen_equipment_security_camera",
+      "position": [
+        "v",
+        1775.0,
+        -4675.0,
+        211.87600708007812
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        0.7071070075035095,
+        -0.7071070075035095
+      ],
+      "name_id": "gen_equipment_security_camera_022"
+    },
+    {
+      "id": 103457,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/dev_tools/level_tools/dev_collision_1m_2",
+      "position": [
+        "v",
+        562.0,
+        -5277.0,
+        -25.0
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "name_id": "dev_collision_1m_2_001"
+    },
+    {
+      "id": 103461,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/dev_tools/level_tools/dev_collision_1m_2",
+      "position": [
+        "v",
+        562.0,
+        -5358.0,
+        -25.0
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        1.0,
+        -1.1920899822825959e-07
+      ],
+      "name_id": "dev_collision_1m_2_005"
+    }
+  ],
+  "added": [
+    {
+      "id": 103524,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/dev_tools/level_tools/dev_collision_4m_bag",
+      "position": [
+        "v",
+        -787.0,
+        -2550.0,
+        463.1960144042969
+      ],
+      "rotation": [
+        "q",
+        0.5,
+        0.5,
+        -0.5,
+        -0.5
+      ],
+      "name_id": "dev_collision_4m_bag_143"
+    },
+    {
+      "id": 103525,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/dev_tools/level_tools/dev_collision_4m_bag",
+      "position": [
+        "v",
+        -787.0,
+        -2425.0,
+        463.1960144042969
+      ],
+      "rotation": [
+        "q",
+        0.5,
+        0.5,
+        -0.5,
+        -0.5
+      ],
+      "name_id": "dev_collision_4m_bag_144"
+    },
+    {
+      "id": 103526,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/dev_tools/level_tools/dev_collision_4m_bag",
+      "position": [
+        "v",
+        431.0,
+        -1664.0,
+        460.5780029296875
+      ],
+      "rotation": [
+        "q",
+        -0.7071070075035095,
+        0.0,
+        0.0,
+        -0.7071070075035095
+      ],
+      "name_id": "dev_collision_4m_bag_145"
+    },
+    {
+      "id": 103527,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/dev_tools/level_tools/dev_collision_4m_bag",
+      "position": [
+        "v",
+        291.0,
+        -1664.0,
+        460.5780029296875
+      ],
+      "rotation": [
+        "q",
+        -0.7071070075035095,
+        0.0,
+        0.0,
+        -0.7071070075035095
+      ],
+      "name_id": "dev_collision_4m_bag_146"
+    },
+    {
+      "id": 103528,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/dev_tools/level_tools/dev_collision_4m_bag",
+      "position": [
+        "v",
+        1265.0,
+        -835.0,
+        455.2149963378906
+      ],
+      "rotation": [
+        "q",
+        -0.7071070075035095,
+        0.0,
+        0.0,
+        -0.7071070075035095
+      ],
+      "name_id": "dev_collision_4m_bag_147"
+    },
+    {
+      "id": 103529,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/dev_tools/level_tools/dev_collision_4m_bag",
+      "position": [
+        "v",
+        1405.0,
+        -835.0,
+        455.2149963378906
+      ],
+      "rotation": [
+        "q",
+        -0.7071070075035095,
+        0.0,
+        0.0,
+        -0.7071070075035095
+      ],
+      "name_id": "dev_collision_4m_bag_148"
+    },
+    {
+      "id": 103530,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/dev_tools/level_tools/dev_collision_4m_bag",
+      "position": [
+        "v",
+        1989.0,
+        -1989.0,
+        469.5780029296875
+      ],
+      "rotation": [
+        "q",
+        -0.5,
+        0.5,
+        0.5,
+        -0.5
+      ],
+      "name_id": "dev_collision_4m_bag_149"
+    },
+    {
+      "id": 103531,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/dev_tools/level_tools/dev_collision_4m_bag",
+      "position": [
+        "v",
+        1989.0,
+        -1849.0,
+        469.5780029296875
+      ],
+      "rotation": [
+        "q",
+        -0.5,
+        0.5,
+        0.5,
+        -0.5
+      ],
+      "name_id": "dev_collision_4m_bag_150"
+    },
+    {
+      "id": 103532,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/dev_tools/level_tools/dev_collision_4m_bag",
+      "position": [
+        "v",
+        1989.0,
+        -1364.0,
+        469.5780029296875
+      ],
+      "rotation": [
+        "q",
+        -0.5,
+        0.5,
+        0.5,
+        -0.5
+      ],
+      "name_id": "dev_collision_4m_bag_151"
+    },
+    {
+      "id": 103533,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/dev_tools/level_tools/dev_collision_4m_bag",
+      "position": [
+        "v",
+        1989.0,
+        -1224.0,
+        469.5780029296875
+      ],
+      "rotation": [
+        "q",
+        -0.5,
+        0.5,
+        0.5,
+        -0.5
+      ],
+      "name_id": "dev_collision_4m_bag_152"
+    },
+    {
+      "id": 103504,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/payday2/props/com_prop_vent_ceiling/com_prop_vent_ceiling",
+      "position": [
+        "v",
+        -350.0,
+        -5700.0,
+        334.4230041503906
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        0.7071070075035095,
+        -0.7071070075035095
+      ],
+      "name_id": "com_prop_vent_ceiling_001"
+    },
+    {
+      "id": 103505,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/payday2/props/com_prop_vent_ceiling/com_prop_vent_ceiling",
+      "position": [
+        "v",
+        1523.0,
+        -5967.0,
+        273.93798828125
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "name_id": "com_prop_vent_ceiling_002"
+    },
+    {
+      "id": 103506,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/payday2/props/com_prop_vent_ceiling/com_prop_vent_ceiling",
+      "position": [
+        "v",
+        1450.0,
+        -1508.0,
+        425.0
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "name_id": "com_prop_vent_ceiling_003"
+    },
+    {
+      "id": 103507,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/payday2/props/com_prop_vent_ceiling/com_prop_vent_ceiling",
+      "position": [
+        "v",
+        -175.0,
+        -1375.0,
+        325.0
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "name_id": "com_prop_vent_ceiling_004"
+    },
+    {
+      "id": 103508,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/payday2/architecture/str/str_ext_sidewalk_2x2m_a_manhole",
+      "position": [
+        "v",
+        650.0,
+        -1600.0,
+        25.0
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "name_id": "str_ext_sidewalk_2x2m_a_manhole_001"
+    },
+    {
+      "id": 103510,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/payday2/architecture/str/str_ext_sidewalk_2x2m_a",
+      "position": [
+        "v",
+        1050.0,
+        -1600.0,
+        25.0
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        -0.7071070075035095,
+        -0.7071070075035095
+      ],
+      "name_id": "str_ext_sidewalk_2x2m_a_002"
+    },
+    {
+      "id": 103512,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/payday2/architecture/str/str_ext_sidewalk_2x2m_b",
+      "position": [
+        "v",
+        1050.0,
+        -1800.0,
+        25.0
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        -0.7071070075035095,
+        -0.7071070075035095
+      ],
+      "name_id": "str_ext_sidewalk_2x2m_b_001"
+    },
+    {
+      "id": 103513,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/payday2/architecture/str/str_ext_sidewalk_4x4m_a",
+      "position": [
+        "v",
+        1050.0,
+        -1400.0,
+        25.0
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        -0.7071070075035095,
+        -0.7071070075035095
+      ],
+      "name_id": "str_ext_sidewalk_4x4m_a_015"
+    },
+    {
+      "id": 103514,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/payday2/architecture/str/str_ext_sidewalk_4x4m_a",
+      "position": [
+        "v",
+        650.0,
+        -1400.0,
+        25.0
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        1.0,
+        -1.1920899822825959e-07
+      ],
+      "name_id": "str_ext_sidewalk_4x4m_a_016"
+    },
+    {
+      "id": 103515,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/payday2/architecture/str/str_ext_sidewalk_4x4m_a",
+      "position": [
+        "v",
+        250.0,
+        -1000.0,
+        25.0
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        0.7071070075035095,
+        -0.7071070075035095
+      ],
+      "name_id": "str_ext_sidewalk_4x4m_a_017"
+    },
+    {
+      "id": 103516,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/payday2/architecture/str/str_ext_sidewalk_2x2m_a",
+      "position": [
+        "v",
+        -150.0,
+        -5000.0,
+        25.0
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        -2.98022992950564e-08,
+        -1.0
+      ],
+      "name_id": "str_ext_sidewalk_2x2m_a_003"
+    },
+    {
+      "id": 103535,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/payday2/architecture/str/str_ext_sidewalk_2x2m_b",
+      "position": [
+        "v",
+        250.0,
+        -5000.0,
+        25.0
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        -0.7071070075035095,
+        -0.7071070075035095
+      ],
+      "name_id": "str_ext_sidewalk_2x2m_b_002"
+    },
+    {
+      "id": 103540,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/payday2/architecture/str/str_ext_sidewalk_2x2m_a",
+      "position": [
+        "v",
+        250.0,
+        -4800.0,
+        25.0
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        -0.7071070075035095,
+        -0.7071070075035095
+      ],
+      "name_id": "str_ext_sidewalk_2x2m_a_004"
+    },
+    {
+      "id": 103627,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/payday2/architecture/lcm_b/lcm_b_ext_cap4_corner_4x4m_a",
+      "position": [
+        "v",
+        -1550.0,
+        200.0,
+        425.0
+      ],
+      "rotation": [
+        "q",
+        0.7071070075035095,
+        -6.322029832972476e-08,
+        0.7071070075035095,
+        6.322029832972476e-08
+      ],
+      "name_id": "lcm_b_ext_cap4_corner_4x4m_a_085"
+    },
+    {
+      "id": 103633,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/dev_tools/level_tools/dev_door_blocker/dev_door_blocker_1x4x3",
+      "position": [
+        "v",
+        363.1050109863281,
+        -3482.02001953125,
+        5.0
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        -0.7009090185165405,
+        -0.7132499814033508
+      ],
+      "name_id": "dev_door_blocker_1x4x3_001"
+    },
+    {
+      "id": 103635,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/dev_tools/level_tools/dev_door_blocker/dev_door_blocker_1x4x3",
+      "position": [
+        "v",
+        365.14599609375,
+        -3365.0400390625,
+        5.0
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        -0.6946579813957214,
+        -0.7193400263786316
+      ],
+      "name_id": "dev_door_blocker_1x4x3_002"
+    },
+    {
+      "id": 103636,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/dev_tools/level_tools/dev_door_blocker/dev_door_blocker_1x1x3",
+      "position": [
+        "v",
+        -59.594600677490234,
+        -3350.199951171875,
+        5.0
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        -0.6946579813957214,
+        -0.7193400263786316
+      ],
+      "name_id": "dev_door_blocker_1x1x3_001"
+    },
+    {
+      "id": 103637,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/dev_tools/level_tools/dev_door_blocker/dev_door_blocker_1x1x3",
+      "position": [
+        "v",
+        -63.95709991455078,
+        -3475.1298828125,
+        5.0
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        -0.6946579813957214,
+        -0.7193400263786316
+      ],
+      "name_id": "dev_door_blocker_1x1x3_002"
+    },
+    {
+      "id": 103638,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/dev_tools/level_tools/dev_door_blocker/dev_door_blocker_1x1x3",
+      "position": [
+        "v",
+        -188.88099670410156,
+        -3470.77001953125,
+        5.0
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        -0.6946579813957214,
+        -0.7193400263786316
+      ],
+      "name_id": "dev_door_blocker_1x1x3_003"
+    },
+    {
+      "id": 103639,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/dev_tools/level_tools/dev_door_blocker/dev_door_blocker_1x1x3",
+      "position": [
+        "v",
+        -184.51800537109375,
+        -3345.840087890625,
+        5.0
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        -0.6946579813957214,
+        -0.7193400263786316
+      ],
+      "name_id": "dev_door_blocker_1x1x3_004"
+    },
+    {
+      "id": 103654,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/world/architecture/alaska/lumbermill/plank",
+      "position": [
+        "v",
+        1075.0,
+        -1240.0,
+        282.0
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        -0.08715569972991943,
+        0.0,
+        -0.9961950182914734
+      ],
+      "name_id": "plank_002"
+    },
+    {
+      "id": 103658,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/dev_tools/level_tools/dev_ai_vis_blocker/dev_ai_vis_blocker_005x8x8m",
+      "position": [
+        "v",
+        -2954.169921875,
+        -7397.830078125,
+        3.0
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "name_id": "dev_ai_vis_blocker_005x8x8m_002"
+    },
+    {
+      "id": 103657,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/dev_tools/level_tools/dev_ai_vis_blocker/dev_ai_vis_blocker_005x8x8m",
+      "position": [
+        "v",
+        -2954.169921875,
+        -6597.830078125,
+        3.0
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "name_id": "dev_ai_vis_blocker_005x8x8m_003"
+    },
+    {
+      "id": 103659,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/dev_tools/level_tools/dev_ai_vis_blocker/dev_ai_vis_blocker_005x8x8m",
+      "position": [
+        "v",
+        -2954.169921875,
+        -5797.830078125,
+        3.0
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "name_id": "dev_ai_vis_blocker_005x8x8m_004"
+    },
+    {
+      "id": 103660,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/dev_tools/level_tools/dev_ai_vis_blocker/dev_ai_vis_blocker_005x8x8m",
+      "position": [
+        "v",
+        3446.0,
+        -5000.0,
+        0.0
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        -0.7071070075035095,
+        -0.7071070075035095
+      ],
+      "name_id": "dev_ai_vis_blocker_005x8x8m_001"
+    },
+    {
+      "id": 103663,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/dev_tools/level_tools/dev_collision/dev_collision_4x3m",
+      "position": [
+        "v",
+        -150.0,
+        -1025.0,
+        0.0
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        -0.7071070075035095,
+        -0.7071070075035095
+      ],
+      "name_id": "dev_collision_4x3m_001"
+    },
+    {
+      "id": 103664,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/dev_tools/level_tools/dev_collision/dev_collision_4x3m",
+      "position": [
+        "v",
+        250.0,
+        -1025.0,
+        0.0
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        -0.7071070075035095,
+        -0.7071070075035095
+      ],
+      "name_id": "dev_collision_4x3m_002"
+    },
+    {
+      "id": 103665,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/dev_tools/level_tools/dev_collision/dev_collision_4x3m",
+      "position": [
+        "v",
+        -525.0,
+        -1025.0,
+        0.0
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        1.0,
+        -1.1920899822825959e-07
+      ],
+      "name_id": "dev_collision_4x3m_003"
+    },
+    {
+      "id": 103666,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/dev_tools/level_tools/shadow_caster_5x5",
+      "position": [
+        "v",
+        676.0,
+        -1992.0,
+        625.0
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        1.0,
+        -5.96045985901128e-08
+      ],
+      "name_id": "shadow_caster_5x5_048"
+    },
+    {
+      "id": 100950,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/dev_tools/level_tools/dev_collision/dev_collision_1x1m",
+      "position": [
+        "v",
+        -275.0,
+        -1461.0,
+        249.5
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        -0.7071070075035095,
+        -0.7071070075035095
+      ],
+      "name_id": "dev_collision_1x1m_001"
+    },
+    {
+      "id": 100952,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/dev_tools/level_tools/dev_collision/dev_collision_1x1m",
+      "position": [
+        "v",
+        -2.980230055982247e-05,
+        -1461.0,
+        249.5
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        -0.7071070075035095,
+        -0.7071070075035095
+      ],
+      "name_id": "dev_collision_1x1m_002"
+    },
+    {
+      "id": 100954,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/pd2_dlc_eng/props/eng_prop_marine/eng_prop_marine",
+      "position": [
+        "v",
+        -192.0,
+        -1075.0,
+        194.13900756835938
+      ],
+      "rotation": [
+        "q",
+        0.5376880168914795,
+        0.5376880168914795,
+        0.4592289924621582,
+        0.4592289924621582
+      ],
+      "name_id": "eng_prop_marine_001"
+    },
+    {
+      "id": 101368,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/pd2_dlc_eng/props/eng_prop_marine/eng_prop_marine",
+      "position": [
+        "v",
+        -118.41000366210938,
+        -7059.7001953125,
+        23.0
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        0.8526399731636047,
+        -0.5224990248680115
+      ],
+      "name_id": "eng_prop_marine_002"
+    },
+    {
+      "id": 102923,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/pd2_dlc_eng/props/eng_prop_marine/eng_prop_marine",
+      "position": [
+        "v",
+        -2075.0,
+        -42.0,
+        25.0
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        0.5591930150985718,
+        -0.8290380239486694
+      ],
+      "name_id": "eng_prop_marine_003"
+    },
+    {
+      "id": 103671,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/dev_tools/level_tools/dev_bag_collision/dev_bag_collision_1x3m",
+      "position": [
+        "v",
+        -2350.0,
+        -600.0,
+        25.0
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        -0.7071070075035095,
+        -0.7071070075035095
+      ],
+      "name_id": "dev_bag_collision_1x3m_001"
+    },
+    {
+      "id": 103672,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/dev_tools/level_tools/dev_bag_collision/dev_bag_collision_1x3m",
+      "position": [
+        "v",
+        -2350.0,
+        -575.0,
+        25.0
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        -0.7071070075035095,
+        -0.7071070075035095
+      ],
+      "name_id": "dev_bag_collision_1x3m_002"
+    },
+    {
+      "id": 103673,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/dev_tools/level_tools/dev_bag_collision/dev_bag_collision_1x3m",
+      "position": [
+        "v",
+        -2450.0,
+        -575.0,
+        25.0
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        -0.7071070075035095,
+        -0.7071070075035095
+      ],
+      "name_id": "dev_bag_collision_1x3m_003"
+    },
+    {
+      "id": 103674,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/dev_tools/level_tools/dev_bag_collision/dev_bag_collision_1x3m",
+      "position": [
+        "v",
+        -2450.0,
+        -600.0,
+        25.0
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        -0.7071070075035095,
+        -0.7071070075035095
+      ],
+      "name_id": "dev_bag_collision_1x3m_004"
+    },
+    {
+      "id": 103675,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/dev_tools/level_tools/dev_bag_collision/dev_bag_collision_1x3m",
+      "position": [
+        "v",
+        -2450.0,
+        -575.0,
+        325.0
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        -0.7071070075035095,
+        -0.7071070075035095
+      ],
+      "name_id": "dev_bag_collision_1x3m_005"
+    },
+    {
+      "id": 103676,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/dev_tools/level_tools/dev_bag_collision/dev_bag_collision_1x3m",
+      "position": [
+        "v",
+        -2450.0,
+        -600.0,
+        325.0
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        -0.7071070075035095,
+        -0.7071070075035095
+      ],
+      "name_id": "dev_bag_collision_1x3m_006"
+    },
+    {
+      "id": 103677,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/dev_tools/level_tools/dev_bag_collision/dev_bag_collision_1x3m",
+      "position": [
+        "v",
+        -2350.0,
+        -575.0,
+        325.0
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        -0.7071070075035095,
+        -0.7071070075035095
+      ],
+      "name_id": "dev_bag_collision_1x3m_007"
+    },
+    {
+      "id": 103678,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/dev_tools/level_tools/dev_bag_collision/dev_bag_collision_1x3m",
+      "position": [
+        "v",
+        -2350.0,
+        -600.0,
+        325.0
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        -0.7071070075035095,
+        -0.7071070075035095
+      ],
+      "name_id": "dev_bag_collision_1x3m_008"
+    },
+    {
+      "id": 103679,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/dev_tools/level_tools/dev_bag_collision/dev_bag_collision_1x3m",
+      "position": [
+        "v",
+        -2450.0,
+        -575.0,
+        625.0
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        -0.7071070075035095,
+        -0.7071070075035095
+      ],
+      "name_id": "dev_bag_collision_1x3m_009"
+    },
+    {
+      "id": 103680,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/dev_tools/level_tools/dev_bag_collision/dev_bag_collision_1x3m",
+      "position": [
+        "v",
+        -2450.0,
+        -600.0,
+        625.0
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        -0.7071070075035095,
+        -0.7071070075035095
+      ],
+      "name_id": "dev_bag_collision_1x3m_010"
+    },
+    {
+      "id": 103681,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/dev_tools/level_tools/dev_bag_collision/dev_bag_collision_1x3m",
+      "position": [
+        "v",
+        -2350.0,
+        -575.0,
+        625.0
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        -0.7071070075035095,
+        -0.7071070075035095
+      ],
+      "name_id": "dev_bag_collision_1x3m_011"
+    },
+    {
+      "id": 103682,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/dev_tools/level_tools/dev_bag_collision/dev_bag_collision_1x3m",
+      "position": [
+        "v",
+        -2350.0,
+        -600.0,
+        625.0
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        -0.7071070075035095,
+        -0.7071070075035095
+      ],
+      "name_id": "dev_bag_collision_1x3m_012"
+    },
+    {
+      "id": 103685,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/dev_tools/level_tools/dev_collision_1m_2_bag",
+      "position": [
+        "v",
+        -234.0,
+        -5831.0,
+        27.398399353027344
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        1.0,
+        -1.1920899822825959e-07
+      ],
+      "name_id": "dev_collision_1m_2_bag_139"
+    },
+    {
+      "id": 103686,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/dev_tools/level_tools/dev_collision_1m_2_bag",
+      "position": [
+        "v",
+        -218.0,
+        -5820.0,
+        27.398399353027344
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        -0.7071070075035095,
+        -0.7071070075035095
+      ],
+      "name_id": "dev_collision_1m_2_bag_140"
+    },
+    {
+      "id": 103687,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/payday2/props/com_prop_election_chair/com_prop_election_chair",
+      "position": [
+        "v",
+        805.0,
+        -2347.0,
+        25.0
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        -2.682209867543861e-07,
+        -1.0
+      ],
+      "name_id": "com_prop_election_chair_011"
+    },
+    {
+      "id": 103690,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/pd2_dlc_pda8/pickups/pda8_interactable_items/pda8_interactable_item_03",
+      "position": [
+        "v",
+        -652.0,
+        -5558.0,
+        130.4459991455078
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "name_id": "pda8_interactable_item_03_001"
+    },
+    {
+      "id": 103694,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/pd2_dlc_pda8/pickups/pda8_interactable_items/pda8_interactable_item_03",
+      "position": [
+        "v",
+        1764.0,
+        -5882.0,
+        -25.0
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        0.9238799810409546,
+        -0.38268399238586426
+      ],
+      "name_id": "pda8_interactable_item_03_002"
+    },
+    {
+      "id": 103695,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/pd2_dlc_pda8/pickups/pda8_interactable_items/pda8_interactable_item_03",
+      "position": [
+        "v",
+        711.0,
+        -2268.0,
+        102.4990005493164
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "name_id": "pda8_interactable_item_03_003"
+    },
+    {
+      "id": 103696,
+      "layer": "world",
+      "kind": "statics",
+      "name": "units/pd2_dlc_pda8/pickups/pda8_interactable_items/pda8_interactable_item_03",
+      "position": [
+        "v",
+        -635.0,
+        -634.0,
+        239.5
+      ],
+      "rotation": [
+        "q",
+        0.0,
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "name_id": "pda8_interactable_item_03_004"
+    }
+  ],
+  "matched_different_ids": [],
+  "mission_class_counts_old": {
+    "ElementToggle": 84,
+    "MissionScriptElement": 273,
+    "ElementAIGraph": 9,
+    "ElementDisableUnit": 33,
+    "ElementSpawnCivilian": 26,
+    "ElementSpecialObjective": 282,
+    "ElementSpecialObjectiveGroup": 13,
+    "ElementSpawnCivilianGroup": 2,
+    "ElementEnemyDummyTrigger": 3,
+    "ElementRandom": 44,
+    "ElementUnitSequence": 67,
+    "ElementNavObstacle": 6,
+    "ElementSpecialObjectiveTrigger": 10,
+    "ElementDialogue": 21,
+    "ElementPlayerStateTrigger": 2,
+    "ElementGlobalEventTrigger": 6,
+    "ElementLogicChance": 6,
+    "ElementPlayerSpawner": 16,
+    "ElementUnitSequenceTrigger": 36,
+    "ElementSpawnEnemyDummy": 64,
+    "ElementSpawnEnemyGroup": 6,
+    "ElementEnemyPreferedAdd": 1,
+    "ElementDifficulty": 7,
+    "ElementActivateScript": 2,
+    "ElementFleePoint": 4,
+    "ElementExecuteInOtherMission": 22,
+    "ElementMissionEnd": 1,
+    "ElementDebug": 44,
+    "ElementAreaTrigger": 37,
+    "ElementWhisperState": 2,
+    "ElementAiGlobalEvent": 1,
+    "ElementSecurityCamera": 36,
+    "ElementLootSecuredTrigger": 7,
+    "ElementObjective": 8,
+    "ElementWaypoint": 3,
+    "ElementCarry": 4,
+    "ElementAwardAchievment": 1,
+    "ElementEndscreenVariant": 2,
+    "ElementPlaySound": 1,
+    "ElementTeammateComment": 1,
+    "ElementOperator": 2,
+    "ElementFilter": 16,
+    "ElementCounter": 9,
+    "ElementEnableUnit": 2,
+    "ElementCounterOperator": 7,
+    "ElementCounterFilter": 4,
+    "ElementMandatoryBags": 1,
+    "ElementAreaMinPoliceForce": 5
+  },
+  "mission_class_counts_new": {
+    "ElementToggle": 91,
+    "MissionScriptElement": 306,
+    "ElementAIGraph": 9,
+    "ElementDisableUnit": 36,
+    "ElementSpawnCivilian": 26,
+    "ElementSpecialObjective": 300,
+    "ElementSpecialObjectiveGroup": 17,
+    "ElementSpawnCivilianGroup": 2,
+    "ElementEnemyDummyTrigger": 9,
+    "ElementRandom": 49,
+    "ElementUnitSequence": 91,
+    "ElementNavObstacle": 7,
+    "ElementSpecialObjectiveTrigger": 14,
+    "ElementDialogue": 22,
+    "ElementPlayerStateTrigger": 2,
+    "ElementGlobalEventTrigger": 10,
+    "ElementLogicChance": 12,
+    "ElementPlayerSpawner": 16,
+    "ElementUnitSequenceTrigger": 38,
+    "ElementSpawnEnemyDummy": 60,
+    "ElementSpawnEnemyGroup": 12,
+    "ElementEnemyPreferedAdd": 2,
+    "ElementDifficulty": 7,
+    "ElementActivateScript": 2,
+    "ElementFleePoint": 4,
+    "ElementExecuteInOtherMission": 24,
+    "ElementMissionEnd": 1,
+    "ElementDebug": 49,
+    "ElementAreaTrigger": 37,
+    "ElementWhisperState": 2,
+    "ElementAiGlobalEvent": 1,
+    "ElementSecurityCamera": 36,
+    "ElementLootSecuredTrigger": 7,
+    "ElementObjective": 8,
+    "ElementWaypoint": 3,
+    "ElementCarry": 4,
+    "ElementAwardAchievment": 1,
+    "ElementEndscreenVariant": 2,
+    "ElementPlaySound": 6,
+    "ElementTeammateComment": 5,
+    "ElementOperator": 2,
+    "ElementFilter": 21,
+    "ElementCounter": 11,
+    "ElementJobStageAlternative": 3,
+    "ElementLogicChanceTrigger": 5,
+    "ElementLogicChanceOperator": 2,
+    "ElementAssetTrigger": 2,
+    "ElementSpawnDeployable": 2,
+    "ElementSpawnGageAssignment": 1,
+    "ElementExperience": 1,
+    "ElementPlayEffect": 1,
+    "ElementEventSideJobAward": 1,
+    "ElementEnableUnit": 2,
+    "ElementCounterOperator": 7,
+    "ElementCounterFilter": 4,
+    "ElementMandatoryBags": 1,
+    "ElementAreaMinPoliceForce": 5
+  },
+  "u2_map_sha256": "23aa0516b83e387fc462c81d4c0131cdc4210968240f38e5805a19d8a94276aa",
+  "modern_archive_sha256": "694be7df9317f39d97bf1deef825614bdedd74c9f4b4cec68b30e39acc791d21",
+  "u2_mission_links": 984,
+  "u2_brush": 502,
+  "u2_wires": 8,
+  "safe_pickup_event_102082": {
+    "u2": "special_event_b",
+    "native": "pku_money",
+    "link": 102084
+  },
+  "old_lighting": {
+    "original_baked": 30,
+    "available_baked": 30,
+    "missing_baked": [],
+    "dome": true,
+    "entries": {
+      "100488": {
+        "size": 33056,
+        "sha256": "88fe2bbaba2dd4f7c940ce7fbc1ab6f601c0cf6f04a549135b3abb7d68d809cc"
+      },
+      "100490": {
+        "size": 33056,
+        "sha256": "1701e4157d2e2f7ef0363a96dce5235066d6e3a335571b2131b99180b2cffb43"
+      },
+      "100534": {
+        "size": 33056,
+        "sha256": "c3532aff5b9231fde36da788e62d72672f48d9b184f287e8dc785e1c01fc8bfa"
+      },
+      "100546": {
+        "size": 33056,
+        "sha256": "292deebf7f7f0ea127bcbb6455d72eba9e12ca86d2639467903816d11ef0d3d0"
+      },
+      "100795": {
+        "size": 33056,
+        "sha256": "917c4d0f8683cc2edbfe8e8ee35b0ac823ca310302d51eb511bfc8de10be1ee5"
+      },
+      "100832": {
+        "size": 33056,
+        "sha256": "93b49b22eb0dc35b0a6a9a045f62180880dce68df4dcfcdba985572cd174b9b2"
+      },
+      "100937": {
+        "size": 33056,
+        "sha256": "ca6a831e23525814690152ff72595b7df85edab76863b181cf21e3469cd9b0f7"
+      },
+      "100998": {
+        "size": 33056,
+        "sha256": "01a1db488a85f7cbb19206f007b284312147de3e63f056f2d5f449b25dba738f"
+      },
+      "101009": {
+        "size": 8480,
+        "sha256": "0fc48e1f28fabf590771bc8a76975c4a81c8cc720314845261bca8de9dd0c6c5"
+      },
+      "101925": {
+        "size": 33056,
+        "sha256": "6dec36f34f7bbeb202344d2590aa9a4b4a05faf7dd3f494a9505e88ab43ddc3d"
+      },
+      "101927": {
+        "size": 8480,
+        "sha256": "35b33004322d30d70b108104699404a91425bae0632824752d58deb2f09db261"
+      },
+      "102016": {
+        "size": 33056,
+        "sha256": "e1b8467bac2d8bd2cbe659458f728ad55d7062ff1ea22945e1a8d6a736d81fbd"
+      },
+      "102017": {
+        "size": 33056,
+        "sha256": "842b6aec316c6b0fe5a551c70281d063e68b5205bc220759f8e0120922737cf6"
+      },
+      "102037": {
+        "size": 33056,
+        "sha256": "11b98d98fc4f37ce3e5054fce51912b6e3a21fcee262cd7c950e3c5c49b822c9"
+      },
+      "102051": {
+        "size": 33056,
+        "sha256": "60607981377926bdbe3d8d8211df3a413301c3623a98c3b4625cb1264fd3aa6d"
+      },
+      "102055": {
+        "size": 33056,
+        "sha256": "3b91a5fdc4039d70101c5ecc3405ee64d3114a553331fb51b6d8737cb7bee5ae"
+      },
+      "102070": {
+        "size": 33056,
+        "sha256": "2ffe508ba6d38d4aa20d1ab6b57e55d52b390ae0f72a385d388fb02863c76d67"
+      },
+      "102073": {
+        "size": 33056,
+        "sha256": "d49a2b39dabd51365d070a7fd11663094596144219b3612734f8701e92014a90"
+      },
+      "102109": {
+        "size": 33056,
+        "sha256": "2da54c894df992490f21a68bdd9718f17ec38b15515221cbe33925e4d13c27da"
+      },
+      "102302": {
+        "size": 33056,
+        "sha256": "ee2b2329a30d5372970f5b1a4cbcc64e22ead2a328d7e41437fed9ec31c59075"
+      },
+      "102374": {
+        "size": 33056,
+        "sha256": "6a6c4c0aeff82fbb50f584e425385b58fab5da5ba6799458e18bbda6b5dd57f8"
+      },
+      "102795": {
+        "size": 33056,
+        "sha256": "8f6f56675300823e797d1a3d44656d24aebf65f6b8a9f1a734aa8016d518ae39"
+      },
+      "102809": {
+        "size": 33056,
+        "sha256": "99408006e5bb8e581cb012da4827f8ee9a4c8032e906481be6196d90b4c62b81"
+      },
+      "102815": {
+        "size": 131360,
+        "sha256": "a15ce3dd6405a60a56c236f5e6f43c208f1a65bb81c31bbc3f184411f125bb9c"
+      },
+      "102998": {
+        "size": 8480,
+        "sha256": "f2b7bc1d4b5f3af4a5c1d06a79f41f7ab52ca9b85191dc48db429ad96053e2d8"
+      },
+      "103023": {
+        "size": 8480,
+        "sha256": "c2120b379955595f93a6de29bc79a4ad24c4658b636a3eade18c26fc421f26fd"
+      },
+      "103271": {
+        "size": 33056,
+        "sha256": "65db44f25782cf55586ef7c381bdb59df63d2b3d31920876902311fc94c53113"
+      },
+      "103432": {
+        "size": 33056,
+        "sha256": "09217a5886fb57114793d61008fb86d22f8225a9d4e9abe2ac65987a2ead5f67"
+      },
+      "103434": {
+        "size": 33056,
+        "sha256": "f18a012c36ee02beb4f8bd0ac9aac14d0f3ca5ae0a20ca3e50551cff59386334"
+      },
+      "103436": {
+        "size": 8480,
+        "sha256": "8e46d7162dfba9669c515b8c263b34cce4f1c5a975f882d0123da9129ecabea3"
+      },
+      "dome_occlusion": {
+        "size": 32896,
+        "sha256": "4870464d23007241f774e503c76b37de31aee03e76ebc42cb56c8d278e07abe4"
+      }
+    }
+  }
+}

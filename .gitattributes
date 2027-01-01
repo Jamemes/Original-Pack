@@ -1,0 +1,6 @@
+# Preserve the exact bytes of native Diesel resource files on Git checkouts.
+assets/bigoil_u2/** -text
+assets/watchdogs_containers_u2/** -text
+assets/watchdogs_wall_u2/** -text
+assets/four_stores_ceiling_u2/** -text
+assets/vlad_geometry_u2/** -text

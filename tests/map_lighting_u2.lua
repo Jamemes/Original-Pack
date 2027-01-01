@@ -172,7 +172,6 @@ local original = {
     {"watchdogs_2", "narratives/h_watchdogs/stage_2"},
     {"firestarter_1", "narratives/h_firestarter/stage_1"},
     {"firestarter_2", "narratives/h_firestarter/stage_2"},
-    {"firestarter_3", "narratives/h_firestarter/stage_3"},
     {"welcome_to_the_jungle_1", "narratives/e_welcome_to_the_jungle/stage_1"},
     {"welcome_to_the_jungle_2", "narratives/e_welcome_to_the_jungle/stage_2"},
     {"ukrainian_job", "narratives/vlad/ukrainian_job"},
@@ -207,6 +206,8 @@ assert(user_grading == "color_user")
 -- reuse an id. Normal loading must reset the old grading policy.
 load_map("watchdogs_1_night", "narratives/h_watchdogs/stage_1", "color_night")
 assert(applied.color_grading_post == user_grading and ctrl._ignore_user_color_grading == false)
+load_map("firestarter_3", "narratives/h_firestarter/stage_3", "color_map")
+assert(applied.color_grading_post == user_grading and ctrl._ignore_user_color_grading == false)
 load_map("branchbank", "custom/branchbank", "color_map")
 assert(applied.color_grading_post == user_grading)
 load_map("election_day_1", "narratives/e_election_day/stage_1", "color_new")
@@ -222,4 +223,4 @@ load_map("branchbank", "narratives/h_firestarter/stage_3", "color_map")
 assert(applied.color_grading_post == user_grading and ctrl._ignore_user_color_grading == false)
 editor = false
 assert(world_definition:make_unit({name = "units/payday2/characters/ene_spook_1/ene_spook_1"}) == "units/payday2/characters/ene_swat_1/ene_swat_1")
-print("PASS classic world grading selection, native environment and HDR, 26 original stage ids, later maps, editor, menu and no-cloaker hook")
+print("PASS classic world grading selection, native environment and HDR, 25 original stage ids, later maps, editor, menu and no-cloaker hook")

@@ -157,6 +157,7 @@ jobs.watchdogs_wrapper.job_wrapper={"watchdogs","watchdogs_night"}
 jobs.watchdogs_wrapper.variation_wrapper={{id="watchdogs_wrapper"},{id="watchdogs"},{id="watchdogs_night"}}
 jobs.watchdogs_wrapper.chain={{}}
 jobs.watchdogs.chain={{level_id="watchdogs_1"},{level_id="watchdogs_2"}}
+jobs.watchdogs_night.chain={{level_id="watchdogs_1_night"},{level_id="watchdogs_2_day"}}
 jobs.watchdogs.wrapped_to_job="watchdogs_wrapper"
 jobs.hox_wrapper.variation_wrapper={{id="hox"}}
 jobs.hox_wrapper.chain={{}}
@@ -314,6 +315,8 @@ assert(n.jobs["deep"].jc==80); assert(n.jobs["deep"]._u2_unlock_level==90)
 assert(n.jobs["auc"].jc==80); assert(n.jobs["auc"]._u2_unlock_level==90)
 assert(n.jobs.watchdogs_wrapper.jc==40)
 assert(n.jobs.watchdogs_night.jc==40)
+assert(n.jobs.watchdogs_night.chain[1].level_id=="watchdogs_1" and n.jobs.watchdogs_night.chain[2].level_id=="watchdogs_2")
+assert(n.jobs.watchdogs_night.chain~=n.jobs.watchdogs.chain)
 assert(n.jobs.welcome_to_the_jungle_wrapper_prof.jc==70)
 local max={50,70,80,90,100,100,100,100,100,100}
 for i=1,10 do assert(n.STARS[i].jcs[1]==max[i]);assert(n.INFAMY_STARS[i].jcs[1]==max[i]);assert(n:get_jcs_from_stars(i,true)[1]==max[i]) end
@@ -330,6 +333,53 @@ assert(not n:is_job_locked("deep"))
 lvl=0
 assert(n:is_job_locked("deep"))
 assert(n:is_job_locked("native_locked"))
+-- A native multiplayer search or join checks this same engine method.
+-- Host progression must not become a remote lobby restriction (native
+-- refusal 5 is displayed as "not available in VR").
+tweak_data={narrative=n}
+local now_joining=true
+local function actual_native_check(self, friends, room, attrs, invite)
+ local nums=attrs.numbers or attrs
+ if nums[6]==0 and nums[4]~=1 then return false,1 end
+ if lvl<nums[7] then return false,3 end
+ if nums[3]==3 and not invite then return false,2 end
+ if n:is_job_locked(room.job) then return false,5 end
+ return true,nil,"native_tail"
+end
+NetworkMatchMaking={is_server_ok=actual_native_check}
+NetworkMatchMakingSTEAM={is_server_ok=actual_native_check}
+NetworkMatchMakingEPIC={is_server_ok=actual_native_check}
+dofile("hooks/difficulties/matchmaking.lua")
+dofile("hooks/difficulties/matchmakingsteam.lua")
+dofile("hooks/difficulties/matchmakingepic.lua")
+local nums={1,2,1,3,1,1,0}
+for _,cls in ipairs({NetworkMatchMaking,NetworkMatchMakingSTEAM,NetworkMatchMakingEPIC}) do
+ local attrs=cls==NetworkMatchMaking and nums or {numbers=nums}
+ -- New low-level player entering or returning to a later host.
+ local yes,why,tail=cls:is_server_ok(false,{job="deep"},attrs,false)
+ assert(yes and why==nil and tail=="native_tail")
+ assert(n:is_job_locked("deep") and n._u2_remote_lobby_check==nil)
+ -- Real native restrictions remain active.
+ local ok,reason=cls:is_server_ok(false,{job="native_locked"},attrs,false)
+ assert(not ok and reason==5)
+ nums[7]=10;ok,reason=cls:is_server_ok(false,{job="deep"},attrs,true)
+ assert(not ok and reason==3);nums[7]=0
+ nums[6]=0;ok,reason=cls:is_server_ok(false,{job="deep"},attrs,true)
+ assert(not ok and reason==1);nums[6]=1
+ nums[3]=3;ok,reason=cls:is_server_ok(false,{job="deep"},attrs,false)
+ assert(not ok and reason==2);nums[3]=1
+ nums[2]=7;ok,reason=cls:is_server_ok(false,{job="deep"},attrs,true)
+ assert(not ok and reason==1);nums[2]=2
+end
+local pcall_ok=pcall(function()
+ n:u2_with_remote_lobby_check(function()
+  assert(not n:is_job_locked("deep"))
+  n:u2_with_remote_lobby_check(function() error("native failure") end)
+ end)
+end)
+assert(not pcall_ok and n._u2_remote_lobby_check==nil and n:is_job_locked("deep"))
+print("PASS remote rejoin bypass only for U2 hosting level lock, native VR/reputation/private/drop-in/difficulty guards and scoped cleanup")
+
 assert(#n:u2_display_job_chain("watchdogs_wrapper")==2)
 assert(#n:u2_display_job_chain("hox_wrapper")==2)
 assert(#n:u2_display_job_chain("tag_wrapper")==1)

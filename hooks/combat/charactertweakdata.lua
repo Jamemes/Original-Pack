@@ -74,6 +74,30 @@ local function apply(self)
    end
   end
  end
+ -- Mission bosses, the event boss and the Phalanx commander are distinct
+ -- from regular tanks and Phalanx shield guards. Derive HP from the restored
+ -- U2 green tank after the normal profile pass, not from the U13 Saiga instance.
+ local boss_ids = {
+  "triad_boss", "deep_boss", "snowman_boss", "piggydozer",
+  "mobster_boss", "biker_boss", "chavez_boss", "hector_boss",
+  "hector_boss_no_armor", "drug_lord_boss", "drug_lord_boss_stealth",
+  "auctioneer_boss", "phalanx_vip"
+ }
+ local tank = self.tank
+ if tank and type(tank.HEALTH_INIT) == "number" then
+  for _,id in ipairs(boss_ids) do
+   local boss = self[id]
+   if boss and type(boss.HEALTH_INIT) == "number" then
+    local snapshot = self._u2_combat_restore[id] or {}
+    self._u2_combat_restore[id] = snapshot
+    snapshot.HEALTH_INIT = snapshot.HEALTH_INIT or {boss.HEALTH_INIT}
+    snapshot.player_health_scaling_mul = snapshot.player_health_scaling_mul or {boss.player_health_scaling_mul}
+    boss.HEALTH_INIT = tank.HEALTH_INIT / 2
+    -- Do not let the event bosses' per-player scaling invalidate the ratio.
+    boss.player_health_scaling_mul = nil
+   end
+  end
+ end
 end
 -- Apply after init as well: pre-hooks restore native state before any subsequent difficulty setter.
 Hooks:PreHook(CharacterTweakData,"init","U2CombatResetOnInit",function(self)

@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<unit type="ind" slot="1">
+  <object file="units/world/props/desert/des_prop_str_electric_pole/op_u2_des_prop_str_electric_pole" />
+  <extensions>
+    <extension name="unit_data" class="ScriptUnitData" />
+  </extensions>
+</unit>

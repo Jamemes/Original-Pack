@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<unit type="ind" slot="1">
+    <object file="units/payday2/props/ind_ext_junkyard_blend/ind_ext_junkyard_ground" />
+    <extensions>
+        <extension class="ScriptUnitData" name="unit_data" />
+    </extensions>
+</unit>

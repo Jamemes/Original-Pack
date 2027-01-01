@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<materials version="3">
+	<material name="surv01_props_stove" render_template="generic:DIFFUSE_TEXTURE:NORMALMAP" version="2">
+        <variable value="0" type="scalar" name="specular_power" />
+        <diffuse_texture file="units/world/props/survivalist/stove/originalpack_u2_stove_df" />
+        <bump_normal_texture file="units/world/props/survivalist/stove/originalpack_u2_stove_nm" />
+    </material>
+</materials>

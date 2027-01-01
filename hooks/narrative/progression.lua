@@ -212,6 +212,25 @@ Hooks:PostHook(NarrativeTweakData, "init", "OriginalPackUpdate2NarrativeProgress
 		end
 	end
 
+	-- Preserve historical time of day without removing modern job indices.
+	local function canonical_chain(base, variant, first, second)
+		local normal, alternate = self.jobs[base], self.jobs[variant]
+		local chain = normal and normal.chain
+		if alternate and chain and #chain == 2 and chain[1].level_id == first
+			and chain[2].level_id == second then
+			local restored = {}
+			for i, stage in ipairs(chain) do
+				local row = {}
+				for k,v in pairs(stage) do row[k]=v end
+				restored[i]=row
+			end
+			alternate.chain = restored
+		end
+	end
+	canonical_chain("watchdogs","watchdogs_night","watchdogs_1","watchdogs_2")
+	canonical_chain("welcome_to_the_jungle","welcome_to_the_jungle_night","welcome_to_the_jungle_1","welcome_to_the_jungle_2")
+	canonical_chain("welcome_to_the_jungle_prof","welcome_to_the_jungle_night_prof","welcome_to_the_jungle_1","welcome_to_the_jungle_2")
+
 	for level, tier in pairs(later_tiers) do
 		for id, jc in pairs(tier) do
 			local job = self.jobs[id]
@@ -280,12 +299,31 @@ function NarrativeTweakData:is_job_locked(job_id)
 	if old_is_job_locked and old_is_job_locked(self, job_id) then
 		return true
 	end
-	-- Preserve native start-up and matchmaking; only test the player's level once loaded.
+	-- The U2 unlock is for choosing/hosting a contract, never for joining
+	-- an existing host's lobby. The native lock above still applies (e.g. VR).
+	if self._u2_remote_lobby_check then
+		return false
+	end
 	local experience = managers and managers.experience
 	if not experience or not experience.current_level then
 		return false
 	end
 	return normalized_level(experience:current_level()) < self:u2_job_unlock_level(job_id)
+end
+
+-- Native is_server_ok is synchronous. Scope the hosting-only lock bypass
+-- to its remote-lobby check; restore the flag even on errors/nested calls.
+-- Preserve nil/trailing return values and native refusal error codes.
+local function pack_results(...)
+	return {n=select("#",...), ...}
+end
+function NarrativeTweakData:u2_with_remote_lobby_check(fn, ...)
+	local previous = self._u2_remote_lobby_check
+	self._u2_remote_lobby_check = true
+	local result = pack_results(pcall(fn, ...))
+	self._u2_remote_lobby_check = previous
+	if not result[1] then error(result[2], 0) end
+	return (unpack or table.unpack)(result, 2, result.n)
 end
 
 -- Restore active historical Pro Jobs after applying the original JC curve.

@@ -2,13 +2,35 @@
 
 This working branch is based directly on the repository's `Update_2` branch, not on the experimental `PAYDAY2_Update2_Recreation 0.7.x` packages.
 
+
+## 0.1.44-dev — Firestarter test
+
+See [FIRESTARTER_U2_RU.md](FIRESTARTER_U2_RU.md) for clean installation on 0.1.43, authentic map-data audit, native lighting installer and game validation.
+
+## 0.1.43-dev | Тестовая сборка
+
+Установка и проверка карт описаны в MAP_RESTORATION_ASSETS.md. Закрой игру, перенеси старую папку мода за пределы mods и установи архив коммита как mods/Original-Pack. Если устанавливал 0.1.41 или 0.1.42 с отдельной папкой assets/mod_overrides/Original-Pack-U2-Lobby, перенеси именно эту папку за пределы mod_overrides. Отдельный установщик анимаций больше не нужен.
+
+- Анимации лобби возвращены к 0.1.22-dev: четыре оригинальных клипа x64 загружаются автоматически через Wren SuperBLT, порядок поз соответствует исходным слотам 1–4. Не копируй старые x32-файлы или второй набор анимаций в mod_overrides. При вылете создай пустой disable_lobby_animations.txt в корне мода и перезапусти игру для проверки.
+- Ёлкой управляет штатное сезонное событие. На чёрном экране перед ограблением проверь повторный запуск на Hard, Very Hard и Overkill. Должны появляться 1, 2 и 3 черепа соответственно. На Normal их нет по правилам U2.
+- Для строк чата с кириллицей используется ванильный pd2_small_font без обводки; кегль автоматически сравнивается с классической латиницей по одинаковым по форме прописным буквам. Проверь имена, ввод и вставку текста с Ё и ё.
+- На «Мастерской Санты» проверяй волны на стороне хоста. Для проверки DLC после загрузки профиля осмотри маску, её материалы и установленные обвесы. Если античит сработает снова, сохрани строки лога SuperBLT с [Original Pack U2] Anticheat reason= и [Original Pack U2] Outfit. Эти записи не содержат имён или идентификаторов игроков.
+- В Four Stores в логе должны появиться записи Four Stores ATM с поворотами 90 и −90. На карте с современной расстановкой проверяется ещё и близость банкомата к позиции U2, если изменился его ID.
+- В WEAPONS_U2.csv указаны базовый магазин, общий запас с магазином, интервал выстрела в секундах, урон во внутренних единицах, разброс, отдача, подавление и число лучей. Диапазоны pickup даны до округления. Колонки с суффиксом skill учитывают множитель 1,75. Для каждого неполного оружия игра отдельно округляет случайное значение до ближайшего целого, затем ограничивает его свободным местом. У пилы оба предела равны нулю. Как и в U2, коробка может потратиться при нулевой прибавке. Специальные выдачи фиксированного количества остаются штатными.
+- Для повторения сверки запусти из каталога мода `luajit tests/weapons_reference_u2.lua /path/to/U2/lua /path/to/250.1`. Обе папки должны содержать lib. Проверка использует исходные инициализаторы и функции Lua с заменой вызовов движка тестовыми функциями. Проверка запуска, отрисовки, физики и сетевой игры проводится в PAYDAY 2 отдельно.
+
 ## Base
 
 - Base branch: `Update_2`
 - Base commit: `c16b8caa39b8d931fd4d4c723053f1ad22b9fa8f`
 - Compatibility audit target: PAYDAY 2 LuaJIT Complete `250.1`, commit `f5715bdb25303d18d08fe1d1a5e0f0d8b959fde6`
-- Release and auto-update branch: `Update_2`
-- Development branch: `Update_2-250.1-Recreation`
+- Release branch: `Update_2`
+- Development/testing branch: `Update_2-250.1-Recreation`
+- Public auto-update metadata: `legacy_meta/meta.json`
+
+**Release policy:** Changes remain in the development branch until James explicitly approves publication. The test manifest has no automatic updater. For each approved release restore the update identifier `og_pack_update_2` and publish the tested version to `Update_2`; set the public metadata download URL and patchnotes URL to the exact approved commit SHA, never an unpinned branch archive. The legacy entry is independent and must remain unchanged.
+
+Current approved download: [0.1.22-dev](https://github.com/Jamemes/Original-Pack/archive/1b4694dc32b7ca0ce9cd27896fe88561d9f339b1.zip).
 - [Player-facing changelog](RELEASE_NOTES.md)
 
 The source branch already contains the Update 2 gameplay/UI port, its own `mod.txt`, the integrated BlackMarket GUI, the old skill tree, Crime.net/contract/briefing interfaces, card-drop mask logic, equipment restrictions, and a compatibility report. Keep these files as the baseline; do not overlay the earlier experimental bootstrap/legacy UI dispatcher.
@@ -50,7 +72,7 @@ No fixed slot 90 allocation was found in the indexed public Lua source audit. Th
 ## Installation
 
 1. Remove older experimental folders named `PAYDAY2_Update2_Recreation` from `PAYDAY 2/mods/`.
-2. Download this branch as a ZIP and extract its contents as one folder under `PAYDAY 2/mods/`.
+2. For normal play download the pinned approved release above. Use a commit-pinned test archive only when explicitly testing. Extract its contents as one folder under `PAYDAY 2/mods/`.
 3. Confirm that the extracted folder contains `mod.txt` at its root.
 4. Start the game and check `mods/logs` / `mods/log.txt` for the matchmaking-key diagnostics.
 
@@ -151,8 +173,82 @@ The game/BLT Lua loader may execute `dofile` without returning the chunk's value
 - If the startup issue persists, find lines beginning `[OriginalPack U2 notice]` in the BLT log and note the contract/map. At most eight genuine positive masked stealth observations per mission are logged with actual distance and effective range, so a real observation can be distinguished from a stray icon.
 - Validation: all 32 standalone Lua suites and 154 Lua syntax checks pass, including `tests/modworkshop_menu.lua`, `tests/u2_notice_range.lua` and the expanded `tests/visibility.lua`. The superseded BLT normalizer/test from 0.1.12 has been removed. An actual 250.1 game session is still required.
 
-## Original lobby animation assets (0.1.22-dev)
+## Original lobby animation assets (0.1.43-dev, test)
 
-The four supplied Update 2 compressed 32-bit `criminal_idle_1.animation` through `criminal_idle_4.animation` streams remain unchanged under `assets/anims/shared/special/` as conversion sources. **Do not load those files on the 64-bit game.** The 0.1.21 startup crash occurred while loading packages because legacy records used 32-bit pointers and a compressed envelope. The early SuperBLT Wren asset hook now registers only the raw Diesel 3.0 x64 versions stored under `assets/x64/anims/shared/special/`. Their durations, names, flags, events, position and rotation keyframe bytes match the originals. The conversion script is based on the MIT-licensed [PD2 x64 Converter animation layout](https://github.com/perry519/pd2-x64-converter/blob/7e65b26a8dba917c34281fb066f192d19190d1ea/crates/pd2-x64-converter-core/src/assets/animation.rs); the license is included under `tools/third_party/`.
+Restore the exact first x64-compatible lobby implementation from commit `2f901845c12452484ff9e07246d4f0e6cbff5efe` (0.1.22-dev): native peer-slot idle selection and early SuperBLT Wren registration of the four converted files. All original and converted animation bytes match that commit. No forced foreground pose, remapping, or separate native override installer is needed.
 
-Restart the entire game after installing. In the SuperBLT log, `[OriginalPack U2] Registered four converted x64 lobby animation overrides` confirms registration, not live playback. If the 64-bit game still fails to launch, create an empty file named `disable_lobby_animations.txt` in the mod's root folder and restart. This skips all four overrides and leaves the stable classic pose-selection code in place. The same fallback applies if any converted file is missing. Remove the marker to re-enable the converted animations. No saves are touched.
+Before upgrading from 0.1.41/42, move `assets/mod_overrides/Original-Pack-U2-Lobby` outside mod_overrides and install a clean mod folder (without the old disable marker). A full restart is required. The original loader still falls back if any converted file is missing or `disable_lobby_animations.txt` is present. The log reports four registered x64 overrides, not confirmed playback.
+
+## Map cleanup (0.1.23-dev)
+
+The exact collectible unit IDs are sourced from the 250.1 Gage assignment definitions and [PAYDAY 2 Hashlist](https://github.com/Luffyyy/PAYDAY-2-Hashlist/tree/b3323d56ed5cc399687f05bfcf5f4741ea589c40): eight anniversary statues (including their shared asset), four Gungeon figures, twelve Tango key/case names and five Gage packages. No broad substring filter is used. Static/delayed map units and dynamic mission and sequence spawns are covered. Gage packages and pickup bonuses are disabled without altering saved progression. Before Meltdown, automatic enemy turrets are blocked before spawning; from Meltdown onwards their native spawn routes are retained and durability is adjusted. Special AA/manned objective turrets, ordinary vans, and player sentries are unaffected. Native ATM ECM icon/prompt activation is blocked only for the ATM-specific interaction. Live map and multiplayer testing remain pending.
+
+## Call timing and blackscreen artwork
+
+Comparison of Update 2 (`2090684dc27796d60f023a2ddd7d9ef0c1bb120b`) against 250.1 (`f5715bdb25303d18d08fe1d1a5e0f0d8b959fde6`):
+- CivilianLogicIdle assigns a 20–30 second earliest-call time in the delayed-alert callback. CivilianLogicFlee schedules the first call attempt at the later of that time or 1–10 seconds after entering flee, and repeats attempts after 15–20 seconds.
+- CopLogicArrest uses the same 2–2.5 second next-action delay, and CopLogicBase checks a 6-second loss-of-verification threshold.
+- Both call animations (`arrest_call`, `cmf_so_call_police`) invoke `CopMovement:anim_clbk_police_called` at an animation-authored event; successful calls schedule the weapons-hot transition after 2 seconds, unless the heist raises the alarm by another path. Newer level-specific eligibility and HUD status are kept. No confirmed numeric call duration difference is present in the Lua sources. Actual callback timing needs either the original animation/state machine data or host-side timing logs.
+- The black intro reads the supplied 64×64 skull alpha mask once and uses GUI polygons on each new panel. If decoding or polygon creation fails, it uses the native atlas. Check the intro skulls log for U2 or atlas.
+
+## Classic player dodge and hit interval (0.1.26-dev, test)
+
+Compared the original Update 2 PlayerDamage / PlayerTweakData / UpgradesTweakData at `2090684dc27796d60f023a2ddd7d9ef0c1bb120b` with 250.1 at `f5715bdb25303d18d08fe1d1a5e0f0d8b959fde6`. The existing independent dodge rolls are correct: 5% or 15% passive and a separate 25% sprint roll, for 28.75% or 36.25% combined while sprinting. Armor contributes no penalty. Unlike modern dodge, a successful dodge does not modify the damage interval. The remaining modern interval behavior has been replaced by the U2 0.35-second interval, strict previous-damage comparison, and bookkeeping based on the actual armor and health lost. The interval starts only after an accepted hit; a suppression-rejected hit does not start it. This is a historical behavior port, not a guarantee of increased survivability. Modern mission safety checks and explicit special-attack compatibility remain. Run `tests/player_dodge_u2.lua` for mocked entry-point regressions; in-game validation remains pending.
+
+## Grenade crate purchase removal (0.1.26-dev, test)
+
+The exact modern mission asset and preplanning type is `grenade_crate`. Its stage list is emptied before mission assets are generated; the direct and synchronized purchase paths reject that ID. Preplanning points remove only that allowed type before registration, keeping other types (including shared ammo/doctor bag points), all native definitions and mission elements intact. Stale reservations and retry purchases are filtered. Other mission-scripted equipment is not removed.
+
+## Preplanning in the classic briefing (0.1.27-dev, test)
+
+On contracts with a native preplanning map, an additional PREPLANNING tab appears alongside the existing classic tabs. Select it and click the localized open-planning button (or confirm with a controller); the native planning interface opens after its textures are ready. The player is marked not ready before opening, and the briefing releases its texture references on close. Returning uses the native menu stack and retains the existing classic loadout and asset tabs. The grenade crate remains excluded. Normal contracts without planning data retain their original tab layout.
+
+## Original multiplayer roster (0.1.28-dev, test)
+
+The original AI-only roster restriction did not cover the native host join allocator. Both native lobby and in-progress join states call `BaseNetworkSession:check_peer_preferred_character`; this now filters preferences and fallback selection to the original four internal names (`russian`, `german`, `spanish`, `american`). Human peer reservations are excluded even before their units spawn; bots remain available for native drop-in replacement. At the host peer-add boundary no fifth or duplicate human identity can be assigned. Later saved character preferences and character cycling are filtered while all native definitions, assets, protocol fields and mask inventory remain intact. The modern tutorial's scripted Dallas assignment is preserved.
+
+## Strict original playable roster (0.1.30-dev, test)
+
+The standard character enumeration now returns only Dallas, Wolf, Chains and Hoxton, while modern character and mask definitions remain available for map scripting. Native join requests advertise every original name after the user's saved priorities, so a legacy host using the native preference allocator picks another original rather than a random later character if Dallas is occupied. Host-assigned characters are checked at client join, handshake and unit synchronization. If a host sends non-original characters, the client refuses the join or disconnects using the native path; it does not locally remap a networked unit. Install the same test build on every participant and restart the game. If a join fails, the `[OriginalPack U2 roster]` BLT lines on host and client identify the assigned characters and incompatible reply. No matchmaking-key, save-slot or protocol change.
+
+## Later-heist economy (0.1.31-dev, test)
+
+Later loot categories have explicit prices comparable to historical Update 2 bags, replacing the previous blanket 30% multiplier on later native prices. Later loose cash and valuables also use fixed U2-scale values rather than modern difficulty jackpots. The 70 later standard contracts continue to use classic JC-based stage and job rewards, with wrapper-aware day counts; no new cap on secured loot, mission objective changes, or late-game progression changes. See [ECONOMY_AUDIT.md](ECONOMY_AUDIT.md) for each bag base value and all later-contract quotes. Values for post-U2 content are balance choices, not historical prices; live map loot quantities and runtime testing remain pending.
+
+## Remote rejoin and native card atlas (0.1.32-dev, test)
+
+The added U2 hosting unlock mistakenly reached native Steam `is_server_ok`, whose error code 5 shows the heist-locked/VR dialog. Native remote lobby and join confirmation checks now temporarily ignore only the U2 hosting unlock, while preserving genuine native locks, the host's reputation limit, permissions, drop-in policy and supported difficulty checks. Crime.NET's locally hosted contracts still unlock by level. A real multiplayer rejoin should be tested with the same build on all machines.
+
+The earlier distinct custom card-back texture depended on late Lua DB registration. The supplied modern 1024×512 DXT5 atlas now contains the original 128×180 back copied directly at the compressed block level. Other bytes (including the cosmetic face at x=768, y=180) are unchanged. The early Wren loader overrides the existing `guis/textures/pd2/lootscreen/loot_cards` identity; the native loot-screen code uses it without creating a late texture ID. Check the startup log for `[OriginalPack U2] Registered merged native loot card atlas`. As of 0.1.36-dev native card art is the default; see native asset startup isolation below. The previous explicit-disable marker continues to take precedence. The lobby animation disable marker is independent. Reproduce the merge using `tools/merge_classic_card_back.py` and the original and modern DDS inputs.
+
+## Teammate HUD and modern challenges (0.1.33-dev, test)
+
+The native gear-show function explicitly re-enabled grenade widgets after mask-on or drop-in, so the classic HUD now hides them again after native state/equipment updates. The waiting-for-player throwable widget is also hidden. Floating human player labels use the exact original NAME [LEVEL] format and omit the later Infamy badge; briefing and card-drop labels retain their historical round parentheses. Challenge, daily/trophy and side-job progress and rewards are disabled at their managers, as are challenge-specific popups. Ordinary Steam achievements, saved data and mission rewards remain intact.
+
+On Rats day 2, the original suspicious reaction no longer requires a cool gangster for a verified mask-off player, while retaining native orientation, state changes and network suspicion synchronization. Build 0.1.37 integrates the supplied Update 2 world data. See [MAP_RESTORATION_ASSETS.md](MAP_RESTORATION_ASSETS.md) for installation, validation and remaining differences.
+
+## Original in-game chat (0.1.48-dev, test)
+
+Latin-only rows retain the historical 14-unit HUDChat font and layout. Any row containing Cyrillic (including mixed nick/message text) uses the actual native 250.1 HUD chat multifont, without custom black outline or shadow copies. The same rule applies to input and the SAY label. Independent temporary engine text probes compare like-shaped Latin/Cyrillic capital glyph bounding boxes at the fonts' own nominal sizes, use calibrated height when width/height metrics are coherent, and retain scaled vanilla nominal size if the measurements are invalid or implausible. No extra font or texture resources. UTF-8, peer colors, wrapping, scrolling, input and caret selection are retained. The visual match itself must be checked in game; the log includes only font sizes and static sample metrics, never chat content.
+
+## Seasonal menu (0.1.39-dev)
+
+The menu again uses native event setup and cleanup, including the Christmas tree when the event is active.
+
+## Native asset startup isolation (0.1.36-dev, test)
+
+The user requested restoring the original working 0.1.22 animation loader. The four animation hooks are enabled by default again; the later card atlas hook remains opt-in. The earlier native async error did not identify the responsible asset. If it recurs, create `disable_lobby_animations.txt` in the mod root and fully restart. Do not enable the card atlas hook while isolating startup failures.
+
+## Preplanning-only assets in the classic briefing (0.1.37-dev, test)
+
+Some modern stages have no entries in MissionAssetsManager because their assets are registered as mission elements in PrePlanningManager. The ASSETS tab now shows a compact preview of those registered enabled types and opens the native planning screen using its existing shared texture lifecycle. The map remains responsible for purchase cost, budget, player votes and position choice. Ordinary assets continue to use the classic asset list and purchase system; no map resources are changed.
+
+## Classic police hostage cap (0.1.38-dev, test)
+
+Update 2's CopLogicIdle.on_intimidated gates new police surrender on `police_hostage_count() < 1` before checking the aggressor's skill. The recreation restores that exact police-only, team-wide cap at the native GroupAIStateBase predicate. The modern surrender state accounts for a hostage immediately, so its slot is reserved while the animation proceeds and released through normal death, escape, trade or conversion. Civilians and existing converted cops do not consume the slot. Native network synchronization and skill checks are unchanged.
+
+## Local checks for 0.1.39-dev
+
+Run `luajit tests/santa_reference.lua /path/to/250.1` and `luajit tests/ownership_reference.lua /path/to/250.1` from the mod folder. The former uses native AI table initialization with the Santa's Workshop level settings. The latter uses 250.1 mask and package definitions and simulated entitlements. Use `texlua tests/four_stores_atm.lua` for both placement records. These tests cannot confirm game rendering, physical spawns or live platform ownership responses.
+
+**0.1.55-dev test:** Firestarter day 3 and standalone Bank Heist variants use the visually confirmed native-layer reconstruction. The verified bank ceiling model is registered directly from the mod via native DB:create_entry; remove the old native bank-ceiling mod_overrides folder. See FIRESTARTER_U2_RU.md.

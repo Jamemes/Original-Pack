@@ -1,48 +1,7 @@
--- Use the user's original Update 2 atlas ONLY for the back and its glow.
--- Never replace the native loot_cards DB entry: the modern cosmetic card
--- is at x=768, outside the old 512x512 texture.
-local classic_back_path = "guis/textures/pd2/lootscreen/originalpack_u2_card_back"
-local classic_back_asset = "assets/" .. classic_back_path .. ".texture"
-local classic_back_registered = false
-local classic_back_warned = false
-
-local function ensure_classic_back()
-    if classic_back_registered then return true end
-    if not DB or not DB.create_entry or not ModPath then return false end
-    local texture_type, texture_id = Idstring("texture"), Idstring(classic_back_path)
-    local ok, available = pcall(function()
-        if not DB:has(texture_type, texture_id) then
-            DB:create_entry(texture_type, texture_id, ModPath .. classic_back_asset)
-        end
-        if not DB:has(texture_type, texture_id) then return false end
-        if TextureCache and TextureCache.retrieve then
-            TextureCache:retrieve(texture_id, "NORMAL")
-        end
-        return true
-    end)
-    classic_back_registered = ok and available == true
-    if log then
-        if classic_back_registered then
-            log("[OriginalPack U2] classic card back texture loaded")
-        elseif not classic_back_warned then
-            classic_back_warned = true
-            log("[OriginalPack U2] classic card back unavailable; using native cards")
-        end
-    end
-    return classic_back_registered
-end
-
--- Native init calls create_peer for every player. It uses these two fields
--- exclusively for the downcard and its backing glow, not the revealed upcard.
-local native_create_peer = HUDLootScreen.create_peer
-function HUDLootScreen:create_peer(peers_panel, peer_id, ...)
-    if ensure_classic_back() then
-        self._downcard_icon_path = classic_back_path
-        self._downcard_texture_rect = {0, 0, 128, 180}
-    end
-    return native_create_peer(self, peers_panel, peer_id, ...)
-end
-
+-- The original card back is available in a complete modern-sized atlas.
+-- The Wren asset override is disabled by default for async-loader safety. Native HUDLootScreen
+-- initializes its own downcard/texture rect; no late DB entry or texture
+-- cache request can leave it using an unloaded custom texture ID.
 -- Keep native asynchronous multiplayer reward state; adapt classic reward faces.
 local classic_face = {
     masks = "upcard_mask", materials = "upcard_mask", colors = "upcard_mask",

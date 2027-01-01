@@ -17,13 +17,18 @@ local function enemy()
  return {HEALTH_INIT=99,damage={hurt_severity={fire={modern=true}},modern_field=17},weapon={is_pistol=deep(native),is_rifle=deep(native),is_smg=deep(native),is_shotgun_pump=deep(native),is_shotgun_mag=deep(native),is_revolver=deep(native),is_sniper=deep(native)},modern_field=123}
 end
 local classic={"security","cop","fbi","swat","heavy_swat","fbi_swat","fbi_heavy_swat","shield","tank","taser","sniper","gangster","biker","biker_escape"}
+local bosses={"triad_boss","deep_boss","snowman_boss","piggydozer","mobster_boss","biker_boss","chavez_boss","hector_boss","hector_boss_no_armor","drug_lord_boss","drug_lord_boss_stealth","auctioneer_boss","phalanx_vip"}
 CharacterTweakData={init=function(self)
  for _,id in ipairs(classic) do self[id]=enemy() end
  self.medic=enemy()
+ self.phalanx_minion=enemy();self.captain=enemy();self.tank_mini=enemy()
+ for _,id in ipairs(bosses) do
+  self[id]=enemy();self[id].HEALTH_INIT=500;self[id].player_health_scaling_mul=1.5;self[id].headshot_dmg_mul=2
+ end
 end}
 local native_count=0
 for _,method in ipairs({"_set_easy","_set_normal","_set_hard","_set_overkill","_set_overkill_145","_set_easy_wish","_set_overkill_290","_set_sm_wish"}) do
- CharacterTweakData[method]=function(self)assert(#self.cop.weapon.is_rifle.FALLOFF==5);self.cop.HEALTH_INIT=111;native_count=native_count+1 end
+ CharacterTweakData[method]=function(self)assert(#self.cop.weapon.is_rifle.FALLOFF==5);self.cop.HEALTH_INIT=111; for _,id in ipairs(bosses) do self[id].HEALTH_INIT = 700; self[id].player_health_scaling_mul=1.25 end;native_count=native_count+1 end
 end
 assert(loadfile("hooks/combat/charactertweakdata.lua"))()
 local chars=setmetatable({},{__index=CharacterTweakData})
@@ -76,5 +81,14 @@ test("equipped classic NPC weapon uses per-weapon original combat data locally",
  assert(common.char_tweak==orig and action.chosen.FALLOFF.normalized)
  assert(action.chosen.FALLOFF[1].r==orig._u2_weapon_rows.m4.FALLOFF[1].r)
  assert(action:on_inventory_event("equip")=="native" and common.char_tweak==orig)
+end)
+test("all mission/event bosses and Winters have half green tank HP, no player scaling",function()
+ for _,id in ipairs(bosses) do
+  assert(chars[id].HEALTH_INIT==chars.tank.HEALTH_INIT/2 and chars[id].HEALTH_INIT==62.5,id)
+  assert(chars[id].player_health_scaling_mul==nil and chars[id].headshot_dmg_mul==2,id)
+ end
+ assert(chars.phalanx_minion.HEALTH_INIT==99 and chars.captain.HEALTH_INIT==99 and chars.tank_mini.HEALTH_INIT==99)
+ chars:_set_overkill()
+ for _,id in ipairs(bosses) do assert(chars[id].HEALTH_INIT==62.5 and chars[id].player_health_scaling_mul==nil,id) end
 end)
 print(count.." combat data regressions passed")

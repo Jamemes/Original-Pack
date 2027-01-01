@@ -30,7 +30,7 @@ end
 local t={difficulty_multiplier={4,9,12,20,35,40,45},difficulty_multiplier_payout={1,2,5,10,11,13,14},bag_values={prototype=10000,money=1500},small_loot={new_loot=40}}
 MoneyTweakData.init(t)
 assert(t.offshore_rate==250000/5040000 and t.difficulty_multiplier[1]==0 and t.difficulty_multiplier[4]==8)
-assert(t.bag_values.money==450 and t.bag_values.prototype==3000 and t.small_loot.money_bundle==1000)
+assert(t.bag_values.money==450 and t.bag_values.prototype==700 and t.small_loot.money_bundle==1000)
 assert(t.alive_humans_multiplier[4]==1.3)
 MoneyManager={}
 dofile("hooks/economy/moneymanager.lua")

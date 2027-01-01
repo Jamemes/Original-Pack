@@ -1,0 +1,1965 @@
+{
+  "archive_sha256": "e26c87061eb38019ea9b2d03262dbde69b2e684353b12520605d8f56ae208fb6",
+  "archive_bytes": 11512309,
+  "parts": [
+    "lights.part00",
+    "lights.part01",
+    "lights.part02",
+    "lights.part03",
+    "lights.part04",
+    "lights.part05",
+    "lights.part06",
+    "lights.part07",
+    "lights.part08",
+    "lights.part09",
+    "lights.part10",
+    "lights.part11"
+  ],
+  "files": [
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/100001.texture",
+      "sha256": "c00a99a69da30760a9377c40a201d810619639a0b2f567010255e6d0a9854386",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/100059.texture",
+      "sha256": "8a1a1b720031ed13d6157c98aad4120cdef56f23bc3e8a9a1fa12552a2310ac1",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/100061.texture",
+      "sha256": "917f4e02fbab26f1464fa545b620bdc8d07f6bf633e8857da5836a47e8c78637",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/100126.texture",
+      "sha256": "f7adaea6df6910775d502a478607d86d376293dbdb7ebdbf2f24c2bd837292ac",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/100173.texture",
+      "sha256": "e1c07b214609dfe6d6ec494b1aa986baa439adb18fae562b9c584e21b505cc69",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/100280.texture",
+      "sha256": "8dec5534cc53c82eef0923f9c1b6a0852b25b9bb17e979ad6098971cb0e29ef9",
+      "bytes": 22000
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/100381.texture",
+      "sha256": "db744b13780017de84bdf135e4cc9edaa3f98a04384a98593c9b7c538122b28f",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/100383.texture",
+      "sha256": "88198670a1edb84994acbda2e3b7492e7db77e301f61986f4912c85d126e7aec",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/100449.texture",
+      "sha256": "690d54c7cff1b687e280e55ed4e9cd7c527fa649262e28f2fd39b12774578467",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/100506.texture",
+      "sha256": "cbfc0773ca1000dc00fee4ae6f7c82cd0406c67f29360fc23f94535f86ff8c88",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/100543.texture",
+      "sha256": "5679f7408ad76275f0a4baa9063d874a7666359b8672e1a15848938d10e21eb8",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/100588.texture",
+      "sha256": "d949f0ac948f4c4648aab999b45b8bb0a916bd635db7aca19dfc7f5eb62577da",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/100806.texture",
+      "sha256": "e905c70f36d207b9c88640333b8f354c9434684dc3670cb3ad3eabc3586d6602",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/100903.texture",
+      "sha256": "0ff7669dc5936bb14d6fa99e07198153be9d4450386be109ea1a5b1ca0ee4d18",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/101388.texture",
+      "sha256": "0db811ddf3ddbc1946ebcc3fbbfbf121686c96a466134064527cd5166b1a1aeb",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/101415.texture",
+      "sha256": "d72b889198133156ef30878c4b821f31402ed644e9c44cb241cdfbe054c5dcf3",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/101512.texture",
+      "sha256": "f89daf7994fe824f1f51322047e409164122735071b16b55215f5791d40c4acf",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/101537.texture",
+      "sha256": "bf81368e243abcf85174724e4933c5ef9afdb711d5a138a31a43047b44095ada",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/101553.texture",
+      "sha256": "803724fb39ed192fe91d159492b0201bbdaff5626ea27c65b0bc15f257deffef",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/101620.texture",
+      "sha256": "605ddbcba41ce543a4275e608e94fb4b7384c2a9786bb7e4fc993be85ea1a22c",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/101621.texture",
+      "sha256": "ffc6ddc25fc7343fa732cc2708c36afed211033260673226716a728410f3923b",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/101622.texture",
+      "sha256": "23f0541705bbf2e6ee0fa8e2ccc5da3eadf7f5188b3e13e855d1b2d8f21bfd93",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/101623.texture",
+      "sha256": "995786fa9e6d94c489d5f4801ebffc5285db74815f852cc21acadc4fdec02e76",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/101624.texture",
+      "sha256": "7ab280f1eb5d24ffa5d5dbcd2df34c990d62530ce89ea05bd1c85624fc00bd69",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/101625.texture",
+      "sha256": "e92be7273c82987d31a74c910ba3d8cddc6824ee311619179a5de8b13dc927eb",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/101626.texture",
+      "sha256": "00699c6b3f98db13dbda541e958d94d4b2627a733c33918f4ec10390290b6bc7",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/101656.texture",
+      "sha256": "0dbd4a795f29eb166144ce32c85353c0c85ec29299e2bd712cd9c5fa088fd89e",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/101760.texture",
+      "sha256": "b27a4db95e99b86b881fb41f5cdeb91b42ddbe052dac18564d12c58f3d40ec70",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/101954.texture",
+      "sha256": "58cf5c2b582d44826f28b3e547ebd8589c55b33b942c21542dce9204bcf91da4",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/102153.texture",
+      "sha256": "fd34eb490d0a8d1d3e42486143d6c039f24c91d85208827323608fccbfd457a1",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/102260.texture",
+      "sha256": "c8e3145997be3299431bf77acbd658e92bb7193dedc11c0c5e045ce1583dd4fa",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/102392.texture",
+      "sha256": "f26c477b364625a4d2b9277896e7162f2bb0665312bbd313fcf03d404543d29c",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/102395.texture",
+      "sha256": "8d12c1f47e9ffea77c8290b9b9809b90c62fb25d834983d1cc013a2d88e079a6",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/102397.texture",
+      "sha256": "44d7d0b755e829a8c81b054f2e5571b1ead8397c42c52ad81bd969587678a255",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/102399.texture",
+      "sha256": "68510a48bcea03b45e2c8e357efefe016ae363651ddc10a0b31d5b67382e094c",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/102400.texture",
+      "sha256": "99086b51762eb3426fcbe4dbeb7e1912a465632e618f527688f3a0cd0d0d504d",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/102406.texture",
+      "sha256": "17536003e737ee5bbec1870a49d1f1a25b4b001952f717c8ca60074330458426",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/102517.texture",
+      "sha256": "011ccb93e665a8270038a740b94f197fe17aed976c9c4e996c9bc79d416cebc2",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/102518.texture",
+      "sha256": "d764c5a5334fb6ce91e8e706fa7a60da8359155f1ff60fc1d77559b0b227142d",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/102638.texture",
+      "sha256": "9e44b57c2f4ade7dff837280f3a87b785f025380402afad51798ceb2c586ad31",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/102663.texture",
+      "sha256": "11f4912976ad1302687fdf3069a74dd1fdcf5475b1cea2dbed5f323e5fab549e",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/102712.texture",
+      "sha256": "37125dc2eda6e3b81802af08b9c38bbd726da19b3584800938b8bf81d780b7cb",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/102751.texture",
+      "sha256": "ae755692a8e1d585ed9392acb8f5425fc67bc613868e60ae1f8e1c3a57d65b33",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/102753.texture",
+      "sha256": "757bdf3a7c97c8a320569db754abef24174de78ea5f86a6d7f48db65747df702",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/102910.texture",
+      "sha256": "2a8ecffee134b424ac6f8b19d998b1a0ee39861a2a0bb9874108a5e9c41f303b",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/103015.texture",
+      "sha256": "b50e7bdf10a196fecce2988da0272fa230384384252421b899485176e867232b",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/103033.texture",
+      "sha256": "f3d580ee41fba63c378af1135824d3671ab0f9d69e5e22440d37b12d053b80ad",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/103093.texture",
+      "sha256": "3b9e15755f0f09adae460b0a0e9b8a2f546431f452791053897985a4361a70a9",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/103489.texture",
+      "sha256": "89fb9eb6ebe53d98c5d57fe6604a2a20733e1de4fce3417ecfe96894a6e3ce5a",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/103490.texture",
+      "sha256": "2d255f2b22493b2d0d62beb79d878d714a06d46dc361cc49361ce0ddb5334310",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/104085.texture",
+      "sha256": "6d4010d0a7cc826c9d21e199c714123f1b059f1ad9bc628c5fb5d4fe3dce72e8",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/104135.texture",
+      "sha256": "25dcecce0c89ba67e5bd0ecb0f69cb372212634eac7546ea4310a91845c6984f",
+      "bytes": 8480
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/104311.texture",
+      "sha256": "57b076a337b900ac2a4f4e2d51b0e4805ca4d846d75c11612670267ab12e27ae",
+      "bytes": 8480
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/104340.texture",
+      "sha256": "39b3bba917819f25e71d9de0af432e853fd20bd008d967aa790d64653cb48e18",
+      "bytes": 8480
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/300176.texture",
+      "sha256": "0448f09d22f7350c9e6a05d15fbe29820ce3385423174cb18fb94947d87c1c9d",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/300187.texture",
+      "sha256": "d13f0c28cad51ca1fd290648c243de1a51942254f0f25b337886c70c65821bab",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/300203.texture",
+      "sha256": "7a1cc1f9fdbf24f9f97732065d5e84d673a59500e39575c54149c26dc1096687",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/300307.texture",
+      "sha256": "19ee27ab6143f53eaa9d063f569cce3c02c923e844c99e0a9a2c16c53e7a67fb",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/300324.texture",
+      "sha256": "2d65181d347de9ea04b94eb570a8a20a63193ce414d9217908c1f16f14178055",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/300336.texture",
+      "sha256": "2c593452c3aea6a6d1d20a27f36eb63e9f9977311b0316f7cc2be04bedc4a742",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/300384.texture",
+      "sha256": "404f6e4804834a667e9aff7c5a7e430a38de422871738377c24f74e0d4c1971b",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/300404.texture",
+      "sha256": "62b267a7ac35bb4f0641f310afa7d68a128c390a90d57489eeec2a53edf4fe2b",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/300556.texture",
+      "sha256": "9c59e286c2be0c19b7803b75845f0a503a5bc976817b7528c40282e3bbac4029",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/300559.texture",
+      "sha256": "c2612bf3ea347d502347698c424d1c0610a496e94d187a0f2ef6e9bf32f95d8c",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/300579.texture",
+      "sha256": "7836b0869202972a52c39c5bd4d913e4dd84c18d8ebaabd2b51242037942e6e0",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/300696.texture",
+      "sha256": "ea11d10f20e005d1cb18514fc2f3991fc3fd54625298d3a0774999a7d46bbf5c",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/301550.texture",
+      "sha256": "b28bcb700130ef031e0d7ae30d1429ef26a8457eca4ee2435982b035d5f202bc",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/301611.texture",
+      "sha256": "c436bc453126e68cea0e23b9aa35181c1d33d1138128a2a0e4f666ee0d163102",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/302176.texture",
+      "sha256": "4fb269db4cd9638652ca096600f5aa7f9d31014b5b95e607de9ba104d0eab97d",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/302177.texture",
+      "sha256": "3b4853e58416af686674c08f3c7758d7a5620a70ff77280dc1f3d9935b92c91e",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/302178.texture",
+      "sha256": "94e720b016d0963c30d3eb8566fe0d5544dc8d62fcd372c90f1f5c5b4586045d",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/302216.texture",
+      "sha256": "de5db32fddc8aec659cd3890bace54e1f86e500126c8b5edbd313120199f096d",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/302226.texture",
+      "sha256": "300a53dc2dd5cb59c094ecc8192c1bebb9b9ecb2281157c8597041c1bbdc65b3",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/302228.texture",
+      "sha256": "577df3b03a509ce2f6954560eb12eabf7a4ce18fb065c119f8303da4a2aaf290",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/302269.texture",
+      "sha256": "814a83285cd623263a824cbd73e730cef7f6eb18a08ea687a9c55ead09435dc2",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/302302.texture",
+      "sha256": "c1eebb8f551bef87e92b8255f89deceb0315788081f0803292455bc613b666b4",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/302497.texture",
+      "sha256": "776801998b6dde1d8b4bcecfef58e336d4f713bbd14103cd4f033ef2f118dace",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/302533.texture",
+      "sha256": "636c0b6ce1c459a73b16935ec89ad034ad24457116042360bedf6e239ca753d5",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/302668.texture",
+      "sha256": "af92736118b48d4ecf243923462f415df307a993dc62e5b9d094d0edc86f7981",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/303359.texture",
+      "sha256": "c76be6f317ac4be539235876990b7a160d2e2b041a14e30b27ffa1f80fa76ac0",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/303361.texture",
+      "sha256": "aeca8f504b6225e283b744b5c55356bd4c470053670a21a40b54da33bb815c93",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/303362.texture",
+      "sha256": "39e3d731c7100d7e0561c4ff6633208b8ff9f4e8710f874331e838dbdc84f774",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/303540.texture",
+      "sha256": "b3f0d970928841d4053b9df6e7f30bcd59bf0d9053800d7483bb7114d1b7a3b3",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/303554.texture",
+      "sha256": "57f38399ad6cd1179e8f1216473ae7752803c88a8e92e17d02cddd7669c895c7",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/303583.texture",
+      "sha256": "3a90905115912ff7c91365f62248ceb99f2a16ff215d3e5b832c24a16b02eb16",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/303584.texture",
+      "sha256": "89af717669fa263f03502ad9828237abea55609d1d704af13bc4fba1deb8f02b",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/303869.texture",
+      "sha256": "9d51fdd9340456e204b00e208426f635a4d44123fb2a0930cc6b924fe41c9da4",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/303894.texture",
+      "sha256": "8faf9518012750cae56cb6ce45fb8c03f16540a8fe311bdd9ef75c2eae6a87de",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/303987.texture",
+      "sha256": "2aaf318bf47d2fa89f1fadf266733562f474c3e3e0826a80fbe28262f9a9a6ad",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/304019.texture",
+      "sha256": "bb0d1fb5e2b00ad061df59d75ef9f1b0bb05bbda51512d6055138dcf7427b174",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/304037.texture",
+      "sha256": "6aca774ada38aee74c7e2b3ce63906fc43e9743b4135e637c82958bdf632872b",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/304063.texture",
+      "sha256": "12bf482308e026b8eabb5e9e40433b76555c4abcf38009baf586bcaf84ee522f",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/304064.texture",
+      "sha256": "996ba8e97261aa79b02d454143580ea870968bcfb1224106319e5ceaaec2cf2b",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/304066.texture",
+      "sha256": "6171a74b1955d9ca61c2f5ffc4c0739fcc5cdd728001150afb73f1405859b350",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/304238.texture",
+      "sha256": "a2524d2b84652c90287f3c64491721da20b93c363ef18115d0b9add3a666ab48",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/304261.texture",
+      "sha256": "0f2c429854b4520913bff7d136ef9779867e0282d961d5217ee736f920873397",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/304266.texture",
+      "sha256": "08887c0888650d38bf7f695fd8e68f909228178c748c5f57c9f3d50aad46652e",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/304267.texture",
+      "sha256": "04f0059cfabd87d535b7e76db11dedbb5b83db01618bbda7d4246d96a95192a1",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/304294.texture",
+      "sha256": "5b9cfedbe57cd71c2d953739a21b8fc5ccc8beee97f7a7099ac1add6918689b7",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/304296.texture",
+      "sha256": "d271b4b6acffddae6b2e6daab2cd6089e33efaf50d32d2ebf6cf1aa3ee5ad91e",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/304298.texture",
+      "sha256": "6b7dba8421974b560d1e871fd5873f09b7387b011cdeb2dce40e146b71fda837",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/304300.texture",
+      "sha256": "2f66513cf3c7ab89f3d23943d91c6cb6ed02c085edc638e50bfedee7a0e026d5",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/304302.texture",
+      "sha256": "cf2c8eb9d184d29628a0b989a4d0e11a6129272a2abb2d556f54866476c1d054",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/304361.texture",
+      "sha256": "4f1b386b8e5f98f1e7f83df1ef8eb977de56701652af60be55783b8523bc9318",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/304401.texture",
+      "sha256": "07d2b94660d0a5767f481c891ec74344793b99ca58230e2ebd87dfec46e30126",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/304402.texture",
+      "sha256": "f30e18495481502cbf6b999fe9c13d3c4fab9433e73163acbf587fb6763bcf7d",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/304403.texture",
+      "sha256": "b496c6e8674ad881919469a352f952754f5a46fa0842695ca69a9010b5c67c56",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/304404.texture",
+      "sha256": "22905242aee59d655a666664b7f79d16e0e5faf49d9f22eee1b3b24682617fa2",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/304418.texture",
+      "sha256": "69eb4317f35ff9f6f74c3856547fa069e93cb1d59e61eab8184e67a85c09d045",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/304420.texture",
+      "sha256": "cc66b7479ab75efe9e1841152b2f8e34ca83df91089c58cbcae9ff80ccd2cf18",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/304422.texture",
+      "sha256": "cf3b31e561eb7c6a6be0cfa6b197258c0859a8c0c4d44770486a17f0326a8d5f",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_1/cube_lights/dome_occlusion.texture",
+      "sha256": "5997eaecf02e5720a736597df77213f860665a5d2ca1981ccb9e2913cd57ce45",
+      "bytes": 32896
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/100061.texture",
+      "sha256": "2637c23f1ac27ddc503a2fea9674f1643fa5b61befbae203e1e09ac7a39a6a3f",
+      "bytes": 22000
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/100064.texture",
+      "sha256": "a3f0176a8e20e3e8cd007594ac1d2adf58c99fa1c67fbad398c4c059e7f3adfa",
+      "bytes": 22000
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/100121.texture",
+      "sha256": "e0efed25b38d01dca02947b830c265c7c577536276d1529a2a36b58a5d28ccd3",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/100127.texture",
+      "sha256": "1bd164d26f9ec0ed90717b3336088905e357849a2d89afed3cc692f3676df496",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/100132.texture",
+      "sha256": "b3e0e05cb1a26ae2d490efae6d91e2c317255405a123ea7089160dcd1dbf5d26",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/100137.texture",
+      "sha256": "474328f9f485c176d194fb99ccded48b81a7365cc801d72df02c78eeffc0f71c",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/100148.texture",
+      "sha256": "5a7497ab67df6bc91a7bb1d46b7487eb94a6243f2c432b016f38a0bb2b630b77",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/100151.texture",
+      "sha256": "27de3affcb19c707eb104912ead29f2077269111632b7b0703fbc4763d9b8144",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/100152.texture",
+      "sha256": "602b4a5012fce1c8c875996e449220188373cbce12a4f3b0a1fcbdb525a134b2",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/100154.texture",
+      "sha256": "c768da0f87d84e64283aa9cd87ba2e193baff9977ae1e1535a3e27bbf7865acb",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/100241.texture",
+      "sha256": "c3a0ab73caed3d3e9298b7be5830122165de836a6da57284151a87ad2e8f01f7",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/100254.texture",
+      "sha256": "538cf0ae9a196b616a91ea2c53dc050c794d621e0cae21672106deb5ffa35164",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/100266.texture",
+      "sha256": "1d7698efaf766e91d9d561e72526962496520858959b98ec479ff91b9ff787a1",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/100349.texture",
+      "sha256": "bb18f3dd47bb16b2fcdd1fd20066c08a1ad3cf4edd1438e01099f416e82e7a98",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/100447.texture",
+      "sha256": "33d1b429db4ad000d8378bf4920d7fa5af2a3023edc71dd71caf6b7cfd586f09",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/100474.texture",
+      "sha256": "219006141c9b38ec9b0b0ecc1d52de48b60aea31ba79f1b63facd2c2abfdb311",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/100569.texture",
+      "sha256": "474076262433900c55a83d17b848ba4d7b8d824e6117ff285a845569b214752c",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/100672.texture",
+      "sha256": "76eca9423681f98e80e26349354a9da6b4cfd6d647772e94957da87fdd10f05d",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/100673.texture",
+      "sha256": "939ea62bbb0fd52ec2031f04047bfabdf1e45c49c8e8e2a054c722c6db03e6be",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/100686.texture",
+      "sha256": "13c990ea4d8416a07557b2d44f72d148515ee6f70175483e4e6f1d5fce0f4c43",
+      "bytes": 22000
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/100699.texture",
+      "sha256": "c477eb64ffaa7244605a1930a00a2cce030b5a65a057600396ff3d995f4f65de",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/100717.texture",
+      "sha256": "7d39880dbfd591c15f54196384a4b26834521007c9db0a10ee13f4a6e8f9f6bf",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/100731.texture",
+      "sha256": "57b9ecd9475412feadb53f21b35ab5621df47015b2edbcb014e4df939c134e9c",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/100763.texture",
+      "sha256": "0fdeeb8e7fb276208274adf0eb652e8aa4f5964958259b081a1208380893612b",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/100766.texture",
+      "sha256": "4c60fad39fd423f755051508fcc5691d9145a940cccc25c1bd570364c2bed624",
+      "bytes": 22000
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/100768.texture",
+      "sha256": "7ce382bd54f641811e52bde2d4c039b05abff4320da0465c9096bb78a37d157a",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/100784.texture",
+      "sha256": "6185856acec6997a93a3ae529c12b4850cf91a11c29934f303fd5649496d6fdd",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/100823.texture",
+      "sha256": "813a8d7c61897db9eb4e21e0084cb732fa664e101f7400c05f8459d5e45ef0b8",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/100840.texture",
+      "sha256": "14047afd9401fad852886c9b88600b437dc2fbd91617aa2fbfcc1d81c4278c7c",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/100841.texture",
+      "sha256": "2bf10b72cc407c1f355a938746abd8b1d44acf0a57c5b0d282ddc55147d283e6",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/101021.texture",
+      "sha256": "47ba29ac49be29b43a9f6d2e7d031ec525a882d58c35845de43be8292369aae4",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/101025.texture",
+      "sha256": "d6875f38cb5574549be4bf5f865f93f1936165521197be0f1c4957e9350c8457",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/101026.texture",
+      "sha256": "40851f7c473f1de5564f73b493ec966fb7ac9a21acf7078ac4cbbbc5c5cf58e9",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/101027.texture",
+      "sha256": "b2b2a1eebde80925252279e4cb6c41647f1ce01f81901a55f0c0ee124997833e",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/101205.texture",
+      "sha256": "760156cdf51b48718e4817f1f33d32e74ccfb6630872f54aec1202edff026f25",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/101334.texture",
+      "sha256": "7b5800052544dc530b764169e5feb84e2e9d860dcea3e4c124a522f78765e5af",
+      "bytes": 22000
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/101647.texture",
+      "sha256": "7ee6ea4929478f526dc94a72dbb355195f87da81bb17193350cd92a01cb63df0",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/101695.texture",
+      "sha256": "a457a75cbdc05fe319362ab3297f4e998ff75c7613bfc232724ccde290b0c683",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/101696.texture",
+      "sha256": "de37ac7fac1efefaaf7df6111ced18825fceadd7b739725c3e6b6af132493fbe",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/101707.texture",
+      "sha256": "26aaaeac1fc42b55e4347933b8b4504ad32ff39aab7c2fd31854bb861085bdce",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/101744.texture",
+      "sha256": "787ed72c5c32ad8d9aae7c53d8581124bd3e26c1637c883193fb3a1eee7ac87d",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/101745.texture",
+      "sha256": "748ed39fcb3d7cc72f283c3cd206328b237dc58b8ccbe67518b8cd6d556786c2",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/101750.texture",
+      "sha256": "d1e4eb12fa3f62ff3b5d9d259bddc6726e0792d766e1fee51dd768d234490b2a",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/101751.texture",
+      "sha256": "169e831e3b9d385f2a2aae1d51dc1abc824052f42f46d50a81aea19d467281fc",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/101775.texture",
+      "sha256": "4fa3384d4d21a1809e66cec76595baeb8732627b3f8b9fd022848fb08805a4a7",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102114.texture",
+      "sha256": "5af945855de35ce1a2628340c11db7aa0bc4bbeaa767fdeb578d38ef3a0c2e32",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102122.texture",
+      "sha256": "5d328dc43ec2cdfc2526366945dd704ae8197af7cef2de58cfc7e859f2140815",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102128.texture",
+      "sha256": "fb2c97a74c335a61f53d122f6b14517a7b5b299403dd1abd3fb7d0f09f3ed9b6",
+      "bytes": 22000
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102135.texture",
+      "sha256": "67c3e28f0949c591b01650ce827c29740e9102cce11b429d7d250ca00e0886c3",
+      "bytes": 22000
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102146.texture",
+      "sha256": "a3253e41e4fb74c924c570158d6a397769088e003852998261b21a61cfab5350",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102147.texture",
+      "sha256": "0df7a5d5758eb77a6da3d00500e1e13c67fd7612c083abc6850998d6fec47367",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102318.texture",
+      "sha256": "85e345047e658d3bc4cad1cb291b13b24db90946b72df8e96313bbbc9c9b1494",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102333.texture",
+      "sha256": "ec95e5ffd10a261565fdd01149a5c5416b52b6c3c775b06f4ca6c04a99506bbc",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102359.texture",
+      "sha256": "b6aa5c4eb44a2381827013ed59c336de3def0bd3bfa94feb4f263aeff8bc0818",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102372.texture",
+      "sha256": "5ade8a9063da1e515211c3e09dce3df893a5b81cdbb69bf3762ac89e33da919f",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102373.texture",
+      "sha256": "d5101e914555b3fae44c915bfd15ec89a622f51faecf8078e2f7485027a17acb",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102374.texture",
+      "sha256": "bdeafb5d33f947b3b8f677cfcbda045273ac64c5c72ef9479e0be2b43e98a40e",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102375.texture",
+      "sha256": "f6db016406a826b6e13414a450e3a0a869198c4f59fc860191f28743a4609a39",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102386.texture",
+      "sha256": "38c8b90006427a40fdeaa9b84a00bb122407f84a8d71071ab37eba630237c83e",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102388.texture",
+      "sha256": "ef869e417ab487d6a23a5010bb96d5f8ae886f257602f46828cb29f6e0c6baef",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102491.texture",
+      "sha256": "c533cd57d3b1e3fab85a7b05b14a2a5f361e0d2bfcedd3025bb4223941b2c328",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102533.texture",
+      "sha256": "28c10fa3782e6f738b4a9070ccf2cf1cee78918bcf28ca04d891249641c9545d",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102574.texture",
+      "sha256": "8aaf64a2870d2e10fe30e52e1c08585ee3704bd03dc8f4e3ab4c3fe9a1e93e7e",
+      "bytes": 22000
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102605.texture",
+      "sha256": "76a0063deb2e41ad342c3ac726c473f7b47778f0b44b7db566e217de527c54e0",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102649.texture",
+      "sha256": "cb9ac24c9101c5cd7729eab7ecafc368e1fc47baf69bde131cdd74632f49d89a",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102673.texture",
+      "sha256": "65361eded1a373f85c7b70d42d3f96365c9af2e2839a280ddb2693ac30c6aee3",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102697.texture",
+      "sha256": "657e1cca8cff90d73c2c40b5d7a92b009e91300de6d002c302ba0a1df62c98fb",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102698.texture",
+      "sha256": "fdd87b6bd25f9e18f8bf0f0f1cf5c4e021ae31bd47abea5df927218846d0517b",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102779.texture",
+      "sha256": "5474ca1b132ae5c7bb173f9b7dd5ffddfd9437ab946a45109680ec539d360059",
+      "bytes": 22000
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102785.texture",
+      "sha256": "79d4fa6fff71c331a8862b9c01d8220e71d6fae7412fe9c65bc46ec5d272e84b",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102786.texture",
+      "sha256": "7ed4cc70b3a2937c1ec55e0eb6b5e0085e3623b13fb22e384aedf27308c924a2",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102815.texture",
+      "sha256": "585e012fb28243eb81925e818e2263558584fb6e3a4f5a200f3325b2c88fedca",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102816.texture",
+      "sha256": "dd0a1889e70f14ee9fb789503a45fee35786348d203c530dc99146599f6c8e12",
+      "bytes": 22000
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102817.texture",
+      "sha256": "f56acead385c82a238f6619c64857ce3007865dbbfd5f3602c66c7e856978bda",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102819.texture",
+      "sha256": "70dd948823b53a07ebd2b880c47ed9c6b62de58e7f627a6ce520ee76ab55458d",
+      "bytes": 22000
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102824.texture",
+      "sha256": "28421e26b6cda3204c19c01688dd13b7ffc636ad8b1fa68bbab032865de238d6",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102826.texture",
+      "sha256": "5bd44db9d86b9cd762ad0b183fc07d08c22e8d200247b60f7303682e956cbc69",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102827.texture",
+      "sha256": "c4b532c4214f6d19a501542b88c7ff4cd54b15f8ab2ef511779d7ed961c2652f",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102828.texture",
+      "sha256": "ff23d54a3441507b8a7502a6b66367255c7a19d7f29a70602602adfa6f596eef",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102847.texture",
+      "sha256": "d7b5e46d95ad810bcf399002f647ce9331e3fe314839d3b7c197f78ad35fef72",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102848.texture",
+      "sha256": "8aff3ab697dc28183c21f43ec07a963f563f59614bca365789af34bdc9eb6471",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102849.texture",
+      "sha256": "1c032463368202d44cb85359c0a9b0cf2bd28cfaa8ed3733064bec75696bfead",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102850.texture",
+      "sha256": "e7c8082275503bd769f05ed24a142d77c33c9808dc32064f3fc2e5bc9b6b9b38",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102851.texture",
+      "sha256": "0555658133900423afdc83efa0214dd194f448d77efb56519fafacdb816c9991",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102852.texture",
+      "sha256": "8eef5de58ea2d788ccbafd3a6905101462b223f1422da2653900ff83d4c8c497",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102854.texture",
+      "sha256": "54d5a22cd4a006768e0c2b692e8d07b06b36f187b2d3b230446cf9087c5e5342",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102856.texture",
+      "sha256": "bd4172add3125f20b2029a5b76ae70e75e436e06e1ec880a3b514e8170bf82ea",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102859.texture",
+      "sha256": "471e9b5dc33f6e18dcabae40ec24e8adee7c410a483c76d2c0451a5bd50687de",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102860.texture",
+      "sha256": "6c23fcd30f96720c92eeb99dcb8eaebce765f5f042f2ecd1557992d8068455ac",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102861.texture",
+      "sha256": "a4f099d3ca41efbad3d3b57c42b6b8298894124f9609950c9f6ae204c2485d55",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102864.texture",
+      "sha256": "1615cd9fd17c04b97b30fb8cc7df441c603e45f204b3941a6b1b3b7b72412f19",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102873.texture",
+      "sha256": "95ae9f2b3130b9d24bed174c240b556438722713e6ba25bd071d788d76c2d3f2",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102874.texture",
+      "sha256": "60e018ad839d95b4aa0de12b30d4bcb17e6ff2f8fb4aa229cc36d83d658f0beb",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102875.texture",
+      "sha256": "e20e2437937f30fe6a243c6a2998948a7aa8b57121a0aa917cced3138ad3b33a",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102885.texture",
+      "sha256": "aa27a2c977c67c8ec4e6c6be0526e3cd3bd35281c13cd55a1274feb8cb0c956a",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102891.texture",
+      "sha256": "d26df5890f45c418be2a80363eeb2fb66c54d6d05cbc7148879d977db8200833",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102902.texture",
+      "sha256": "4ff1cb2da7fec76c6200384f3d5de84660ea9e88afeab9129321cd9e7125c8a6",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102903.texture",
+      "sha256": "93835ca860f71d2dbe7e355e9305e781c14fbaad07f117c6803dee6383af72ea",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102904.texture",
+      "sha256": "04dc37622395c80dd9a04f949ffc1faaa1466433e457d253ca4f0b66d726bb07",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102905.texture",
+      "sha256": "c29e59ad0e29279244ba1c600f707b7b9c82354f6d003207c724d993a574b868",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102933.texture",
+      "sha256": "23cf6a330e5f48dafc931beab1b9cf8682a2558150f7a396c0b65b627525e198",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102937.texture",
+      "sha256": "46ef6d48544e2e208579d48f9c39316f76927f628fab02f81c8ef9b3fb26c888",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102938.texture",
+      "sha256": "63cfce6aa76dd14a51dc05842844ff34b69a41687393101fd0b018e25b83c0f0",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102943.texture",
+      "sha256": "8db7c29be5f8404a8386b091e98a793bcbe2b2bba23f911721602e4d5e35f9a2",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102944.texture",
+      "sha256": "56fc3bac219bf1e2f136de730f8fa56b257e59df7a36f0fa3f9c58066bb48202",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102952.texture",
+      "sha256": "de10df3a4eab3cf6250266778d5fcf5d6234d1ad572e7d7ecf69f7de2fb0d9e7",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102954.texture",
+      "sha256": "cd2cf27eb3a8b15591f49fd6ee3f47398a104db6d03d7fb1a91370afba02d158",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102955.texture",
+      "sha256": "345d292a277c278ecd1a63d83d80b15ffbc7c32aedeec807be588358b1821f08",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102956.texture",
+      "sha256": "93d1aea79f147ce056f69e3fcdbd0006b79155c53547e364d08898f3155e2f73",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102957.texture",
+      "sha256": "7ea795259872010f2d8e0f885a67cd5e1554398f6c908845dbf489f3121b0f9a",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102959.texture",
+      "sha256": "cddf89cbe7a005eb64eebafa0a4a874a84a7ec98a097d1e4aa3906021fa60624",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102960.texture",
+      "sha256": "954c252cb1ce9a2039300b35a92167f87ad738fea8501ef1cb5ce7cd9abfad8b",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102965.texture",
+      "sha256": "f21901b4ef5fccf87ea844e1f6a47e2e784bc7b9786997217c073dc3be7e9b4c",
+      "bytes": 8480
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102966.texture",
+      "sha256": "eb95ae943a5ef7240ed3d5ebcdabb675425078e478872f226f0d5bc1de654811",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102968.texture",
+      "sha256": "9fdf06de02e676a4cc2781254318f1d4099d18d88696d37443acf5ab1df04f07",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102969.texture",
+      "sha256": "ed8c35c3096a7087a82c16dba3a387ab5b3d0ef79c03316e795966d481d7880d",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102971.texture",
+      "sha256": "7097ed640b54f2db2f217e0cafda8fc091bc2a76f31a39f721135b46b22f2022",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102973.texture",
+      "sha256": "70222baedb29fff2bbdd8670810f6db3dfad0d5889d6ce72d17dd85c08e902e5",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102974.texture",
+      "sha256": "be34a154915546302effebad0de5bfc5b71d1a5a42c1bbf4f8101f7bf8b17565",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102977.texture",
+      "sha256": "7e55bce1c08d541ea33f3424e04d746988cec2a37d0f6ca9f7e521415f5d35ec",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102978.texture",
+      "sha256": "c5299ce4d0ce7c68f3f9f9cd1e481566944f38837f9f8c63dc11bb235973441e",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102986.texture",
+      "sha256": "bbbafc283226ad5b13d5fd06d41008bdb62c9eb5564a6de7d51c229b5099ff78",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/102987.texture",
+      "sha256": "3e775ec3578c6b993c8e6301a9ea361d75dd464a151ac891be481df113917e62",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/103047.texture",
+      "sha256": "1fc85ec1ad15d00b69cedbc590de93e3d3249d4b072281ca21e2daaf37a8fe30",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/103048.texture",
+      "sha256": "fd9992b8855d020fe10faf1fb6bd19f68e47fa9154b8125c2be15744b1992b46",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/103049.texture",
+      "sha256": "3a0581cb9a5142f229b6b506a381d3fa17fd8cfd87e8c0fbaf2afc188e6b80b0",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/103140.texture",
+      "sha256": "8aa1bb2012239c3e1684919dfacd97c99dec4e5fccf7fa30268054c81d8c1dec",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/103227.texture",
+      "sha256": "9706fa2952ba2761f54847838dd1323ac4fc37a5f5fd30dbff199011fa85c7bf",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/103228.texture",
+      "sha256": "bbe77a74fde33c1e40e586f2d906a04e0309be2e0f493c65b48a867a229337a5",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/103323.texture",
+      "sha256": "1c279211620bc41ed7b2a29b55f5de4ab30f1757b9ac1c80505389777520d0ea",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/103373.texture",
+      "sha256": "67c00a032fbc5b3b1d0d8d8c052906815ba80f6c86c63b76e551cf6775a5bba4",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/103420.texture",
+      "sha256": "c75f25791ac46c0824ca2b0ddfecee734a9aa3fc6f68b2774fa735a024e887f3",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/103456.texture",
+      "sha256": "c5a02f9a8709b427f4fabd756170eb5e73250fc08c6d5ec193f4d51b7434a6c3",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/103463.texture",
+      "sha256": "aa7366f1fa8ae620d5804da35d0b0e8f45526fe80f1c929d819b1c7d5f630ecb",
+      "bytes": 22000
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/103621.texture",
+      "sha256": "7743c8e010aba75548c37915ea7d9a586d5ad5ff654f5b73a35f3cd8820d19f7",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/103622.texture",
+      "sha256": "22f8aee231a150113bea628a176e956fde425f89a63cf40c3dd9a5abea1d9896",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/103623.texture",
+      "sha256": "b9b88787bd231dab4809e264748a77402bb54389d5ebf676f358c7480ecdc5bc",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/103624.texture",
+      "sha256": "bda44da83fdfa33e3b7b2e925b7da581777218e77d22180e989f698276493fce",
+      "bytes": 8480
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/103644.texture",
+      "sha256": "e43978b4553dd9a48e057cf13d3f185742e1e181736ed7cdbc9de5ae5bfc4d0f",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/103645.texture",
+      "sha256": "1afddc99d9e699d29ae1339db084977618ecee5715edc6026df2da81e93129cd",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/103646.texture",
+      "sha256": "1c400e100dca1b002d307b4405a557b9a4a57b0b38715561087502d029b42bfb",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/103660.texture",
+      "sha256": "89035243a725ec3b030bc6a1e924acc9908238b467d9ebdd1299269ee08ac56b",
+      "bytes": 5616
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/103661.texture",
+      "sha256": "cdbddabffb4d034969208c93b851756871937226ecb7c41f1b120b73cf9184b1",
+      "bytes": 8480
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/103667.texture",
+      "sha256": "09b87a16e780db268dde7d424b05836f1e16b6d5098b28787107e3a3867c89cb",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/103681.texture",
+      "sha256": "b598d47c7759d11a6c0d57f5c9093dc5c8e81bae35041122ffe8ab29c0101916",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/103700.texture",
+      "sha256": "3f4be1df0a11fa5ce20ffc7b710af60a4a74aa43be0e3271b7d57c7b50dc9de8",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/103821.texture",
+      "sha256": "c0060454084881d69a6a13253846ac60d6db3cfe4d0efb97feeac7ba492f5bb2",
+      "bytes": 22000
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/103831.texture",
+      "sha256": "20334a57a80f2517d846497c1b06784457090860e591690c108cf2ff7edde96e",
+      "bytes": 22000
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/103892.texture",
+      "sha256": "20a1de4e5e71fc2c1c706f6c42bc24fe18b817993e3ebc55cc1784d5416637af",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/103901.texture",
+      "sha256": "4db94860708ce94b4280cf63bfc34128f3bb9646bd59a3f25ad14ccbf943dc86",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/103915.texture",
+      "sha256": "5900d58e825a252408f24a5530e40ebd21d80d210b90d72ac1325822affc44ba",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104031.texture",
+      "sha256": "9b20e462c35a3083c969b80049eb9c7a0709641e28a56682b491b8c897bc9421",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104032.texture",
+      "sha256": "486988fb50d88394a70ad6bbd8ea18567b51c9cd8867fe3479bc02477ced9a2e",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104085.texture",
+      "sha256": "5110018db3e269bf49b9ad9b62e66ed8a4a28d4cb3148d054286c237d34743b0",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104135.texture",
+      "sha256": "d71aabe45db8988af644174af932edb93122ea8efa6ce4c60e939a90d01654d9",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104172.texture",
+      "sha256": "a4938bdbb508c25567e91a292c8e38fea071a9b8627fadf38efbe45b2b137043",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104173.texture",
+      "sha256": "398074e76933b32594b5ed378d0dec83c382a200b557902a4d110710c7b8eff8",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104174.texture",
+      "sha256": "ea791532dc4d55b38692c7450445071ac64b9607697b3198fb78cc4c2c0a7d00",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104176.texture",
+      "sha256": "8f2b4b278cc595312bb408928be2db1ce3ece6fee6d1f4d19c9955764cf6986d",
+      "bytes": 22000
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104178.texture",
+      "sha256": "2bad392e09146363a8381f544b8f56ad46161e4e03a6589fd51949efa6d2a9d9",
+      "bytes": 22000
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104179.texture",
+      "sha256": "1a705b283547eac8ded94a581e87c5db4b0a6971bba1660ee1745b1574a787c2",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104180.texture",
+      "sha256": "7b8ee964382c6f6358f46ae3167befaeb6220efc55b80e6924c2105edfb850e6",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104181.texture",
+      "sha256": "1b8f6cf6678022f2294ed7882b5c667c3c94c680e5ac15f3c84aa8002f9988e6",
+      "bytes": 22000
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104182.texture",
+      "sha256": "130440946b7b75e32560c6b0455a0f5db2ecf060ce1d069a17d0ac7f0a49b1fd",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104183.texture",
+      "sha256": "3acdd4cc8b10dd4c094d0ae8dd4fcb45c653b637a637194d47a98f2428a5a413",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104184.texture",
+      "sha256": "4f0f17169cb35285683a93e64f893860431e8a66e1fda65aa15226c1d2080baf",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104185.texture",
+      "sha256": "686b6a8d3058fa301bd1604cd11725eb1e08ec1c64d4f5902e964e4c19f8f15a",
+      "bytes": 22000
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104186.texture",
+      "sha256": "2be677549f9e51c5d93070b9abe6b131de8209a845b50811a26963ed205a92cb",
+      "bytes": 22000
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104187.texture",
+      "sha256": "87d5a6ddcc8f60f0beb23841a4c89ba242c377639890c94a146a6d16d858a659",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104189.texture",
+      "sha256": "87348eb4c75050b15fe6361a3f85dda20add628a58b94500fc2b15f21bd8361d",
+      "bytes": 22000
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104195.texture",
+      "sha256": "c71627ac539bb927502e76f402f78a7921b06df971af8bbc5d9359bdaf083359",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104197.texture",
+      "sha256": "174046d06e80f0a64a16e387d30880538229016086cb45940de4ee905aeea0a8",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104201.texture",
+      "sha256": "71b88ba6672500681d8afd649eaae4fbeb7cb74677612a117736154de783c379",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104202.texture",
+      "sha256": "3fb395e1518367557bd52e0d50e858bca1dc892e6449f80e6bece39c5b5810dd",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104203.texture",
+      "sha256": "31ce707555d12a55ce53db1b9df954746ae70f257986056931960790242e91df",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104204.texture",
+      "sha256": "f9319f6b95be85e3f070c734e6e1b0e042f9a56749250d85fdd156c87cc91451",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104205.texture",
+      "sha256": "0db050558c6583b011ccb686bc0f4af9855cc0c0e546a476920f3e3f2fec0c6f",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104206.texture",
+      "sha256": "84cd634dbe4ac68d56bb08bb2ae3902c0ab14f5019d8018d5c77a66674c5573b",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104207.texture",
+      "sha256": "405570be3328419df29ccdab9ced5b90c2ab6bb7367079ac304152c05f07ccf6",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104208.texture",
+      "sha256": "1d58db7da15c6bc4b3f05320d00f61bc9de75814f6dd2feada7dc1f83b2de110",
+      "bytes": 22000
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104209.texture",
+      "sha256": "dd07556652961fdcd634b1587fc216bbfbfcce10ea59270546b516c74701f821",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104210.texture",
+      "sha256": "5d42e85c102849e6cbe0509ad0684709831b900555ae59428f576221e8342fb6",
+      "bytes": 22000
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104211.texture",
+      "sha256": "8e9628ba65b64e55530316f22b979e3fb65e7389b627618412df08cba62477ae",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104212.texture",
+      "sha256": "b00981a85f642c375e49f09b780e282726d23bb87f5d3e2ec8f20ba629c2ad83",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104216.texture",
+      "sha256": "073daa374cb8425e16489f5fbd846c8bd26e4d642c36202e4813521c2d514a21",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104272.texture",
+      "sha256": "68247ce410e96af50eb7c50b0afc0e9fc4c8e4cf4c7ab1d940f642132c27f4fb",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104273.texture",
+      "sha256": "b8aa545e5d4605c3ca200abcaf8f97fb39c90dada8b109388ce498abf808f9b7",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104279.texture",
+      "sha256": "3b57a533ecd23c3eac82cea9b4e0ebb5df30bc3f9b14ca917a30500f639a85f4",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104282.texture",
+      "sha256": "26e0024fad472e8bb2140e8002d9ffc3731709db256325638bc2e8255dc98e5b",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104283.texture",
+      "sha256": "713355f30f2aa5be9cc988e87e375829daf7a9c2c8aa2b77edca2103cb133f83",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104291.texture",
+      "sha256": "1b4c09f612ee40595c04247ce6ab7ce45e164836757c91d4e45cc6c044404cb8",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104292.texture",
+      "sha256": "6b1378a213dbdfddab74eb546551458662f6ca8762f9b9c3f0ee67bb0f4b7897",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104297.texture",
+      "sha256": "ae15bf049fa83aaf8939398828afb0410e00ce23332d9d49746b99cc7ad3916d",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104299.texture",
+      "sha256": "38db1ff4386e22a64d63a366959bde10dd293f9fbe62c5553cb554d4bcf29fb4",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104300.texture",
+      "sha256": "2f094045089117bfbf22c2bfe7bb238913913880faa79825f92783f3bd9c475c",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104301.texture",
+      "sha256": "7dee9d0e8b7162a9fb432ce8babaa99feee63db6ffa77e1f862c780af92a2ca9",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104302.texture",
+      "sha256": "a386b1572e731476883aba441bee0ff997daba20affebc8a4341deaa54b1438a",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104304.texture",
+      "sha256": "0136dc74144a1fad1a243f6aaec51de96409da5c6cd0a8d210c32275a95b9749",
+      "bytes": 22000
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104305.texture",
+      "sha256": "79ae8b173cf914f8e9daaeab2725b06fb1c80ed07a2813ed3ac4f7fd0e91430c",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104306.texture",
+      "sha256": "df4bec767ba03dbf4b34458dac4c7ad340fe51c5a08b7cf4caa16a26f370e70c",
+      "bytes": 22000
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104307.texture",
+      "sha256": "ad776a3501229e50c36b138eccf65f5018a18963ccf7362602667ca583f0c42d",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104308.texture",
+      "sha256": "5619b1908fc72766677c9e918d3561c530b47362a19e4abc7b97bf34d578c5ae",
+      "bytes": 22000
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104309.texture",
+      "sha256": "4c5fa0d24c07187977f0e456dab54d6c1757136bf44258ad54bb056bddae2131",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104310.texture",
+      "sha256": "fc8b5668cc85d53423223441482e23e667e3403efc1486fadaf0d36439817955",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104311.texture",
+      "sha256": "042b787da9cf50eb8cd9a5aa6ad0282148cec55df38b205e7ef2e632b5917d66",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104312.texture",
+      "sha256": "cf289a9a92db4dd4f220ef1e8ddf1044035d1903ac884ed885ed1f7911ad2e8c",
+      "bytes": 22000
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104313.texture",
+      "sha256": "8dfd889aa8813adadca2df20bcfb9972ca248d531c4bf316c58f35d91950cec1",
+      "bytes": 22000
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104314.texture",
+      "sha256": "951382aff1821338b8f235753837fc8b3829e6a903a72dba986461709b35bff9",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104328.texture",
+      "sha256": "a2307da6be947a2af01ec8b141b2e52f4c2471d12258b30d36d7bfdd6f57dbc5",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104333.texture",
+      "sha256": "f49cdd7e1d21c1fca3e3168379bf2691e5c8e9fbfe09d677639ee7f4be5fa887",
+      "bytes": 22000
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104334.texture",
+      "sha256": "95ac25e1d1c01c86e6b42e37985f12b828c00d78397037f8afb8220f13c6f034",
+      "bytes": 22000
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104339.texture",
+      "sha256": "6c4cee42debcb50588e78b489fc2fc0e338511dfe6f9f1b140049cfaaad65983",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104340.texture",
+      "sha256": "8d67e85356be77ea4b237925ef37337e1e23a2faae6c6366b132cd7ec350fe48",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104341.texture",
+      "sha256": "ed5f33c0bf1c525777a126568e6f2b3622dc08df6672630ec27b6dfcea25b35c",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104342.texture",
+      "sha256": "070288ee4dfdd1a2752b87d346f6ab59615c020a4f27ec556361f1e3b18b7d55",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104343.texture",
+      "sha256": "cd35b19899e48d762239ddcd3d48ab3a454ae0e16329ea83fd37e720c7fecc12",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104344.texture",
+      "sha256": "2266b80b992cf837443db3717b6c65acb164a251f4a0fc5706e2c6755c754e58",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104345.texture",
+      "sha256": "8720dd6923ff2e7a12a7c6c6324a614ce9dfdfb4a301989d8f3b05022fa86548",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104346.texture",
+      "sha256": "22d69cecf71918357cf3179741a012d74a9586831cee13b154c77dc4d2b6d809",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104347.texture",
+      "sha256": "a3e950b5063beceee80f63809b3e489e8ca4fb7b874bac5a9af2a5eeec2ed252",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104348.texture",
+      "sha256": "2d2b5608d1a2704403406c0ffd6989944b55806244dfae1511ea0d360de8800b",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104404.texture",
+      "sha256": "259b9cc43d1583508af9a8d98010a7388fbb13524c93a0f4bf340f1d71536cab",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104405.texture",
+      "sha256": "b0a158177c99fed8f2c81fc6bdde9a6f37171fd638daaa3d2a758cf62d217056",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104406.texture",
+      "sha256": "b0fdf26f2dc682e40d5375cc3762e11e56f492a5e0a130bac69b86c68c5a3592",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104407.texture",
+      "sha256": "3c713df9415467354adb0975ae1f349cb22bb7fd67ff0078193ec1254c71f0d0",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104408.texture",
+      "sha256": "d1ac5ce4526b5b14db3eaa907052f64eba3d0dbee5b67802710859a463c6e665",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104420.texture",
+      "sha256": "98589ad73da13a34f8e680edff3ded85ec0ed4c680c27f7ee536914eb69db60d",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104446.texture",
+      "sha256": "04e14f314aa7c0716101d1a4a8ad9dc5bce066de0bd24bdeb36b394b2302d436",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104447.texture",
+      "sha256": "7cf136e53d6e425e81081656b2163078c4ee5852aa692d1c3129f8742c5b543c",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104448.texture",
+      "sha256": "0d2c28a9d6bd4e5136e06cca8f12618a7abeda5032ab37b451c9b88bdb574fc4",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104597.texture",
+      "sha256": "f4b8b461883196f839086772f9b20bcffb72dcd2710e22465ad5506c148be736",
+      "bytes": 22000
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104598.texture",
+      "sha256": "61045c7bce590dd7bb0294c785b9b13d5202ce0ed3066cb388ee2feb78441bd4",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104815.texture",
+      "sha256": "1faec0173afa3a9c81728a196171ea2ff329cfb350cefd074ca36ff30493d529",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104816.texture",
+      "sha256": "add42f97c57d79f126e7a3f8965636c0c9b2b6d0fe3b42002a14880ed3431a42",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104890.texture",
+      "sha256": "e7c8082275503bd769f05ed24a142d77c33c9808dc32064f3fc2e5bc9b6b9b38",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104891.texture",
+      "sha256": "7180104cc12d6035b6f6d6caa476f8ec66923da2c6e5f0148a0a2c3056c577a4",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104892.texture",
+      "sha256": "34cb0e6ca18f34c8dcd7a75a31fb7d829fe3e50979c063f123b2ebf4b6525163",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104893.texture",
+      "sha256": "70c941bbd34c7d4a3a32c9602aa3e00f495c8fa11e2fc71673d5c046d602301c",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104894.texture",
+      "sha256": "a8746b5c2a1d0e2b95db4bf6bc47ea793c43b92716ea6da0e9d1b29b8fb00510",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104995.texture",
+      "sha256": "a1e2f16eb0b69a63cabb3c153cb837d973ff53aad489f07f8e366b9211962b3e",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/104996.texture",
+      "sha256": "4ef345c926cf58c16ceb36f88e9a07b2111fee8a703fa9033e6ee9f18408c1cf",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/105004.texture",
+      "sha256": "cc00a5cdf12dc2c2a6b735dc919d3a2adc1f6763f0bab7750c6d382e341ec88e",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/105005.texture",
+      "sha256": "86d6c0a8902611a52ed57dd8f96bc189500170693f5629e1cf0d2cc0b700f5d4",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/105006.texture",
+      "sha256": "f5527c621f67b606a55aa04d685ae987e4dd2fbb11504a330be87f86d39d6f7d",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/105007.texture",
+      "sha256": "ff837b01d8b7eb7c1bf7f214b24eb81c4aed4b3da02c1df71b57209896f773b8",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/105038.texture",
+      "sha256": "f5255d156d103dbf6ca28bc9d9cbefb6ef84ae2a97c57490a0f54cb93f533bc8",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/105039.texture",
+      "sha256": "e3f8c090bd89633767162aaf085bd3e2e4faee4e661008d9af3af3275c2654fb",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/105072.texture",
+      "sha256": "9e0dd1238e1bf7ec6aac6710cd1d1e090e373fce50758878f568e4a4d40b2b2e",
+      "bytes": 22000
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/105073.texture",
+      "sha256": "b8954f43709d8c4e722321040d0b34dc3d64da2d1631934a3ed4423064ee1f80",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/105118.texture",
+      "sha256": "4ad3a1b608ee6b58202389a02d33f57e4144aa67587f1c21cfeedb9f48d2050c",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/105119.texture",
+      "sha256": "162605746744146ddb80ad97b74be73656cd9f4cf14686aa3d4943a4e6ca143a",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/105220.texture",
+      "sha256": "5872bfc96fcf016054dcce9a7abf684d5956fa16260b6e916c56f17aceeba41f",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/105225.texture",
+      "sha256": "b41b7e9306c2dd9738abc7124505abddbcda489940b8d2c26eedf42d9808f0df",
+      "bytes": 22000
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/105226.texture",
+      "sha256": "be3e3ffffb368ba2755eb92668336037f7c76a5b9fa0f684439e35022cfb9b55",
+      "bytes": 22000
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/105227.texture",
+      "sha256": "95877649b0b0160c8ebb8529575ab41c08ba77b3e59948b47cc695b82614d2e7",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/105228.texture",
+      "sha256": "3858b1765527e6ac6481d2e32e5a88a1567b303d22051979265d973e9798677a",
+      "bytes": 22000
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/105237.texture",
+      "sha256": "248f757a56acfd7780887d3bf6a20329f72acd3a4709e77eab67673c5c71b3fb",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/105260.texture",
+      "sha256": "9fd1b241d84c46063be346172c59a5a8e3946e4101581eb16fb89da5b3883036",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/105261.texture",
+      "sha256": "8db24c2ec260d20846502064c5eab3461086c44953acc0fb15254c9f9b86910b",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/105547.texture",
+      "sha256": "fb1241a7a8c60f7a0dfd7efce473be51219eac9a415a945e48901228b9fcd170",
+      "bytes": 22000
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/105549.texture",
+      "sha256": "8856f6eb08b13502b87fb06afbb759194191a8bf1cdb7998443320e29d1bcba8",
+      "bytes": 22000
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/105550.texture",
+      "sha256": "8693f1cc35c210777316e9c652b2bba285773b9254757c19cea97e907d8164b5",
+      "bytes": 22000
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/105611.texture",
+      "sha256": "375666cf836ff6b5dd674af869fe0c591eccc462f742f66025fc8511103ad337",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/105740.texture",
+      "sha256": "0ebc0b6b26f2789293e6049a5b3ac2246639cbd1b2355cb6e24b451eb9ea6c2a",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/105858.texture",
+      "sha256": "c1bed1e93d52a719034bb9f7358bd0351a784f55a8982beee0a9a73a5941d385",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/105975.texture",
+      "sha256": "0810db7f7f58a27c09821c2f24ce0e129d249bdf07f13b9095d3f9d67bc5c5c4",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/105976.texture",
+      "sha256": "63d79089e625da380faa6705fce8bf812279e9efa916ccc8627e486feac439b2",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/105977.texture",
+      "sha256": "f8ba162e162180d4452176db93ffdcdedf899f81834de576f6d8393c4feeeaf1",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/105979.texture",
+      "sha256": "c3e09b051b61ec98a257ae99caaaab96c019906eb671d20830a99f833d24914c",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/105980.texture",
+      "sha256": "c73132d7af4024669212e0f04707989bdfa7e6e4b77e862adf73e90f574c066e",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/106017.texture",
+      "sha256": "e912af06e4cb57dae803ff66baa4a9498317857d762a753c3f4123bb5c28b722",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/106025.texture",
+      "sha256": "4db9cc49f50dac256f2a81074f0a28ee343c22c1675645e8b17f6a6e8330c211",
+      "bytes": 131360
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/106175.texture",
+      "sha256": "580a184862859e154ec653d50800fb7ac14ff7caef683c06be0f2b7560a22fbe",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/106176.texture",
+      "sha256": "a236627a1838ea48144a3821ed86b3a6b60ef8eb7aaf0019e0f0ed5a65257530",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/106216.texture",
+      "sha256": "d6b73d4e1c133b300ba5dbfe8cdd68cbf368d4a4984396d8e8722e488df3b3f9",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/106299.texture",
+      "sha256": "dde2a5bc795284868aa41a84d45ec544c53590677b6a89e978bc49feebe1b145",
+      "bytes": 33056
+    },
+    {
+      "path": "levels/narratives/h_firestarter/stage_2/cube_lights/dome_occlusion.texture",
+      "sha256": "9bfc32e2697de01c33bff73f13a3c582bea69e50dc43ae1390739e1b1e61195d",
+      "bytes": 32896
+    }
+  ]
+}

@@ -298,35 +298,24 @@ local UPDATE_2_WEAPONS = {
 }
 
 local _u2_original_droppable_items = LootDropManager.droppable_items
-local _u2_mask_dlc_links_prepared = false
-
-local function update_2_prepare_mask_dlc_links()
-	if _u2_mask_dlc_links_prepared or not managers.dlc then
-		return
-	end
-
-	_u2_mask_dlc_links_prepared = true
-
-	local masks = tweak_data.blackmarket and tweak_data.blackmarket.masks or {}
-	local global_values = tweak_data.lootdrop and tweak_data.lootdrop.global_values or {}
-
-	for mask_id, mask_data in pairs(masks) do
-		local global_value = mask_data.global_value
-		local global_value_data = global_value and global_values[global_value]
-
-		if not mask_data.dlc and global_value_data and global_value_data.dlc then
-			local dlc = managers.dlc:global_value_to_dlc(global_value)
-
-			if dlc then
-				mask_data.dlc = dlc
-			end
-		end
-	end
+local guarded_categories = {"masks","weapon_mods","colors","mask_colors","textures","materials","weapon_skins"}
+local function filter_ownership(items)
+    if not items then return end
+    for _,cat in ipairs(guarded_categories) do
+        local rows = items[cat]
+        if rows then
+            for i=#rows,1,-1 do
+                local row = rows[i]
+                if row.entry == "character_locked" or not managers.blackmarket:u2_item_owned(cat,row.entry,row.global_value) then
+                    table.remove(rows,i)
+                end
+            end
+            if #rows==0 then items[cat]=nil end
+        end
+    end
 end
 
 function LootDropManager:droppable_items(item_pc, infamous_success, skip_types)
-	update_2_prepare_mask_dlc_links()
-
 	local droppable_items, maxed_inventory_items = _u2_original_droppable_items(self, item_pc, infamous_success, skip_types)
 
 	local function filter_weapon_mods(items)
@@ -361,6 +350,8 @@ function LootDropManager:droppable_items(item_pc, infamous_success, skip_types)
 		end
 	end
 
+	filter_ownership(droppable_items)
+	filter_ownership(maxed_inventory_items)
 	filter_weapon_mods(droppable_items)
 	filter_weapon_mods(maxed_inventory_items)
 

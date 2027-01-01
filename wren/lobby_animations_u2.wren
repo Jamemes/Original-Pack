@@ -36,3 +36,20 @@ if (disabled) {
         Logger.log("[OriginalPack U2] Incomplete converted animation set; using native assets")
     }
 }
+
+// The native 1024x512 DXT5 atlas has only its original 128x180 back
+// replaced at block level. Every modern face, including the cosmetic
+// card, remains identical. Use a pre-existing asset identity and register
+// before menu packages load, instead of creating a late Lua DB entry.
+var cardAtlas = "guis/textures/pd2/lootscreen/loot_cards"
+var cardFile = "%(Environment.mod_directory)/assets/%(cardAtlas).texture"
+if (IO.info("%(Environment.mod_directory)/enable_classic_cardback.txt") != "file" || IO.info("%(Environment.mod_directory)/disable_classic_cardback.txt") == "file") {
+    Logger.log("[OriginalPack U2] Classic card back disabled; using native atlas")
+} else if (IO.info(cardFile) == "file") {
+    var cardHook = DBManager.register_asset_hook(cardAtlas, "texture")
+    cardHook.plain_file = cardFile
+    cardHook.fallback = false
+    Logger.log("[OriginalPack U2] Registered merged native loot card atlas")
+} else {
+    Logger.log("[OriginalPack U2] Merged card atlas missing; using native atlas")
+}

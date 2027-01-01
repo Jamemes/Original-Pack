@@ -33,15 +33,20 @@ local known={
 }
 for _,pair in ipairs(known)do assert(replace(pair[1])==pair[2] and replace(Idstring(pair[1]))==Idstring(pair[2]))end
 
+local medic="units/payday2/characters/ene_medic_m4/ene_medic_m4"
+local shotgun="units/payday2/characters/ene_medic_r870/ene_medic_r870"
+assert(replace(medic)==swat and replace(Idstring(shotgun))==Idstring(swat))
 GroupAITweakData={init=function(self)
+ self.special_unit_spawn_limits={medic=3,tank=2}
  self.unit_categories={
+   medic_M4={special_type="medic",unit_types={america={Idstring(medic)}}},
    CS_swat_MP5={unit_types={america={Idstring(swat)},murkywater={Idstring(regular)}},access={walk=true,acrobatic=true}},
    spooc={unit_types={america={Idstring(spook)},murkywater={Idstring(murky)}},special_type="spooc"},
    u2_FBI_suit_stealth_MP5={unit_types={america={Idstring(fbi)}}},
    custom={unit_types={america={Idstring(spook),Idstring(fbi)}}}
  }
  local scripted={spawn={{unit="spooc",amount_min=1,rank=2,tactics={"charge"}}},amount={1,1}}
- self.enemy_spawn_groups={single_spooc=scripted,FBI_spoocs=scripted,u2_FBI_spoocs={spawn={{unit="u2_FBI_suit_stealth_MP5"}}}}
+ self.enemy_spawn_groups={cane={spawn={{unit="medic_R870",rank=2,amount_min=1}}},single_spooc=scripted,FBI_spoocs=scripted,u2_FBI_spoocs={spawn={{unit="u2_FBI_suit_stealth_MP5"}}}}
  self._tactics={swat_rifle={"ranged_fire"}}
 end}
 Hooks={PostHook=function(_,cls,key,id,fn)local native=cls[key];cls[key]=function(self,...)native(self,...);fn(self,...)end end}
@@ -59,6 +64,8 @@ assert(ai.enemy_spawn_groups.custom_authored.spawn[1].unit=="CS_swat_MP5")
 assert(ai.enemy_spawn_groups.FBI_spoocs==ai.enemy_spawn_groups.single_spooc and ai.enemy_spawn_groups.u2_FBI_spoocs.spawn[1].unit=="u2_FBI_suit_stealth_MP5")
 ai:init();assert(ai.enemy_spawn_groups.single_spooc.spawn[1].unit=="CS_swat_MP5")
 
+assert(ai.special_unit_spawn_limits.medic==0 and ai.special_unit_spawn_limits.tank==2)
+assert(ai.unit_categories.medic_M4.special_type==nil and ai.enemy_spawn_groups.cane.spawn[1].unit=="CS_swat_MP5")
 local spawned
 ElementSpawnEnemyDummy={
  init=function(self,enemy)self._enemy_name=Idstring(enemy) end,
@@ -91,3 +98,9 @@ local data={name=spook,unit_id=100,mesh_variation="old",material_variation="old"
 assert(world:make_unit(data,{})==swat and world.received.unit_id==100 and world.received.triggers==data.triggers and not world.received.mesh_variation and data.name==spook)
 editor=true;assert(world:make_unit(data,{})==spook)
 print("PASS U2 cloaker filtering: all six native faction assets, scripted/forced/recurring groups, parametric/fixed/dynamic enemy spawn, generic mission element and placed world units")
+
+elem.dynamic=nil
+elem:init(medic)
+assert(elem:produce()==Idstring(swat))
+assert(elem:produce({name=Idstring(shotgun)})==Idstring(swat))
+print("PASS scripted medic, category, and fixed spawn replacement")

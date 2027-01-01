@@ -1,0 +1,6 @@
+<unit type="res" slot="1" >
+    <object file="units/payday2/architecture/res/op_u2_res_corridor" />
+    <extensions>
+        <extension class="ScriptUnitData" name="unit_data" />
+    </extensions>
+</unit>

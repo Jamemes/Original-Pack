@@ -12,3 +12,9 @@ function HuskPlayerMovement:_apply_attention_setting_modifications(setting)
 		end
 	end
 end
+
+-- Resolve the current PlayerMovement callback lazily, so the scoped
+-- suspicion fix applies to remote peers regardless of Lua hook load order.
+function HuskPlayerMovement:on_suspicion(observer, status)
+    return PlayerMovement.on_suspicion(self, observer, status)
+end

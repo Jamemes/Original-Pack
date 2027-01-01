@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<materials version="3">
+    <material name="mat_concrete_wall" render_template="generic:DIFFUSE_TEXTURE:NORMALMAP:VERTEX_COLOR" version="2">
+        <diffuse_texture file="units/payday2/props/ind_prop_scrapyard_wall/originalpack_u2_ind_prop_scrapyard_wall_df" />
+        <bump_normal_texture file="units/payday2/props/ind_prop_scrapyard_wall/originalpack_u2_ind_prop_scrapyard_wall_nm" />
+    </material>
+    <material name="shadow_caster" render_template="shadow_caster_only" version="2" />
+</materials>
