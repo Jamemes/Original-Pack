@@ -1,3 +1,31 @@
+## 0.1.99-dev (test only)
+- Disable the test ringtone from 0.1.98 after user confirmed it is not the desired Update 23–24 signal. Native pager call audio is restored until the correct original recording is available.
+
+## 0.1.98-dev (test only)
+- Restore the classic pager call tone using the 52 original ringtone streams preserved by [Cash.net] Broxton, all present in the supplied 250.1 asset manifest. Use native DB entries inside Original-Pack to retain the modern SuperBLT streaming/prefetch compatibility path; no operator VO changed.
+
+## 0.1.97-dev (test only)
+- Restore the original U2 saw lock-damage multiplier (x4) and blade consumption (5/10/15 + random 1–10 for surfaces/skilled NPCs/unskilled NPCs). Native collision, lock synchronization, damage clamp, statistics and raycast remain intact.
+
+## 0.1.96-dev (test only)
+- Complete historical mission asset audit against pinned U2 and 250.1 sources for all original heists, including Pro/bank variants and six escape levels. All 59 original purchase/info definitions match; explicitly restrict historical escapes to their original risk cards.
+
+## 0.1.95-dev (test only)
+- Set all thirteen mission/event boss and Captain Winters archetypes to half green Bulldozer HP (625 HP), independent of difficulty/player count, preserving other combat mechanics.
+- Ignore vanilla saved difficulty filter for Crime.NET local contract generation and Steam/Epic matchmaking. The vanilla setting is never overwritten; other filters and the Update 2 hosting difficulty cap remain intact.
+
+## 0.1.94-dev (test only)
+- Saiga Bulldozers now use the native very_slow movement preset; green Bulldozers retain their existing slow profile. All other Update 13 Saiga stats are unchanged.
+
+## 0.1.93-dev (test only)
+- Identify Saiga Bulldozers from the equipped NPC weapon on an existing tank unit and apply the original Update 13 combat values per unit and per weapon. Shared tank data, green Bulldozers and U2 spawn groups remain unchanged.
+
+## 0.1.92-dev (test only)
+- Native merge for Nightclub, Mallcrasher, Jewelry Store and Ukrainian Job with 46 additive original geometry entries and 129 original DDS files. Restore four solid ceilings in both jewelry maps, original pole meshes/textures and the Mallcrasher escape van including its original sequence table and animations. Jewelry native world table comparison and in-game validation pending.
+
+## 0.1.91-dev (test only)
+- Preliminary native merge for all five historical escape stages, retaining all authored mission links and placement IDs; restore 122 original baked light projections and four domes. Awaiting historical model pairs and game validation.
+
 ## 0.1.75-dev (test only)
 - Port both Big Oil days using the original U2 geometry, scripts, nav, cover, brush and wires. Restore the original morning first day and historical day 2 lighting. Native renderer and identical portal shapes retained; identical placements use current render flags. Restore 5496 static objects, 2708 mission elements, 2999 brush instances. Optional original Day 1 DDS package restores the relocated projection lamps and correct dome, without risky late native texture registration.
 
@@ -515,3 +543,86 @@
 
 - Audit all 24 original carry IDs and six weight classes against Update 2 and native 250.1. Twelve engines were reassigned from mega_heavy to heavy in modern PAYDAY 2; restore 25% walking/jump speed, no sprint, and 12.5% throw distance (rather than 50%). All other original bag classes already match. Retain all later bags and native data.
 - Restore U2 sprint and jump restrictions consistently with the existing U2 carry speed formula, without the later movement-penalty-nullifier perk. Transporter remains the original 1.5 multiplier, capped at normal speed.
+
+
+## 0.1.80-dev (test only) — Framing Frame compatibility
+
+- Registered 34 original Update 2 gallery baked projection maps and one original dome occlusion texture under a level-specific namespace. Four missing original masks are not replaced by incompatible modern masks. Authored light positions, colors and shared spot textures remain unchanged.
+- Restored historical Framing Frame briefing asset definitions, pictures and stage-specific asset/preplanning behavior.
+- Framing Frame day 2 now recognizes the renamed industrial wall (including the native trailing space) and electric pole resources. The four unreferenced background stair placements outside the playable navigation bounds remain optional until their original model becomes available. Native-present originals are retained.
+- Extended Framing Frame world load audit. Native standalone Art Gallery remains unchanged.
+
+Native rendering, actual asset purchases and completion of the heists still require game testing. The four gallery wall `open` mesh variants require the original resource family for exact restoration.
+
+
+## 0.1.81-dev (test only) — Framing Frame train trade and historical bag reach
+
+- Fixed the original train-helicopter painting handoff's one-shot re-arm race: the stock two-second on-enter poll could mark later bags as inside while disabled, so they never traded. The historical trigger uses the native while-inside check at 0.1 s, with the original box, one painting per activation, unchanged 0.5 s rearm and money/objective chain. Money and other loot cannot consume this painting trigger.
+- Restored Update 2 through-obstruction selection specifically for dropped bag and painting CarryInteractionExt pickups. Retains native interaction distance, facing, cooldown/state, carry eligibility, multiplayer validation and VR ray checks; no other interactions are altered.
+- Compared supplied original and modern interior wall models: all 896 triangles exactly match in position and node transforms; unit/object/cooked physics match. Neither source has an open sequence. Treat the four original inert open flags as known compatibility metadata, without replacing walls or collision models.
+- Includes previous 0.1.80-dev gallery lighting and briefing patch. Still requires in-game testing; four distant background stairs await original resource.
+
+
+## 0.1.82-dev (test only) — original Framing Frame shadows for all three days
+
+- Added 16 original day-two baked light projections and one dome occlusion map, and all 41 original day-three baked projections plus its dome occlusion map. All textures are matched by original authored placement ID and copied byte-for-byte from supplied U2 data.
+- Use unique original aliases per stage: 35/17/42 registered textures, total 94. The one missing day-two original and four missing day-one originals never reuse unrelated vanilla masks. Existing shared spot projection names are preserved where available.
+- No geometry, gameplay, mission-link, progression, or standalone Art Gallery changes. Native fallback keeps native maps untouched.
+- Native visual validation is still needed.
+
+
+## 0.1.83-dev (test only) — Framing Frame day 2 casing bots
+
+- Original U2 and 250.1 team AI initialization both require active whisper mode to start unmasked. Modern bots spawn before the historical player's area-trigger update; the original whisper enable element 102989 now runs once at mission activation, before team AI spawn.
+- Kept the historical area link in place, but it cannot re-enable stealth after an alarm. Original ambush, police-called and whisper-off elements remain intact and the native bot mask-up and weapon transition are unchanged.
+- Applied only to the active historical Framing Frame day 2 mission script; vanilla fallback, other maps and player/network protocols are unchanged.
+- Regression test with authentic 250.1 mission, group AI and team AI methods reproduces the premature mask-up and verifies the corrected casing-to-combat state transition on host and client. Native game validation is outstanding.
+
+
+## 0.1.84-dev (test only) — historical baked shadows for all ported heists
+
+- Integrated 407 exact original DDS textures across 13 distinct Update 2 stages, including 394 authored baked light projections and all 13 dome-occlusion maps. The 24 unavailable original masks are not replaced with unrelated vanilla masks.
+- Counts (including dome): Firestarter 43/54/27; Rats 12/70/13; Watchdogs 9/20; Big Oil 12/53; Framing Frame 35/17/42. Bank Heist variants share Firestarter day 3's original set; shared stage variants use the correct namespaced set.
+- Original metadata is captured before each native world merge clears or copies projection fields. Match original ID, model and placement; verify DDS cube/spot compatibility and native light object before applying a mask. Shared authored spot patterns retain matching texture paths if available. Native-only and mismatched placements preserve existing guarded behavior.
+- Preserve corrected bank occluder, portal shapes, world geometry, native environment/sky, all mission links, and existing runtime light state. The original dome uses its original shape and unique DDS alias; no renderer bypass. No changes to non-ported maps or native fallback.
+- All source DDS verified byte-for-byte. Actual native bank fixture restores 26 original masks (including five relocated projectors) and skips four unavailable masks; both Firestarter and regular Bank Heist retain their corrected occluder, and Firestarter retains its camera helper. Native visual testing is still required.
+
+## 0.1.85-dev (test only) — historical mission asset availability
+
+- Remove Gage Courier Packages from every mission briefing, including stale lobby snapshots. Package spawning and rewards remain disabled.
+- Remove the post-release Vantage Point asset from Jewelry Store, Ukrainian Job, Election Day 1/2, Rats 1/3 and Firestarter 1. Preserve the same asset on the later standalone Cook Off and other later native assets, including original hired sniper cards.
+- Guard host/client purchases and synchronization for excluded cards without removing native tweak definitions.
+- Restore all 59 authored, released-U2 contract cards across 19 original stages and three compatible native variants, with the exact historic costs, art paths, skill locks and Big Oil job-state locks. Original hired snipers remain available. Restore the four old risk cards; no invented cards for Jewelry Store or Rats day 2 (their U2 lists are empty).
+- Restore the five original Bank Heist assets with four bundled exact-named DDS fallback images. Retain all original mission links, including bank ammo, medical and camera triggers, and remove modern preplanning from active historical contract stages. If a level cannot use its original map, retain native assets/planning (except the globally or chronologically excluded cards).
+- Disable the equivalent preplanning sniper_spot type for pre-2014-05-08 levels; preserve hired sniper and later native options, including Cook Off and Biker Heist. Static source and mission-graph tests pass; native rendering and in-game completion remain to be confirmed.
+
+## 0.1.86-dev (test only) — Watchdogs day 2 containers and wall probe
+
+- Integrate the previously supplied U2 container geometry, five color variants, old textures, collisions and door sequences into Original-Pack. The 3 additive unit aliases are registered before packages load; 155 ordinary and 30 backdrop placements on Watchdogs day 2 and its daytime variant use them, preserving structure, original transforms, mesh variations and mission links. Never replace the shared native unit/model/object entries. If registration or loading fails, keep native container visuals instead of falling back to an entirely vanilla level.
+- Audit of actual original and modern Watchdogs day 2 data identifies wall 100822 at (2750,550,0) beside the breaker, with adjacent door and window 100821/100825. Placements and flags are identical across versions and survive the merge; no proven placement error. Add a targeted read-only WATCHDOGS_WALL diagnostic; actual wall model resources or visual/runtime evidence are required before changing geometry.
+- Static tests validate 22 DB entries, 185 placements, scope/fallback and host/client world creation on both days and variants. In-game rendering and collision remain unverified.
+
+## 0.1.87-dev (test only) — restore original non-instanced Watchdogs wall
+
+- Comparing the user-supplied wall assets revealed that the modern 4x1 indoor wall object was converted to ind_instanced and world_tm rendering for both graphics objects. The position/UV/triangle/collision structure remains the same, with only four half-float signed-zero UV bytes differing after conversion. Restore the original non-instanced U2 object and converted model via an additive native unit alias, using the still-native ind material.
+- Replace precisely the nine matching historic 4x1 wall placements only on Watchdogs day 2 and its daytime variant, including breaker wall 100822. Preserve IDs, transforms, collision and portal links; other units and contracts remain untouched. If registration or loading fails retain the native wall, without forcing global visibility/occlusion.
+- Retain read-only diagnostics and the 0.1.86 container integration. Exact source comparison, four native DB entries, nine placements and actual-level host/client mock tests pass. The game itself still needs visual verification.
+
+## 0.1.88-dev (test only) — Windows XML preflight repair
+
+- Reproduce the five reported Big Oil asset rejections by converting the exact original XML files from LF to CRLF. The old raw byte count preflight rejected them although their content was unchanged.
+- Canonicalize line endings for the 28 Big Oil and Watchdogs XML resource validations, checking exact normalized length, header and Adler-32 checksum; binary model, texture, sequence and physics checks remain byte-size/magic strict. Reject actual altered XML, including same-length changes. Preserve resource bytes on future Git checkouts with scoped .gitattributes.
+- Bundle all 36 Big Oil resources again in the cumulative patch so it can replace damaged or converted local files. No map geometry, objective, gameplay or earlier Watchdogs fixes changed. Mocked 36/36 native registrations and five rejected-path reproduction pass; game test still required.
+
+## 0.1.89-dev (test only) — Four Stores Update 2
+
+- Port Four Stores from the actual historical U2 placement and mission data onto the extracted native 250.1 world. Restore all 2243 static placements, 1239 mission elements, 984 links, 502 brush records, 8 wires, original navigation/cover, sidewalk construction, cameras, fence and ATM transforms. Remove later-only vents, manholes, blockers, collectibles and the modern SWAT van from the historical world; retain the matching native occluder 100477 and renderer/portal/sky.
+- Repair the original safe-money pickup trigger 102082 using the exact 250.1 pku_money event while preserving the original downstream links and enable state. Five old special enemy spawn records use the corresponding existing U2 role resources only if their prototype IDs are missing. The original briefing asset remains.
+- Integrate all 30 authored Four Stores baked masks plus its original dome; eight unreferenced/editor-only source DDS are not used. Native DB registration and exact geometry/mission comparisons plus host/client world mock tests pass; actual visual and completion tests required. Missing essential geometry causes a safe fallback, not a partial map.
+
+## 0.1.90-dev (test only) — authentic Four Stores vent-hole repair
+
+- Audit the four post-U2 ceiling vents at IDs 103504–103507 against their actual modern interior g_g meshes. All four have cutout openings. Original store 2/3/4/5 meshes cover those positions completely; both original and converted geometry pass all 324 sampled ceiling intersections (25 cm grid in a 2 m square around each opening).
+- Restore the full original models and cooked collision meshes of lcm_store_2–5 under four independent aliases, retaining the original placement IDs and transforms, native unit type, identical object definitions and matching native material configuration. The source and native cooked streams both use NXS MESH v9 with the same per-family flags; every cooked vertex matches the associated original/native collision geometry within 0.02 mm. No synthetic filler planes, modern vents or global replacements.
+- Add 16 native DB entries and a map-scoped dynamic loader that keeps vanilla interiors if any entry cannot load. Verify host/client mocked world creation, all original mission links, registration and failure cases. Extend the DODB model converter for paired verified 3/4-atom meshes. In-game rendering and collisions still need validation.
+- Add a reusable pre-port audit for later ventilation props, hatches and manholes, plus exact mesh-grounded Four Stores audit and checklist.

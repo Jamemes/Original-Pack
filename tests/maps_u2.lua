@@ -99,6 +99,10 @@ local rats_ids={alex_1=true,alex_2=true,alex_3=true}
 local rats_fixture=arg[3]
 local watchdogs_fixture=arg[4]
 local bigoil_fixture=arg[5]
+local stores_fixture=arg[6]
+local function dedicated(id)
+    return id:match("^escape_") or id=="nightclub" or id=="mallcrasher" or id=="jewelry_store" or id=="ukrainian_job"
+end
 local oil_ids={welcome_to_the_jungle_1=1,welcome_to_the_jungle_1_night=1,welcome_to_the_jungle_2=2}
 local watchdogs_ids={watchdogs_1=1,watchdogs_1_night=1,watchdogs_2=2,watchdogs_2_day=2}
 local function sample(id,path)
@@ -106,9 +110,10 @@ local function sample(id,path)
     local w=setmetatable({_world_dir="levels/"..path.."/",_definition={world_data={continents_file="continents"},environment={}},
         _continent_definitions={},_excluded_continents={}},W)
     managers.worlddefinition=w
-    local fixture= (rats_ids[id] and rats_fixture) or (watchdogs_ids[id] and watchdogs_fixture) or (oil_ids[id] and bigoil_fixture)
+    local fixture= (rats_ids[id] and rats_fixture) or (watchdogs_ids[id] and watchdogs_fixture) or (oil_ids[id] and bigoil_fixture) or (id=="four_stores" and stores_fixture)
     if fixture and path==OriginalPackU2Maps.paths[id] then
-        local native=OriginalPackU2Maps.decode(fixture.."/native_day_"..(watchdogs_ids[id] or oil_ids[id] or id:sub(-1))..".u2d",path)
+        local native_path=id=="four_stores" and fixture or fixture.."/native_day_"..(watchdogs_ids[id] or oil_ids[id] or id:sub(-1))..".u2d"
+        local native=OriginalPackU2Maps.decode(native_path,path)
         w._definition=native["world.world"]
         w._continents=native["continents.continents"]
         for name,meta in pairs(w._continents) do
@@ -247,7 +252,7 @@ if arg[2]=='host' or arg[2]=='client' then
      local w=sample(id,path)
      local map=w._op_u2_data
      if (rats_ids[id] and not rats_fixture) or (watchdogs_ids[id] and not watchdogs_fixture)
-        or (oil_ids[id] and not bigoil_fixture) then
+        or (oil_ids[id] and not bigoil_fixture) or (id=="four_stores" and not stores_fixture) or dedicated(id) then
          -- Exercise historical mission classes without claiming native merge succeeded.
          local file=path:sub(#"narratives/"+1):gsub("/","_")
          map=OriginalPackU2Maps.decode("assets/maps_u2/"..file..".u2d",path)
@@ -400,7 +405,7 @@ local function apartments(m,e)
 end
 local stages,total,links,brush,placed={},0,0,0,0
 for id,path in pairs(OriginalPackU2Maps.paths) do
-    if id~="firestarter_3" and id~="branchbank" and (not rats_ids[id] or rats_fixture) and (not watchdogs_ids[id] or watchdogs_fixture) and (not oil_ids[id] or bigoil_fixture) then
+    if id~="firestarter_3" and id~="branchbank" and (not rats_ids[id] or rats_fixture) and (not watchdogs_ids[id] or watchdogs_fixture) and (not oil_ids[id] or bigoil_fixture) and (id~="four_stores" or stores_fixture) and not dedicated(id) then
     local w=sample(id,path)
     assert(w._op_u2_id==id,id)
     assert(not w._continent_definitions.modern)
@@ -486,10 +491,12 @@ for id,path in pairs(OriginalPackU2Maps.paths) do
     assert(not w._op_u2_id)
     end
 end
-local et,el,ep,eb=22009,19658,59413,18874
+-- Escapes and the four Vlad maps use their own exact-native fixture tests.
+local et,el,ep,eb=22009-2709-6520,19658-2360-6010,59413-12484-11448,18874-5128-3177
 if rats_fixture then et,el,ep,eb=et+3033,el+2975,ep+6436,eb+3519 end
 if not watchdogs_fixture then et,el,ep,eb=et-1543,el-1432,ep-6432,eb-2283 end
 if not bigoil_fixture then et,el,ep,eb=et-2708,el-2462,ep-5496,eb-2999 end
+if not stores_fixture then et,el,ep,eb=et-1239,el-984,ep-2243,eb-502 end
 assert(total==et and links==el and placed==ep and brush==eb,
     string.format("map totals got %d/%d/%d/%d expected %d/%d/%d/%d",total,links,placed,brush,et,el,ep,eb))
 assert(sample("firestarter_3","narratives/h_firestarter/stage_3").native)
@@ -518,4 +525,4 @@ PackageManager.has=no
 DB.has=function(_,kind) return kind~="unit" end
 assert(sample("alex_1","narratives/h_alex_must_die/stage_1").native)
 assert(M:_serialize_to_script("mission","levels/narratives/h_alex_must_die/stage_1/mission")=="native")
-print("PASS: generic maps; native bank, Rats, Watchdogs and Big Oil fixtures tested separately",total,links,placed,brush)
+print("PASS: generic maps; native bank, Rats, Watchdogs, Big Oil, escapes and Vlad fixtures tested separately",total,links,placed,brush)

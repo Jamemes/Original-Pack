@@ -19,7 +19,7 @@ local function locate(data)
 end
 function W:make_unit(data, offset, ...)
     if data and type(data.name) == "string" and data.name:find("/gen_prop_bank_atm_standing",1,true)
-        and not Application:editor() and self:world_dir() == "levels/narratives/vlad/four_stores/" then
+        and self._op_u2_id~="four_stores" and not Application:editor() and self:world_dir() == "levels/narratives/vlad/four_stores/" then
         local suffix = data.name:match("/gen_prop_bank_atm_standing([^/]*)$")
         local target = (suffix == "" or suffix == "_v2" or suffix == "_v3" or suffix == "_spawn") and locate(data)
         if target then

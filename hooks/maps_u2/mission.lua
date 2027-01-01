@@ -86,6 +86,74 @@ local function rats1_cooking_dialogue(scripts)
     return result
 end
 
+-- U2 and 250.1 TeamAIMovement:_post_init both leave bots unmasked
+-- only if whisper mode is already active. Framing Frame 2 originally
+-- enabled whisper when a player entered 101687; modern team AI can spawn
+-- before that first area update. Run the original whisper element at
+-- mission activation (before GameSetup's player/team-AI spawn).
+-- Keep the original link but make the initial enable one-shot: it must
+-- not turn stealth back on after the authored alarm/ambush.
+local function framing2_casing(scripts)
+    local src=scripts.default
+    if type(src)~="table" or type(src.elements)~="table" then return scripts end
+    local area,whisper,index
+    for i,e in ipairs(src.elements) do
+        if e.id==101687 then area=e
+        elseif e.id==102989 then whisper,index=e,i end
+    end
+    if not area or area.class~="ElementAreaTrigger" or area.editor_name~="trigger_area_001"
+        or not whisper or whisper.class~="ElementWhisperState" or whisper.editor_name~="func_whisper_state_003" then return scripts end
+    local v=whisper.values
+    local links=area.values.on_executed
+    if area.values.instigator~="player" or #links~=12 or links[6].id~=102989 or links[6].delay~=0
+        or v.state~=true or v.enabled~=true or v.execute_on_startup~=false or v.trigger_times~=0 or #v.on_executed~=0 then return scripts end
+    local result,script,new=copy(scripts),copy(src),copy(whisper)
+    script.elements=copy(src.elements)
+    new.values=copy(v)
+    new.values.execute_on_startup=true
+    new.values.trigger_times=1
+    new.values.disable_hud=false
+    script.elements[index]=new
+    result.default=script
+    if log then log("[Original Pack U2 maps] FRAMING_CASING original whisper enabled once at startup before team AI spawn") end
+    return result
+end
+
+-- The original rooftop trade trigger samples every 2 seconds and disables
+-- itself after one entry, then re-enables 0.5s later. In both U2 and 250.1
+-- the current update loop can cache other entering bags while disabled;
+-- they then never generate a second on_enter. Use the engine's native
+-- while_inside mode for this exact trigger with the original shape, one
+-- trade per activation, and the original re-arm / counter / money links.
+local function framing2_trade(scripts)
+    local src=scripts.default
+    if type(src)~="table" or type(src.elements)~="table" then return scripts end
+    local trigger,index,rearm,carry
+    for i,e in ipairs(src.elements) do
+        if e.id==101764 then trigger,index=e,i
+        elseif e.id==102907 then rearm=e
+        elseif e.id==101770 then carry=e end
+    end
+    if not trigger or trigger.class~="ElementAreaTrigger" or trigger.editor_name~="trigger_area_003"
+        or not rearm or rearm.class~="ElementToggle" or not carry or carry.class~="ElementCarry" then return scripts end
+    local v,r,c=trigger.values,rearm.values,carry.values
+    if v.instigator~="loot" or v.trigger_on~="on_enter" or v.trigger_times~=1 or v.interval~=2
+        or v.amount~="1" or v.shape_type~="box" or #v.on_executed~=2
+        or v.on_executed[1].id~=102907 or v.on_executed[1].delay~=0.5
+        or v.on_executed[2].id~=101770 or v.on_executed[2].delay~=0
+        or r.toggle~="on" or r.set_trigger_times~=1 or #r.elements~=1 or r.elements[1]~=101764
+        or c.operation~="remove" or c.type_filter~="painting" then return scripts end
+    local result,script,new=copy(scripts),copy(src),copy(trigger)
+    script.elements=copy(src.elements)
+    new.values=copy(v)
+    new.values.trigger_on="while_inside"
+    new.values.interval=0.1
+    script.elements[index]=new
+    result.default=script
+    if log then log("[Original Pack U2 maps] FRAMING_TRADE original zone / per-bag rearm and fast while-inside sampling") end
+    return result
+end
+
 function MissionManager:_serialize_to_script(kind, path)
     local world = managers.worlddefinition
     local map = world and world._op_u2_data
@@ -98,6 +166,8 @@ function MissionManager:_serialize_to_script(kind, path)
                 return rats1_cooking_dialogue(data)
             elseif world._op_u2_id=="alex_2" and relative=="world/world" then
                 return rats2_startup(data)
+            elseif world._op_u2_id=="framing_frame_2" and relative=="world/world" then
+                return framing2_trade(framing2_casing(data))
             end
             return data
         end

@@ -11,15 +11,14 @@ local completed,failed={},{}
 local function note(s)
     if log then log("[Original Pack U2 Big Oil assets] "..s) end
 end
-local function hex(s)
-    return (s:gsub(".",function(c)return string.format("%02x",c:byte())end))
-end
+dofile(root.."hooks/maps_u2/asset_validation.lua")
+local validation=OriginalPackU2AssetValidation
 local function validate(group)
     for _,r in ipairs(group.entries) do
-        local file=io.open(root.."assets/bigoil_u2/"..r[2].."."..r[1],"rb")
-        if not file then return false,"missing file "..r[2].."."..r[1] end
-        local h=file:read(4) or "";local size=file:seek("end");file:close()
-        if size~=r[3] or hex(h)~=r[4] then return false,"invalid file "..r[2].."."..r[1] end
+        local name=r[2].."."..r[1]
+        local ok,reason=validation.check(root.."assets/bigoil_u2/"..name,r)
+        if not ok then return false,reason.." "..name end
+        if reason then note("XML "..reason.." "..name) end
     end
     return true
 end

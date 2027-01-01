@@ -60,12 +60,38 @@ if MenuCallbackHandler then
 		local native = MenuCallbackHandler[method]
 		if native then
 			MenuCallbackHandler[method] = function(self,item,...)
-				local value=item:value()
-				if not policy.valid_filter(value) then return false end
-				return native(self,item,...)
+				-- Do not call the native callback: it persists the vanilla setting.
+				if item and item.set_value then item:set_value(-1) end
+				policy.clear_runtime_filter(managers.network and managers.network.matchmake)
+				return false
 			end
 		end
 	end
+end
+
+-- Keep the filter row truthful: it shows Any and is disabled, without
+-- interfering with hosting difficulty or any other Crime.NET filter.
+if MenuCrimeNetFiltersInitiator then
+    local function disable_filter(node)
+        local item = node and node:item("difficulty_filter")
+        if item then
+            item:set_value(-1)
+            item:set_enabled(false)
+        end
+    end
+    local modify = MenuCrimeNetFiltersInitiator.modify_node
+    if modify then function MenuCrimeNetFiltersInitiator:modify_node(node,...)
+        policy.clear_runtime_filter(managers.network and managers.network.matchmake)
+        local result=modify(self,node,...)
+        disable_filter(result or node)
+        return result
+    end end
+    local update = MenuCrimeNetFiltersInitiator.update_node
+    if update then function MenuCrimeNetFiltersInitiator:update_node(node,...)
+        local result=update(self,node,...)
+        disable_filter(node)
+        return result
+    end end
 end
 
 if MenuManager and MenuManager.refresh_level_select then

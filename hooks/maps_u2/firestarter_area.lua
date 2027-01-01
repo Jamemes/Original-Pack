@@ -9,6 +9,17 @@ local project=E.project_instigators
 function E:project_instigators(...)
     local world=managers and managers.worlddefinition
     local id=world and world._op_u2_id
+    if id=="framing_frame_2" and self._id==101764 and self._values
+        and self._values.instigator=="loot" and self._values.trigger_on=="while_inside" then
+        -- Money from the trade shares this box but must not consume the
+        -- one-shot painting trigger. Never alter other loot zones.
+        local out={}
+        for _,unit in ipairs(project(self,...)) do
+            local carry=alive(unit) and unit:carry_data()
+            if carry and carry:carry_id()=="painting" then out[#out+1]=unit end
+        end
+        return out
+    end
     if (id=="firestarter_1" or id=="firestarter_2" or id=="firestarter_3")
         and self._values and self._values.instigator=="loot" then
         local old=E.carry_list

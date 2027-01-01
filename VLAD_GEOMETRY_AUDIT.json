@@ -1,0 +1,106 @@
+{
+  "com_int_nightclub_wall_2m_door_glow_trim": {
+    "model_old": "5b28f46043cff22f73a23cb7a655bf3e69c62e34d69359c108cb17870db9588b",
+    "model_new": "8c9fc065871a87aa1a2f6eaa26e99ec8f0df964c5833583677e4ed94b09a59e5",
+    "cooked_chunks": []
+  },
+  "poster_01": {
+    "model_old": "215cc98a0183651fbdc11b68a5522721a72b4c86c85dd54b178c04231577db52",
+    "model_new": "4d98553eb53b1b6dd3d62372a27b81830e1281413d94ee7992b5d390575cf3d0",
+    "cooked_chunks": []
+  },
+  "bnk_branch_security_office_v2": {
+    "model_old": "00961d779a2f91ea97d1b4e76a601f2054afa3d84c2e76ed389c0599b72331fc",
+    "model_new": "216c82e70587c68bfb85539af35ad8e326ea10b1814c0b00f5050e4afdf1a309",
+    "cooked_chunks": [
+      {
+        "name": "c_meshmopp",
+        "vertices": 24,
+        "triangles": 24,
+        "max_error_m": 1.3145579760172514e-06
+      }
+    ]
+  },
+  "str_vehicle_van_mallcrasher_anim_1": {
+    "model_old": "f3b2d52136190ad7bb4c8be4ca327fbbc094899902da72e51dea6cca1cdc98d5",
+    "model_new": "f23438679520a1706f09de46831405196a81138b0cbb4800622204038070e92e",
+    "cooked_chunks": [
+      {
+        "name": "c_body",
+        "vertices": 112,
+        "triangles": 154,
+        "max_error_m": 1.5853975310169457e-06
+      },
+      {
+        "name": "c_door_rear_left",
+        "vertices": 20,
+        "triangles": 40,
+        "max_error_m": 1.5684699260377508e-06
+      },
+      {
+        "name": "c_door_rear_right",
+        "vertices": 20,
+        "triangles": 40,
+        "max_error_m": 2.1373750358695524e-06
+      }
+    ]
+  },
+  "lcm_int_hallway_4x2m_c": {
+    "model_old": "017f029b8a010e95d7318afba43f8144021e013256a6bdcf9f405e7c8f021a99",
+    "model_new": "25683460f42ddc03d9450b6c925b58c97cb4b2d49f2b82fddc587581f64c15ab",
+    "cooked_chunks": [
+      {
+        "name": "g_lcm_int_hallway_4x2m_c",
+        "vertices": 36,
+        "triangles": 46,
+        "max_error_m": 2.6254465134570115e-06
+      }
+    ]
+  },
+  "lcm_int_room_8x8m_c": {
+    "model_old": "9036483535b14cb34391bfcf7d51ec79f9ed8f3cfb4042bf8e995cc06bd4be35",
+    "model_new": "8f858575afded37d3208150ad0e63669d8f888f5d3281a3651097e2d8e834a9a",
+    "cooked_chunks": [
+      {
+        "name": "g_lcm_int_room_8x8m_c",
+        "vertices": 82,
+        "triangles": 139,
+        "max_error_m": 8.217109358903744e-07
+      }
+    ]
+  },
+  "lcm_int_room_8x8m_c_blue": {
+    "model_old": "e15bb330737a533706da8965a360bfd9b41bc5254f5f6747f8782ef156a14e38",
+    "model_new": "cb984f587725c655d8f96654ce49be700c4005671d64b979e7aba81cad6b6d88",
+    "cooked_chunks": [
+      {
+        "name": "g_lcm_int_room_8x8m_c_blue",
+        "vertices": 142,
+        "triangles": 257,
+        "max_error_m": 2.3948431236796073e-06
+      }
+    ]
+  },
+  "res_corridor": {
+    "model_old": "4fa4f96a72455cd057ad91a60e7a065225ecc930438fd44bc36d55d5d128ca12",
+    "model_new": "a6f5ce4be9b2cf523ca238746b9498168e4fa70323c680f96a59dd174b193b18",
+    "cooked_chunks": []
+  },
+  "quick_diamond_shadow": {
+    "model_old": "aa2586c7a90583f80d34665e0e04be4c0a4ac1c6d0ee42d5dafccbc44eb3ab19",
+    "model_new": "6afb0d70ae7261b33a655d3198a03334ddb2f25bddd7aa18784484fbf272882e",
+    "cooked_chunks": []
+  },
+  "des_prop_str_electric_pole": {
+    "model_old": "0b67e46360472618754c40fea0e060510fe4f7c72f35a891f25ef2fa2ad0284c",
+    "model_new": "23cb8726bd7188739c47b983ce90f28987a86af6baf36846abaf3b0346d3f50c",
+    "cooked_chunks": [
+      {
+        "name": "c_des_prop_str_electric_pole_mesh_mopp",
+        "vertices": 321,
+        "triangles": 434,
+        "max_error_m": 9.347575266466918e-07
+      }
+    ]
+  }
+}

@@ -19,7 +19,26 @@ local oil2={
     groups=0, replacements={[table_small]=table_small_native},
     optional={[103559]=penpaper}
 }
-R.levels={welcome_to_the_jungle_1=oil1,welcome_to_the_jungle_1_night=oil1,welcome_to_the_jungle_2=oil2}
+-- Actual extracted 250.1 Four Stores: same world/portal/environment, 55
+-- additional/reused placements and a revised money pickup event.
+local stores={label="Four Stores",key="four_stores",layout={world={2243,2298}},
+    groups=0,native_environment=true}
+-- Exact native 250.1 escape maps supplied by James. Preserve native portal
+-- shapes and old authored memberships, world settings and mission flows.
+local cafe={label="Escape Cafe",key="escape_cafe",layout={pc_only={57,66},world={1263,1247},temp={0,83}},groups=1,prefer_loaded_original_environment=true}
+local garage={label="Escape Garage",key="escape_garage",layout={artpass={26,26},backdrop={271,271},world={3494,3497}},groups=0,native_environment=true}
+local overpass={label="Escape Overpass",key="escape_overpass",layout={pc_only={25,25},world={2253,2284}},groups=0,native_environment=true}
+local park={label="Escape Park",key="escape_park",layout={backdrop={895,899},world={1522,1540}},groups=11,native_environment=true}
+local street={label="Escape Street",key="escape_street",layout={backdrop={183,183},pc_only={108,108},world={2387,2385}},groups=0,native_environment=true}
+local nightclub={label="Nightclub",key="nightclub",layout={background={45,47},kitchen={42,40},nightclub_interior={867,1133},pc_only={215,262},world={2438,2881}},groups=0,native_environment=true}
+local mall={label="Mallcrasher",key="mallcrasher",layout={ed3_world={1608,1637},mission_turf_war={292,296},pc_only={70,66},world={709,717}},groups=1,native_environment=true}
+local jewelry={label="Jewelry Store",key="jewelry_store",layout={pc_only={140,187},world={2468,2790}},groups=8,native_environment=true}
+local ukrainian={label="Ukrainian Job",key="ukrainian_job",layout={pc_only={130,159},world={2424,2783}},groups=6,native_environment=true}
+R.levels={welcome_to_the_jungle_1=oil1,welcome_to_the_jungle_1_night=oil1,
+    welcome_to_the_jungle_2=oil2,four_stores=stores,
+    escape_cafe=cafe,escape_garage=garage,escape_overpass=overpass,escape_overpass_night=overpass,
+    escape_park=park,escape_street=street,nightclub=nightclub,mallcrasher=mall,jewelry_store=jewelry,ukrainian_job=ukrainian}
+
 local fields={"disable_shadows","hide_on_projection_light","disable_on_ai_graph",
     "lights","projection_light","projection_lights","projection_textures"}
 local function copy(t)local o={} for k,v in pairs(t or {}) do o[k]=v end return o end
@@ -127,6 +146,106 @@ end
 local function db_has(kind,name)
     return DB:has(Idstring(kind),Idstring(name)) or PackageManager:has(Idstring(kind),Idstring(name))
 end
+-- In both supplied scripts element 102082 has identical downstream links;
+-- 250.1's money-pickup event name differs. Also preserve the old special
+-- enemy roles using the exact native U2 group mapping if a retired
+-- prototype unit is missing in Diesel 3.
+local store_enemies={
+    [101996]={"tank","ene_bulldozer_1"},[101999]={"tank","ene_bulldozer_1"},
+    [102000]={"shield","ene_shield_2"},[102001]={"taser","ene_tazer_1"},
+    [102002]={"tank","ene_bulldozer_1"}
+}
+local function adapt_stores_mission(map,stats)
+    local m=map["world/world.mission"]
+    local found,trigger={},nil
+    for _,script in pairs(m or {}) do
+        for _,e in ipairs(script.elements or {}) do
+            if e.id==102082 then
+                local v=e.values
+                if e.class~="ElementGlobalEventTrigger" or e.editor_name~="player_picks_up_bag_from_random_safe"
+                    or v.global_event~="special_event_b" or v.enabled~=false
+                    or v.execute_on_startup~=false or v.trigger_times~=0
+                    or #v.on_executed~=1 or v.on_executed[1].id~=102084
+                    or v.on_executed[1].delay~=0 then return false end
+                trigger=e
+            elseif store_enemies[e.id] then
+                local spec=store_enemies[e.id]
+                local old="units/characters/enemies/"..spec[1].."/"..spec[1]
+                if e.class~="ElementSpawnEnemyDummy" or e.values.enemy~=old or e.values.execute_on_startup then return false end
+                found[e.id]=e
+            end
+        end
+    end
+    if not trigger then return false end
+    for id in pairs(store_enemies) do if not found[id] then return false end end
+    trigger.values.global_event="pku_money"
+    stats.pickup_events=1
+    stats.special_aliases=0
+    for id,e in pairs(found) do
+        if not db_has("unit",e.values.enemy) then
+            local name=store_enemies[id][2]
+            local replacement="units/payday2/characters/"..name.."/"..name
+            if db_has("unit",replacement) then
+                e.values.enemy=replacement
+                stats.special_aliases=stats.special_aliases+1
+            end
+        end
+    end
+    return true
+end
+-- The trade script is an inactive prototype in BOTH supplied U2 and
+-- native Jewelry/Ukrainian data; it is not the active heist script.
+-- Preserve all script elements and links. Avoid loading the retired
+-- prototype units only if this exact inactive script has no activator.
+local function adapt_jewelry_mission(map,spec,stats)
+    local scripts=map["world/world.mission"]
+    local trade=scripts and scripts.trade
+    if not trade or trade.activate_on_parsed~=false then return nil end
+    local seen={}
+    local function references_trade(v)
+        if type(v)=="string" then return v=="trade" end
+        if type(v)~="table" or seen[v] then return false end
+        seen[v]=true
+        for _,x in pairs(v)do if references_trade(x)then return true end end
+        return false
+    end
+    for file,mission in pairs(map)do
+        if type(file)=="string" and file:match("/[^/]+%.mission$") then
+            for name,script in pairs(mission)do
+                if name~="trade" and references_trade(script)then return nil end
+            end
+        end
+    end
+    local expected={[103825]="gangster1",[103826]="gangster4",[103838]="gangster4",[103831]="gangster4"}
+    local ignored,found={},0
+    for _,e in ipairs(trade.elements or {})do
+        local role=expected[e.id]
+        if role then
+            if e.class~="ElementSpawnEnemyDummy" or e.values.execute_on_startup or
+                e.values.enemy~="units/characters/enemies/"..role.."/"..role then return nil end
+            found=found+1
+            if not db_has("unit",e.values.enemy) then e.values.enabled=false;ignored[e.id]=true end
+        end
+    end
+    if found~=4 then return nil end
+    if spec==jewelry then
+        local cops=0
+        for _,e in ipairs(scripts.default.elements or {})do
+            if e.id==102835 or e.id==102837 then
+                if e.class~="ElementSpawnEnemyDummy" or e.values.execute_on_startup or
+                    e.values.enemy~="units/characters/enemies/cop3/cop3" then return nil end
+                cops=cops+1
+                if not db_has("unit",e.values.enemy) and db_has("unit","units/payday2/characters/ene_cop_3/ene_cop_3") then
+                    e.values.enemy="units/payday2/characters/ene_cop_3/ene_cop_3"
+                end
+            end
+        end
+        if cops~=2 then return nil end
+    end
+    stats.dormant_trade=0
+    for _ in pairs(ignored)do stats.dormant_trade=stats.dormant_trade+1 end
+    return ignored
+end
 local function clear_projection(u)
     u.projection_light=nil;u.projection_lights=nil;u.projection_textures=nil
 end
@@ -162,6 +281,7 @@ function R.adapt(world,map,level)
     if not spec or not world._definition or not world._definition.portal or not original.portal
         or not world._definition.environment or not original.environment then return nil,"native layout unavailable" end
     local old_by_id,native_by_id,native_by_name,dependencies={},{},{},{}
+    local ignored_dormant={}
     local stats={same=0,renumbered=0,restored=0,renamed=0,removed=0,projection_skipped=0,original_lighting=installed_original_lights(world,spec)}
     for name,layer in pairs(native) do
         local counts=spec.layout[name]
@@ -170,12 +290,21 @@ function R.adapt(world,map,level)
         end
         for _,r in ipairs(layer.statics) do
             local u=r.unit_data
-            if native_by_id[u.unit_id] then return nil,"duplicate native placement" end
-            native_by_id[u.unit_id]=r
+            if native_by_id[u.unit_id] then
+                local prev=native_by_id[u.unit_id].unit_data
+                local door="units/world/architecture/bank/bank_door_toilet/bank_door_toilet"
+                local ac="units/world/props/office/airconditioner/airconditioner_01"
+                if spec~=mall or u.unit_id~=100076 or
+                    not ((u.name==door and prev.name==ac) or (u.name==ac and prev.name==door)) then
+                    return nil,"duplicate native placement"
+                end
+                if u.name==door then native_by_id[u.unit_id]=r end
+            else native_by_id[u.unit_id]=r end
             local list=native_by_name[u.name] or {};list[#list+1]=r;native_by_name[u.name]=list
         end
     end
     for name,counts in pairs(spec.layout) do
+        if spec.key:match("^escape_") and counts[2]>0 and not native[name] then return nil,spec.label.." missing native continent "..name end
         if counts[1]>0 then
             local layer=map[name.."/"..name..".continent"]
             if not layer or #layer.statics~=counts[1] or not no_other(layer) or not native[name] then
@@ -188,7 +317,33 @@ function R.adapt(world,map,level)
             end
         end
     end
-    -- Both Big Oil portal boxes are position-identical across versions.
+    if spec==stores then
+        if not adapt_stores_mission(map,stats) then return nil,"Four Stores mission fingerprint mismatch" end
+    end
+    if spec==jewelry or spec==ukrainian then
+        ignored_dormant=adapt_jewelry_mission(map,spec,stats)
+        if not ignored_dormant then return nil,"Jewelry dormant trade fingerprint mismatch" end
+    end
+    -- Preserve the old Park spawn role, not the modern SWAT replacement.
+    if spec==park then
+        local found
+        for _,script in pairs(map["world/world.mission"] or {}) do
+            for _,e in ipairs(script.elements or {}) do
+                if e.id==102034 then
+                    if e.class~="ElementSpawnEnemyDummy" or e.editor_name~="ai_spawn_enemy_061" or
+                        e.values.enemy~="units/characters/enemies/sniper/sniper" then return nil,"Escape Park sniper fingerprint mismatch" end
+                    found=e
+                end
+            end
+        end
+        if not found then return nil,"Escape Park sniper missing" end
+        if not db_has("unit",found.values.enemy) then
+            local sniper="units/payday2/characters/ene_sniper_1/ene_sniper_1"
+            if db_has("unit",sniper) then found.values.enemy=sniper;stats.escape_sniper=1 end
+        end
+    end
+    -- All compared portal shapes are compatible.
+
     -- Keep native shape objects and substitute just the U2 memberships.
     local portal=copy(world._definition.portal)
     local og=original.portal.unit_groups or {};local ng=portal.unit_groups or {}
@@ -214,9 +369,9 @@ function R.adapt(world,map,level)
     -- does not load that environment. Native preload_environment crashes
     -- inside PackageManager:script_data before Lua can catch it. Keep the
     -- verified current stage environment and original authored rotation.
-    if spec.native_environment or (old_sky~="none" and not DB:has(Idstring("environment"),Idstring(old_sky))) then
+    if spec.native_environment or (spec.prefer_loaded_original_environment and not PackageManager:has(Idstring("environment"),Idstring(old_sky))) or (old_sky~="none" and not DB:has(Idstring("environment"),Idstring(old_sky))) then
         env.environment_values.environment=current_env.environment_values.environment
-        stats.sky_fallback=true
+        stats.sky_fallback=old_sky~=current_env.environment_values.environment
     end
     env.environment_areas=old_env.environment_areas
     env.effects=old_env.effects
@@ -224,6 +379,10 @@ function R.adapt(world,map,level)
     -- mismatched occlusion texture is worse than no baked dome. Use the U2
     -- shape only with the matching historical DDS installed.
     if spec.original_dome then env.dome_occ_shapes=stats.original_lighting and old_env.dome_occ_shapes or {} end
+    -- Neither U2 nor 250.1 Garage contains a dome texture; its authored
+    -- shape is explicitly type none. Do not ask native renderer to load it.
+    if spec==garage and old_env.dome_occ_shapes and old_env.dome_occ_shapes[1]
+        and old_env.dome_occ_shapes[1].type=="none" then env.dome_occ_shapes={} end
     for name,counts in pairs(spec.layout) do
         if counts[1]>0 then
             local old=map[name.."/"..name..".continent"];local cur=native[name]
@@ -243,6 +402,14 @@ function R.adapt(world,map,level)
                 if matched or alt then
                     local source=matched and n or alt
                     copy_render(u,source.unit_data)
+                    -- U2 Mallcrasher editable signs stored only text, size
+                    -- and color. Current setters require native layout fields.
+                    -- Preserve authored values and fill only missing fields.
+                    if u.editable_gui and source.unit_data.editable_gui then
+                        local gui=copy(source.unit_data.editable_gui)
+                        for k,v in pairs(u.editable_gui) do gui[k]=v end
+                        u.editable_gui=gui
+                    end
                     if stats.original_lighting and r.unit_data.projection_light then
                         for _,k in ipairs({"lights","projection_light","projection_lights","projection_textures"}) do u[k]=r.unit_data[k] end
                     elseif alt and u.projection_light and not u.projection_textures then
@@ -278,7 +445,7 @@ function R.adapt(world,map,level)
             local file=map["mission.mission"][name].file..".mission"
             for _,script in pairs(map[file]) do
                 for _,e in ipairs(script.elements or {}) do
-                    if e.values.enemy then dependencies[e.values.enemy]=true end
+                    if e.values.enemy and not ignored_dormant[e.id] then dependencies[e.values.enemy]=true end
                 end
             end
         elseif native[name] then stats.removed=stats.removed+#native[name].statics end

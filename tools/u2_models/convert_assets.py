@@ -79,21 +79,36 @@ def convert_model(b):
                 ref(d,24,(0x648a206c,0x26a5128c))
             ref(d,len(d)-4,node)
         elif t==0x62212d88:
-            assert len(d) in (128,176,196),len(d)
+            assert len(d) in (128,176,196,216,236),len(d)
             ref(d,88,node)
             if len(d)!=128:
                 atom_count=U(d,104)
-                assert atom_count in (1,2) and len(d)==156+20*atom_count,(len(d),atom_count)
+                assert atom_count in (1,2,3,4) and len(d)==156+20*atom_count,(len(d),atom_count)
                 mat=108+20*atom_count
                 ref(d,96,(0xe3a3b1ca,));ref(d,100,(0x3b634bd,))
                 ref(d,mat,(0x29276b1d,));ref(d,mat+44,(0x65cc1825,))
+        elif t==0xffa13b80:
+            # Native dia_vehicle_van_player_anim_qdia contains both exact
+            # Mallcrasher lo_omni light nodes: all 133 bytes match except
+            # the parent ref at offset 88 (Diesel 2 address -> DODB ID).
+            assert len(d)==133
+            ref(d,88,node)
         elif t==0x65cc1825:
             n=U(d,4)
-            assert len(d)==84+76*n,(len(d),n)
-            o=8+8*n
-            assert U(d,o)==n-1 and U(d,o+8)==n
-            ref(d,o+4,node)
-            for j in range(n):ref(d,o+12+4*j,node)
+            if len(d)==808 and U(d,0)==3 and n==9:
+                # Mallcrasher van: three identical 9-bone palettes in
+                # both original and native qdia van. Only 10 nodes differ.
+                for p in (4,44,84):
+                    assert U(d,p)==9 and [U(d,p+4+4*j) for j in range(9)]==list(range(9))
+                assert U(d,128)==9
+                ref(d,124,node)
+                for j in range(9):ref(d,132+4*j,node)
+            else:
+                assert len(d)==84+76*n,(len(d),n)
+                o=8+8*n
+                assert U(d,o)==n-1 and U(d,o+8)==n
+                ref(d,o+4,node)
+                for j in range(n):ref(d,o+12+4*j,node)
         elif t in (0x5dc011b8,0x7623c465,0x3c54609c,0x648a206c,0x26a5128c):
             pass
         else:raise ValueError(f'unknown section 0x{t:x}')

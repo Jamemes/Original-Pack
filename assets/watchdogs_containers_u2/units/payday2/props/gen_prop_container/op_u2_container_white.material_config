@@ -1,0 +1,8 @@
+<materials version="3" group="gen_prop_container">
+    <material render_template="generic:BLUE_MASK_TINT:DIFFUSE_TEXTURE:NORMALMAP:RL_BIGPROPS:SKINNED_1WEIGHT" version="2" name="container">
+        <diffuse_texture file="units/world/props/container/op_u2_container_df"/>
+        <bump_normal_texture file="units/world/props/container/op_u2_container_nm"/>
+        <variable value="0.63779526948929 0.63779526948929 0.63779526948929" type="vector3" name="tint_color"/>
+    </material>
+    <material name="shadow_caster" render_template="shadow_caster_only:SKINNED_1WEIGHT" version="2"/>
+</materials>

@@ -19,17 +19,5 @@ if class then
 		if type(numbers) ~= "table" or not policy.allowed(numbers[2]) then return false, 1 end
 		return policy.check_remote_lobby(native,self,friends_only,room,attributes,is_invite,...)
 	end end
-	local add=class.add_lobby_filter
-	if add then function class:add_lobby_filter(key,value,...)
-		if key=="difficulty" and not policy.valid_filter(value) then value=-1 end
-		return add(self,key,value,...)
-	end end
-	local load=class.load_user_filters
-	if load then function class:load_user_filters(...)
-		local value=managers.user:get_setting("crimenet_filter_difficulty")
-		if not policy.valid_filter(value) then
-			managers.user:set_setting("crimenet_filter_difficulty",-1)
-		end
-		return load(self,...)
-	end end
+	policy.install_unfiltered_matchmaking(class)
 end

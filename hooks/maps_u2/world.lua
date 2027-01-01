@@ -4,19 +4,32 @@ OriginalPackU2Maps = OriginalPackU2Maps or {}
 dofile(root.."hooks/maps_u2/worlds.lua")
 dofile(root.."hooks/maps_u2/decode.lua")
 local paths,decode = OriginalPackU2Maps.paths, OriginalPackU2Maps.decode
+dofile(root.."hooks/maps_u2/framing2_compat.lua")
+local framing2_compat=OriginalPackU2Maps.framing2_compat
+dofile(root.."hooks/maps_u2/original_lighting.lua")
+local original_lighting=OriginalPackU2Maps.original_lighting
 -- Firestarter-only gameplay/asset rules stay separate from the shared
 -- native bank world merge. All standalone Bank Heist job variants use branchbank.
 local firestarter = {firestarter_1 = true, firestarter_2 = true, firestarter_3 = true}
+local framing = {framing_frame_1 = true, framing_frame_2 = true, framing_frame_3 = true}
 local native_bank = {firestarter_3=true, branchbank=true}
 local rats = {alex_1=true, alex_2=true, alex_3=true}
 dofile(root.."hooks/maps_u2/watchdogs_native.lua")
 local watchdogs_native=OriginalPackU2Maps.watchdogs_native
 local watchdogs=watchdogs_native.days
+dofile(root.."hooks/maps_u2/watchdogs_containers.lua")
+local watchdogs_containers=OriginalPackU2Maps.watchdogs_containers
+dofile(root.."hooks/maps_u2/watchdogs2_wall.lua")
+local watchdogs2_wall=OriginalPackU2Maps.watchdogs2_wall
 dofile(root.."hooks/maps_u2/classic_native.lua")
 local classic_native=OriginalPackU2Maps.classic_native
 local classic=classic_native.levels
+dofile(root.."hooks/maps_u2/vlad_geometry.lua")
+local vlad_geometry=OriginalPackU2Maps.vlad_geometry
+dofile(root.."hooks/maps_u2/four_stores_ceiling.lua")
+local four_stores_ceiling=OriginalPackU2Maps.four_stores_ceiling
 local function native_merge(id) return native_bank[id] or rats[id] or watchdogs[id] or classic[id] end
-local function map_label(id) return classic[id] and classic[id].label or watchdogs[id] and "Watchdogs" or rats[id] and "Rats" or "Firestarter" end
+local function map_label(id) return classic[id] and classic[id].label or watchdogs[id] and "Watchdogs" or rats[id] and "Rats" or framing[id] and "Framing Frame" or "Firestarter" end
 dofile(root.."hooks/maps_u2/rats_native.lua")
 local rats_native=OriginalPackU2Maps.rats_native
 dofile(root .. "hooks/maps_u2/firestarter_lighting.lua")
@@ -125,6 +138,8 @@ local function prepare(self,path,id)
     if not (MissionManager and MissionManager._op_u2_mission) then return nil,"mission hook not loaded" end
     local file = path:sub(#"narratives/"+1):gsub("/","_")
     local data = decode(root.."assets/maps_u2/"..file..".u2d",path)
+    data._op_original_lighting=original_lighting.capture(data,id)
+    if id=="framing_frame_2" then framing2_compat.adapt(data) end
     -- Native modern packages can exclude the historical env/background
     -- continents through world_setting. Load any published matching layer
     -- packages while the engine is still preparing the world; never load
@@ -137,9 +152,14 @@ local function prepare(self,path,id)
     elseif watchdogs[id] then
         local ok,reason=watchdogs_native.adapt(self,data,id)
         if not ok then return nil,reason end
+        watchdogs_containers.apply(self,data,id)
+        watchdogs2_wall.apply(self,data,id)
     elseif classic[id] then
         local ok,reason=classic_native.adapt(self,data,id)
         if not ok then return nil,reason end
+        if id=="four_stores" then four_stores_ceiling.apply(self,data,id) end
+        local okay,why=vlad_geometry.apply(data,id)
+        if not okay then return nil,why end
     end
     if is_fire then
         for name,meta in pairs(data["continents.continents"]) do
@@ -289,14 +309,26 @@ function W:_insert_instances(...)
     note("SELECT "..id.." / "..path)
     local ok,map,defs,excluded = pcall(prepare,self,path,id)
     if not ok or not map then
+        self._op_u2_lighting=nil
+        self._op_u2_classic_fallback=id
+        OriginalPackU2ClassicFallback=id
         release(self)
         if firestarter[id] then self._op_u2_firestarter_fallback = id end
+        if framing[id] then
+            self._op_u2_framing_fallback=id
+            OriginalPackU2FramingFallback=id
+        end
         local reason=ok and defs or map
         note("FALLBACK "..id.." / "..(reason and tostring(reason) or ("native error while "..tostring(self._op_u2_prepare_step))))
         self._op_u2_prepare_step=nil
         return insert(self,...)
     end
+    self._op_u2_classic_fallback=nil
+    OriginalPackU2ClassicFallback=nil
     self._op_u2_data, self._op_u2_id = map,id
+    self._op_u2_lighting=map._op_original_lighting
+    self._op_u2_framing_fallback=nil
+    OriginalPackU2FramingFallback=nil
     self._op_u2_firestarter_fallback = nil
     self._op_u2_prepare_step=nil
     if native_bank[id] then
@@ -317,9 +349,11 @@ function W:_insert_instances(...)
         local s=self._op_classic_native_stats
         note("CLASSIC_NATIVE "..classic[id].key.." matched "..s.same.." / renumbered "..s.renumbered..
             " / restored "..s.restored.." / renamed "..s.renamed.." / current-only removed "..s.removed..
-            " / historical projection set "..tostring(s.original_lighting).." / relocated projections skipped "..s.projection_skipped)
+            " / legacy external projection set "..tostring(s.original_lighting).." / relocated projections skipped "..s.projection_skipped)
         if s.sky_fallback then note("CLASSIC_NATIVE original sky unavailable; native sky retained") end
-        if s.pickup_events then note("BIG_OIL_PICKUP_EVENTS pku_folder / pku_weapons (original mission links retained)") end
+        if id=="four_stores" then
+            note("FOUR_STORES_PICKUP_EVENT pku_money (original mission links retained) / special resources aliased "..(s.special_aliases or 0))
+        elseif s.pickup_events then note("BIG_OIL_PICKUP_EVENTS pku_folder / pku_weapons (original mission links retained)") end
         if s.unused_robe then note("BIG_OIL_DORMANT_HOSTAGES disabled "..s.unused_robe.." unused robe spawns (no reachable roots)") end
     elseif watchdogs[id] then
         self._definition.portal=map._op_watchdogs_native_portal
@@ -411,8 +445,32 @@ function W:_set_default_color_grading(name)
     managers.environment_controller:refresh_render_settings()
 end
 
+-- Original source mask and dome are restored independently of the
+-- verified native merge, so no portal/occluder/collision change is needed.
+local environment=W._create_environment
+if environment then
+    function W:_create_environment(data,offset,...)
+        local shape,dome=original_lighting.dome(self._op_u2_lighting)
+        if shape and dome then
+            local copy={}
+            for k,v in pairs(data) do copy[k]=v end
+            copy.dome_occ_shapes=nil
+            local result=environment(self,copy,offset,...)
+            managers.environment_controller:set_dome_occ_params(shape.position,Vector3(shape.depth,shape.width,shape.height),dome)
+            note("U2_LIGHTING "..self._op_u2_id.." original dome occlusion")
+            return result
+        end
+        return environment(self,data,offset,...)
+    end
+end
+
 local projection = W._setup_projection_light
 function W:_setup_projection_light(unit,data)
+    local handled,original=original_lighting.projection(self._op_u2_lighting,data,unit)
+    if handled then
+        if original then return projection(self,unit,original) end
+        return
+    end
     if self._op_u2_data and data.projection_light then
         if not unit:get_object(Idstring(data.projection_light)) then return end
         if rats[self._op_u2_id] or watchdogs[self._op_u2_id] or classic[self._op_u2_id] then
@@ -449,7 +507,18 @@ local variations = W._setup_variations
 function W:_setup_variations(unit,data)
     if self._op_u2_data and data.mesh_variation and data.mesh_variation ~= "default"
         and not (unit:damage() and unit:damage():has_sequence(data.mesh_variation)) then
-        note("Missing variation "..data.name.." / "..data.mesh_variation)
+        -- Both supplied U2 and 250.1 models have identical triangle
+        -- geometry and collision objects, and neither unit defines an
+        -- open sequence. These four legacy editor flags are inert.
+        if self._op_u2_id=="framing_frame_1" and data.name=="units/payday2/architecture/com_int_gallery/com_int_gallery_wall_painting_4m"
+            and data.mesh_variation=="open" and (data.unit_id==100420 or data.unit_id==100421 or data.unit_id==100428 or data.unit_id==100509) then
+            if not self._op_framing_open_noted then
+                note("FRAMING_GEOMETRY stale original open flags ignored; U2/current wall and collision geometry match")
+                self._op_framing_open_noted=true
+            end
+        else
+            note("Missing variation "..data.name.." / "..data.mesh_variation)
+        end
         data.mesh_variation = nil
     end
     return variations(self,unit,data)
@@ -457,10 +526,10 @@ end
 
 local done, unload = W.init_done, W.unload_packages
 function W:init_done(...)
-    if (firestarter[self._op_u2_id] or native_merge(self._op_u2_id)) and self._continent_definitions and self._all_units then
+    if (firestarter[self._op_u2_id] or native_merge(self._op_u2_id) or framing[self._op_u2_id]) and self._continent_definitions and self._all_units then
         local total,spawned=0,0
-        local audit=(rats[self._op_u2_id] or watchdogs[self._op_u2_id] or classic[self._op_u2_id]) and {editor=0,delayed=0,network=0,unexplained=0} or nil
-        local audit_label=classic[self._op_u2_id] and "CLASSIC" or watchdogs[self._op_u2_id] and "WATCHDOGS" or "RATS"
+        local audit=(rats[self._op_u2_id] or watchdogs[self._op_u2_id] or classic[self._op_u2_id] or framing[self._op_u2_id]) and {editor=0,delayed=0,network=0,unexplained=0} or nil
+        local audit_label=classic[self._op_u2_id] and "CLASSIC" or watchdogs[self._op_u2_id] and "WATCHDOGS" or framing[self._op_u2_id] and "FRAMING" or "RATS"
         for name,layer in pairs(self._continent_definitions) do
             local requested,present,missing = 0,0,0
             for _,record in ipairs(layer.statics or {}) do
@@ -508,14 +577,30 @@ function W:init_done(...)
                 " / network-filtered "..audit.network.." / unexplained "..audit.unexplained.." / total "..total)
         end
     end
+    if self._op_u2_lighting then
+        local st=self._op_u2_lighting.stats
+        note("U2_LIGHTING "..self._op_u2_id.." baked "..st.baked.." / shared spot "..st.spot
+            .." / unavailable original "..st.missing.." / suppressed modern-only "..st.modern_only
+            .." / model/placement changed "..st.mismatch.." / light object missing "..st.object_missing.." / light type mismatch "..st.type_mismatch.." (not visual validation)")
+    end
+    if self._op_u2_id=="watchdogs_2" or self._op_u2_id=="watchdogs_2_day" then
+        local ok=pcall(watchdogs2_wall.report,self,self._op_u2_id,note)
+        if not ok then note("WATCHDOGS_WALL diagnostic unavailable") end
+    end
     self._op_u2_data = nil
     return done(self,...)
 end
 function W:unload_packages(...)
     if fs_interactions and self._op_fire_interactions then fs_interactions.restore(self) end
     release(self)
+    if self._op_u2_classic_fallback then OriginalPackU2ClassicFallback=nil end
+    self._op_u2_classic_fallback=nil
     self._op_u2_id, self._op_u2_cover, self._op_u2_data = nil,nil,nil
+    self._op_u2_lighting=nil
     self._op_u2_firestarter_fallback = nil
+    if self._op_u2_framing_fallback then OriginalPackU2FramingFallback=nil end
+    self._op_u2_framing_fallback=nil
+    self._op_framing_open_noted=nil
     self._op_bank_native_stats=nil
     self._op_rats_native_stats=nil
     self._op_watchdogs_native_stats=nil

@@ -137,7 +137,7 @@ managers.worlddefinition={_op_u2_firestarter_fallback=stage}
 assert(not OriginalPackU2Firestarter.current())
 assert(pp:has_current_level_preplanning() and pp:current_location_data()==locations.firestarter_3)
 stage="branchbank"
-assert(pp:has_current_level_preplanning() and pp:current_location_data()==bank)
+assert(not pp:has_current_level_preplanning())
 
 local source=assert(io.open(old.."tweak_data/tweakdata.lua"))
 local text=source:read("*a")

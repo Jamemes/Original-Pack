@@ -14,6 +14,7 @@ local function with_usage(common, fn, ...)
  local weapon=char and common.ext_inventory:equipped_unit()
  if not char or not char._u2_weapon_rows or not alive(weapon) then return fn(...) end
  local base=weapon:base()
+ if char._op_u13_saiga and base._name_id=="saiga_npc" then return fn(...) end
  local class=base:weapon_tweak_data().usage
  local id=usage[base._name_id]
  if base._name_id=="mp9_npc" and char._u2_weapon_rows.mp9 then id="mp9" end

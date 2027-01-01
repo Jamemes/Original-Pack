@@ -11,7 +11,7 @@ local filter=7
 local removed={}
 managers={user={get_setting=function()return filter end,set_setting=function(_,k,v)filter=v end},menu_component={remove_crimenet_gui_job=function(_,id) removed[#removed+1]=id end}}
 CrimeNetManager={
- _setup=function(self)assert(filter==-1);self._presets=self._presets or {row(7),row(4),row(8)}end,
+ _setup=function(self)assert(managers.user:get_setting("crimenet_filter_difficulty")==-1);self._presets=self._presets or {row(7),row(4),row(8)}end,
  update_difficulty_filter=function(self)self._presets[2]=row(6)end,
  get_jobs_by_player_stars=function()return {row(2),row(5),row(7),row(4,"sm_wish")}end,
  _get_jobs_by_jc=function()return {[10]={row(8)},[20]={row(3),row(7)}}end,
@@ -23,7 +23,7 @@ CrimeNetManager={
 CrimeNetGui={_create_job_gui=function(self,data,kind)return data.difficulty_id, data.difficulty end,add_server_job=function()return true end}
 dofile(ModPath.."hooks/difficulties/crimenet.lua")
 local c=setmetatable({_active=true,_active_jobs={[1]={added=true}},_presets={row(7),row(4),row(8)}},{__index=CrimeNetManager})
-c:_setup();assert(filter==-1 and c._presets[1].difficulty_id==5 and c._presets[3].difficulty_id==5)
+c:_setup();assert(filter==7 and c._presets[1].difficulty_id==5 and c._presets[3].difficulty_id==5)
 assert(removed[1]==1 and not c._active_jobs[1].added and #c._presets==3)
 c:update_difficulty_filter();assert(c._presets[2].difficulty_id==5)
 assert(#c:get_jobs_by_player_stars()==2);local j=c:_get_jobs_by_jc();assert(not j[10] and #j[20]==1)

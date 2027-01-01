@@ -18,15 +18,6 @@ local function remove_unsupported(rows)
 	end
 	return rows
 end
-local function normalize_filter()
-	local value=managers.user:get_setting("crimenet_filter_difficulty")
-	if not policy.valid_filter(value) then
-		managers.user:set_setting("crimenet_filter_difficulty",-1)
-		if managers.network and managers.network.matchmake and managers.network.matchmake.add_lobby_filter then
-			managers.network.matchmake:add_lobby_filter("difficulty",-1,"equal")
-		end
-	end
-end
 -- Presets can be cached, changed by filters, or inserted by scripts after
 -- the normal generator. Enforce the policy at the final game/UI boundaries.
 -- Keep the numeric preset IDs stable: active timers and GUI jobs use them.
@@ -59,8 +50,7 @@ if CrimeNetManager then
 	for _, name in ipairs({"_setup","update_difficulty_filter"}) do
 		local original=CrimeNetManager[name]
 		if original then CrimeNetManager[name]=function(self,...)
-			normalize_filter()
-			local result=original(self,...)
+			local result=policy.with_unfiltered_user(original,self,...)
 			normalize_cached(self)
 			return result
 		end end

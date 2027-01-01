@@ -2,16 +2,19 @@
 -- stale reservations, including the host RPC and delayed spawn execution.
 local grenade_id = "grenade_crate"
 dofile(ModPath .. "hooks/mission_assets/firestarter.lua")
-local F=OriginalPackU2Firestarter
-local function firestarter()
-    return F and F.current and F.current() ~= nil
+dofile(ModPath .. "hooks/mission_assets/framing.lua")
+dofile(ModPath .. "hooks/mission_assets/classic.lua")
+local H = OriginalPackU2ClassicAssets
+local function classic_assets() return H.current() ~= nil end
+local function disabled(id)
+    return id == grenade_id or id == "sniper_spot" and H.before_sniper()
 end
--- The reconstructed Firestarter stages use historical assets.
--- A native fallback and standalone branchbank retain native planning.
+-- Update 2's original contracts use their historical briefing asset cards.
+-- Later standalone contracts and native fallback retain planning.
 local location=PrePlanningManager._current_location_data
 if location then
     function PrePlanningManager:_current_location_data(...)
-        if firestarter() then return nil end
+        if classic_assets() then return nil end
         return location(self,...)
     end
 end
@@ -19,27 +22,27 @@ local function clean_rebuy(self)
 	local assets = self._rebuy_assets and self._rebuy_assets.assets
 	if assets then
 		for i = #assets, 1, -1 do
-			if assets[i].type == grenade_id then table.remove(assets, i) end
+			if disabled(assets[i].type) then table.remove(assets, i) end
 		end
 	end
 end
 
 local can_reserve = PrePlanningManager.can_reserve_mission_element
 function PrePlanningManager:can_reserve_mission_element(id, ...)
-	if id == grenade_id or firestarter() then return false, 3 end
+	if disabled(id) or classic_assets() then return false, 3 end
 	return can_reserve(self, id, ...)
 end
 
 local is_disabled = PrePlanningManager.is_type_disabled
 function PrePlanningManager:is_type_disabled(id, ...)
-	if id == grenade_id or firestarter() then return true end
+	if disabled(id) or classic_assets() then return true end
 	return is_disabled(self, id, ...)
 end
 
 for _, name in ipairs({"reserve_mission_element", "_server_reserve_mission_element", "client_reserve_mission_element", "execute"}) do
 	local original = PrePlanningManager[name]
 	PrePlanningManager[name] = function(self, id, ...)
-		if id == grenade_id or firestarter() then return end
+		if disabled(id) or classic_assets() then return end
 		return original(self, id, ...)
 	end
 end
@@ -47,7 +50,7 @@ end
 for _, name in ipairs({"get_can_rebuy_assets", "reserve_rebuy_mission_elements"}) do
 	local original = PrePlanningManager[name]
 	PrePlanningManager[name] = function(self, ...)
-        if firestarter() then return false end
+        if classic_assets() then return false end
 		clean_rebuy(self)
 		return original(self, ...)
 	end
@@ -55,11 +58,11 @@ end
 
 local sync_load = PrePlanningManager.sync_load
 function PrePlanningManager:sync_load(data, ...)
-    if firestarter() then return end
+    if classic_assets() then return end
 	local state = data and data.PrePlanningManager
 	if state then
 		for id, entry in pairs(state.reserved_mission_elements or {}) do
-			if entry.pack and entry.pack[1] == grenade_id then
+			if entry.pack and disabled(entry.pack[1]) then
 				state.reserved_mission_elements[id] = nil
 			end
 		end
@@ -69,7 +72,7 @@ function PrePlanningManager:sync_load(data, ...)
 			for location, entries in pairs(group) do
 				if type(location) == "number" and type(entries) == "table" then
 					for id, asset_type in pairs(entries) do
-						if asset_type == grenade_id then entries[id] = nil end
+						if disabled(asset_type) then entries[id] = nil end
 					end
 				end
 			end
@@ -86,7 +89,7 @@ for _,name in ipairs({"register_element","unregister_element","execute_reserved_
     local original=PrePlanningManager[name]
     if original then
         PrePlanningManager[name]=function(self,...)
-            if firestarter() then return false end
+            if classic_assets() then return false end
             return original(self,...)
         end
     end

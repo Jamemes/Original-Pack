@@ -456,15 +456,23 @@ assert(marker.side_panel:child("info_name"):text():find("$",1,true))
 local rendered=0
 for _,lv in ipairs({0,10,30,80,100})do
  level=lv
- for _,f in ipairs({-1,5,7})do
+ local unfiltered_signature
+ for _,f in ipairs({-1,2,5,7})do
   filter=f
+  math.randomseed(420+lv)
   local gui=setmetatable({_jobs={},_pan_panel=widget(),_num_layer_jobs=0,_zoom=1,_map_size_w=1000},{__index=CrimeNetGui})
   local c=setmetatable({_active_jobs={},_active_server_jobs={},_active=true,_skip_servers=true,_active_job_time=30,_MAX_ACTIVE_JOBS=6,_NEW_JOB_MIN_TIME=1,_NEW_JOB_MAX_TIME=2,_next_job_timer=-1,_refresh_server_t=10},{__index=CrimeNetManager})
   managers.crimenet=c
   managers.menu_component={add_crimenet_gui_preset_job=function(_,i)gui:add_preset_job(i)end,update_crimenet_job=function()end,feed_crimenet_job_timer=function()end,update_crimenet_gui=function()end,remove_crimenet_gui_job=function(_,i)gui:remove_job(i)end}
   c:_setup()
   assert(#c._presets>0,"no generated contracts at level "..lv)
-  if f==7 then assert(filter==-1)end
+  assert(filter==f,"vanilla difficulty filter was overwritten")
+  local signature={}
+  for _,r in ipairs(c._presets)do signature[#signature+1]=r.job_id..":"..r.difficulty_id end
+  signature=table.concat(signature,";")
+  if not unfiltered_signature then unfiltered_signature=signature else
+   assert(signature==unfiltered_signature,"saved difficulty altered generated presets")
+  end
   for _,row in ipairs(c._presets)do assert(row.difficulty_id>=2 and row.difficulty_id<=5 and not narrative:is_job_locked(row.job_id))end
   -- First update activates a job; second update routes to actual add_preset_job.
   c:update(0,0);c:update(0,0)
@@ -476,5 +484,5 @@ for _,lv in ipairs({0,10,30,80,100})do
   end
  end
 end
-assert(rendered>=15 and seen>=rendered)
-print("PASS native Crime.NET generation and update -> actual marker layout and money rendering; "..rendered.." contracts across five levels and three filters")
+assert(rendered>=20 and seen>=rendered)
+print("PASS native Crime.NET generation and update -> actual marker layout and money rendering; "..rendered.." contracts across five levels and four filters")

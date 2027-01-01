@@ -16,6 +16,9 @@ for _,row in pairs(stage["world/world.continent"].statics) do
     if d.name:match("/gen_prop_bank_atm_standing$") then
         count=count+1
         local src = {name=d.name, unit_id=d.unit_id, position=Vector3(d.position.x+75,d.position.y,25), rotation=Rotation(45), trigger={}}
+        WorldDefinition._op_u2_id="four_stores"
+        assert(WorldDefinition:make_unit(src,123)==src)
+        WorldDefinition._op_u2_id=nil
         local fixed=WorldDefinition:make_unit(src,123)
         local q=d.rotation
         assert(fixed.rotation[1]==(q[3]*q[4]>0 and 90 or -90) and src.rotation[1]==45)

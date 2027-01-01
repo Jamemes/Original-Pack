@@ -25,7 +25,7 @@ local function restrict(self)
 	local filtered = {}
 	for _, option in ipairs(self._all_options or {}) do
 		local val=option:value()
-		if policy.allowed(val) or is_filter and policy.valid_filter(val) then table.insert(filtered,option) end
+		if (is_filter and policy.valid_filter(val)) or (not is_filter and policy.allowed(val)) then table.insert(filtered,option) end
 	end
 	return filtered
 end
